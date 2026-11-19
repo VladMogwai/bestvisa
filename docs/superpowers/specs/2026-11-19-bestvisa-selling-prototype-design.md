@@ -1,6 +1,7 @@
 # New bestvisa.ru: selling prototype — design
 
-Date: 2026-11-19. Status: draft for approval (builder check done).
+Date: 2026-11-19. Status: draft v2 for approval. v2 folds in two research reports and the SEO audit
+(`private/research/2026-11-19-selling-visa-sites.md`, `…-selling-visa-sites-fable.md`, `…-seo-audit-bestvisa.md`).
 
 ## Intent
 
@@ -9,141 +10,198 @@ bestvisa.ru (visa and passport agency, Moscow) runs on MODX. The owner wants:
 1. **No CMS at all** (no MODX, no WordPress): bestvisa.ru becomes a static site built from this repo, like visabest.pro.
 2. **A site that sells more** and looks modern.
 3. **Leads from the site clearly attributed to the site** in amoCRM, so the site's contribution is visible
-   ("видно, что это моя работа") and separate from Yandex Business / Maps leads, calls and other channels.
+   ("видно, что это моя работа") and separate from Yandex Business / Maps leads and other channels.
 
 First step is a **prototype for approval**: homepage + two service pages of the new bestvisa.ru on a closed preview URL.
 After approval the same blocks roll out to all 138 pages and the site goes to production on Beget.
 
 visabest.pro stays a separate site for extra clients (Yandex Direct); it is out of scope now and must not change.
 
+## What the research changed (v1 → v2)
+
+- **The phone call is the main lead channel** (61–76% of leads in services, 60–66% from mobile). The call button
+  is the primary action on mobile; messengers are secondary. v1 had the quiz as the primary action.
+- **Quiz removed from the prototype.** Its benefit is backed only by quiz vendors. It may come back later as a
+  measured experiment.
+- **WhatsApp is unreliable in Russia in 2026:** every messenger is switchable in `site.js`, none is the only way to reach us.
+- **Clients' fears, in order:** not getting an appointment slot; losing money on refusal; the manager disappearing
+  after payment. Each gets its own block.
+- **Free niches no competitor of ten uses:** a refusal table by country group, a rating with the review count,
+  a price with "included / paid separately" and a date.
+- **Texts are not kept verbatim any more.** They move as they are, except facts that are wrong or legally risky,
+  which are fixed at the move. Real rewriting is a separate stage after the move.
+- **The urgent passport page is a legal and advertising risk** (MVD warning, 2026-03-11): no term promise is
+  published until the owner states what exactly is sped up and on what grounds.
+
 ## Goals
 
 - Prototype pages: `/` (home), `/uslugi/viza-v-yaponiyu/` (visa, high-value), `/uslugi/zagran-passport-srochno/` (passport, high-volume).
-- New conversion blocks on these pages (see "Blocks").
-- Lead attribution: every lead from the site arrives in amoCRM tagged with the site and channel.
-- Viewable on phone and desktop at the preview URL; nothing sent to amoCRM from the preview unless explicitly testing.
-- Same codebase serves both sites: bestvisa.ru with the original texts, visabest.pro with its rewritten texts.
+- Conversion blocks on these pages (see "Blocks").
+- Lead attribution: every form lead from the site arrives in amoCRM tagged with the site; phone and messenger clicks are Metrika goals.
+- Viewable on phone and desktop at the preview URL; nothing sent to amoCRM from the preview.
+- Same codebase serves both sites: bestvisa.ru with its own texts, visabest.pro with its rewritten texts.
+- Technical SEO faults found by the audit do not carry over to the new pages (see "Technical SEO").
 
 ## Non-goals
 
 - Migrating all 138 pages in this step (only after approval).
 - Production launch, DNS or Beget changes.
-- visabest.pro changes (it keeps its current build and texts until we deal with it separately).
-- An editing UI (git-based CMS can be added later if non-developers must edit).
-- Call tracking (paid); calls stay unattributed for now.
+- visabest.pro changes.
+- Rewriting texts for quality, merging duplicate pages (separate stages, see "After approval").
+- Quiz. Online payment. An editing UI.
+- Call tracking (paid). Calls are counted only as clicks on the number.
 
 ## Anti-goals
 
-- Losing SEO: URLs, titles, descriptions, H1 and main texts of bestvisa.ru must stay as on the old site.
-  Conversion blocks are added around the existing content, not replacing it.
-- Duplicating visabest.pro texts on bestvisa.ru (Yandex would treat the sites as duplicates).
+- Losing SEO: URLs, titles, descriptions and H1 of bestvisa.ru stay as on the old site. Main texts stay too,
+  except the fact fixes listed in "Texts".
+- Duplicating visabest.pro texts on bestvisa.ru.
 - Invented facts: prices, terms, guarantees, counts, addresses come only from existing site data or from the owner.
+- Promises the law or the owner's policy does not back: "гарантия визы", "гарантия результата", approval
+  percentages without a confirmed figure, passport "за N дней" without a stated legal ground.
 - Breaking the lead path: forms keep posting to `/shared/send_form.php` with the same fields.
+- Shipping visabest.pro's `.htaccess` (it redirects to https://visabest.pro) to bestvisa.ru.
 
 ## Constraints
 
-- Production hosting: Beget (Russia). Cloudflare is used only for the noindex preview (Russian ISPs throttle Cloudflare since June 2025; 152-ФЗ data localization for form data).
-- Stack: Astro 7, static output, `scripts/postbuild.mjs`, `public/.htaccess`; existing components in `src/components`.
+- Production hosting: Beget (Russia). Cloudflare only for the noindex preview (throttled by Russian ISPs; 152-ФЗ data localization).
+- Stack: Astro 7, static output, `scripts/postbuild.mjs`; existing components in `src/components`.
 - Content: original bestvisa.ru texts in `src/data/pages/*.json`; visabest.pro rewrites applied by `src/data/rewrite/apply.js`.
-- Lead handler (`bestvisa.ru/public_html/shared/send_form.php`) is PHP on Beget, owned by us now; it writes to amoCRM (long-lived token of company user 12865618) and `form_submissions.log`. Google Sheets writes are disabled.
+- Lead handler (`bestvisa.ru/public_html/shared/send_form.php`) is PHP on Beget; it writes to amoCRM and
+  `form_submissions.log`. Google Sheets writes are disabled.
 - Budget zero: only free tools.
 
 ## Approaches considered
 
-- **A. Working prototype in code (picked).** Branch, build the three pages with the new blocks on the real codebase, deploy to the preview URL. No double work; design feedback goes through code. Optionally two variants of the first screen.
-- B. Static mockups first, then code. Faster to compare looks, but everything gets built twice.
-- C. Whole site at once. First feedback only after 1–2 weeks; design changes must be spread over all pages.
-
-Owner picked A.
+- **A. Working prototype in code (picked by the owner).** Three pages with the new blocks on the real codebase, on the preview URL.
+- B. Static mockups first, then code: everything gets built twice.
+- C. Whole site at once: first feedback after 1–2 weeks.
 
 ## Decisions (owner)
 
-- New bestvisa.ru first; visabest.pro later, separately, stays a separate site.
-- No CMS.
-- Approach A.
-- Visual identity ("a look that sells") is a separate later stage. This prototype is about structure, conversion blocks
-  and attribution; the look is not judged now.
-- Company figures (since 2013, 21 623 clients) are current. Team photos exist on the site.
+- New bestvisa.ru first; visabest.pro later, separately.
+- No CMS. Approach A.
+- Visual identity is a separate later stage; the prototype is judged on structure, blocks and attribution.
+- Company figures (since 2013, 21 623 clients) are current.
+- Old texts are low quality and will be rewritten, carefully, so that search traffic does not drop.
+- Refusal policy by country group (see block 4).
+- Office address is correct both ways: ул. Тверская, 20/1 = Настасьинский пер., 1 (corner building).
 
 ## Design
 
-### Two sites from one repo (builder's call, stated to owner)
+### Two sites from one repo
 
-- A build-time switch `SITE` = `bestvisa` | `visabest` (env var, default `visabest` so current visabest.pro builds stay unchanged).
-- `src/data/site.js` exports per-site values: `SITE_URL`, `METRIKA_ID` (bestvisa: 105543340), `YANDEX_VERIFICATION` (bestvisa: `33eedf293fb9e169`, visabest: empty), company contacts.
-- `src/data/pages.js`: for `bestvisa`, pages are the original JSON without `rewrite` (no `rewriteDeep`, no overrides).
+- Build-time switch `SITE` = `bestvisa` | `visabest` (env var, default `visabest`, so current visabest.pro builds stay unchanged).
+- `src/data/site.js` exports per-site values: `SITE_URL`, `METRIKA_ID` (bestvisa: 105543340), Yandex verification,
+  contacts, legal details, and a list of enabled messengers.
+- `src/data/pages.js`: for `bestvisa`, pages are the original JSON without the visabest rewrite, plus the fact fixes.
 - `astro.config.mjs` `site` follows `SITE_URL`.
-- npm scripts: `build:bestvisa`, `build:preview:bestvisa`, `deploy:preview:bestvisa` (separate Cloudflare worker name, e.g. `bestvisa-new-preview`, so the existing preview URL is not overwritten).
+- `.htaccess` is per-site: the build takes it from a per-site source, so the visabest.pro redirect cannot reach bestvisa.ru.
+- npm scripts: `build:bestvisa`, `build:preview:bestvisa`, `deploy:preview:bestvisa` (separate Cloudflare worker name).
 
 ### Blocks (prototype pages)
 
-All blocks are components reused later on every service page. Content comes from page JSON or `site.js`; anything missing is a marked placeholder listed in "Open facts".
+All blocks are components reused later on every service page. Content comes from page JSON or `site.js`.
+Anything the owner has not confirmed is a visible placeholder marked "нужен ответ владельца" and listed in "Open facts".
+Existing sections (`socialProof`, `guarantees`, `steps`, `comparison`, `helpCases`, `finalCta`, `questionsCta`, `faq`)
+are upgraded in place, not duplicated.
 
-**Existing sections vs new blocks (builder's call):** service pages already have `socialProof`, `guarantees`, `steps`,
-`comparison`, `helpCases`, `finalCta`, `questionsCta`, `faq`. These are upgraded in place (new look, extra elements such
-as price/rating rows, buttons, the quiz entry point), not duplicated. Their existing wording is kept verbatim; adding a
-sentence or an item is allowed, removing or rewording is not. New components are added only where nothing exists:
-first-screen offer row, refusal block (where the page has no `guarantees`/`helpCases` covering it), quiz, mobile sticky bar.
-The 3 existing steps stay 3 where a page has them.
+1. **First screen.** H1 (unchanged), term and price "от N ₽" from `hero`, one primary button. On mobile the primary
+   button is "Позвонить" (`tel:`), next to it "Оставить заявку". On desktop: the phone number as text plus "Оставить заявку".
+   Trust row: "5,0 по 104 отзывам на Яндекс Картах" (link to the card, with the date the figure was taken),
+   since 2013, clients count.
+2. **Price.** One figure per service, "входит в стоимость" / "оплачивается отдельно" (consular fee, visa centre fee,
+   insurance…), date of the price. Data from the owner.
+3. **Appointment slot.** What we do about the appointment for submission. Shown only on pages where the owner
+   confirms the help; wording from the owner.
+4. **If refused** — a table by country group, the owner's actual policy:
+   - Thailand: no refusals among our clients; full refund if refused.
+   - Japan: refusals are rare (no percentage unless the owner confirms one).
+   - Schengen and English-speaking countries (USA, UK, Canada, Australia, New Zealand): refusals happen; the consulate
+     decides; our fee is not refunded; what we do to lower the risk (document check, consultation before applying).
+   The home page shows the whole table; a service page shows its own row first.
+5. **How we work and who stays with you.** Steps with terms; who answers the client after payment and how the client
+   learns the status. The 3 existing steps stay 3 where a page has them. Manager details from the owner.
+6. **Reviews.** 3–5 quoted Yandex Maps reviews with a link to the card.
+7. **Existing page content** between the blocks.
+8. **FAQ** (existing data).
+9. **Final form.** Name, phone; optional comment. A separate unchecked consent checkbox with a link to the
+   personal-data policy as its own document. One line under the button: what happens after sending and when we call back
+   (time from the owner).
+10. **Mobile sticky bar.** "Позвонить" (largest), "Заявка", then the enabled messengers.
+11. **Footer on every page.** ИП name, ИНН, ОГРНИП, address, working hours, the line that BestVisa is a private
+    agency and not a state body or a consulate. Requisites from the owner.
 
-1. **First screen (offer):** H1 (unchanged), one-line promise, price "от N ₽" and term from `hero.price` / `hero.term`, primary CTA (opens quiz), secondary "Позвонить". Trust row under it: rating 5,0 · 104 отзыва (link to Yandex Maps), years since 2013, clients count.
-2. **Why us / trust:** office address with map, legal entity line, real photos where available.
-3. **What happens if refused** (risk reversal): owner's actual policy.
-4. **How we work:** 4 steps (заявка → документы → подача → виза/паспорт) with terms.
-5. **Reviews:** Yandex Maps reviews widget or 3–5 quoted reviews with link to the card.
-6. **Existing page content** (the old texts, unchanged) between the blocks.
-7. **FAQ** (existing FAQ data where present).
-8. **Quiz:** 3–4 steps (страна/услуга → цель → сроки → был ли отказ) → name + phone. Sends through the same handler; answers go into `comment`.
-9. **Final CTA** with short form (name, phone).
-10. **Mobile sticky bar:** call, Telegram, WhatsApp, Max, "Заявка".
+**Urgent passport page.** The first screen states what the service is and that the passport is issued by МВД, not by
+the agency. Terms ("за 5 дней" and similar) are placeholders until the owner states what is sped up and on what
+grounds. URL, title and H1 stay.
+
+### Texts
+
+- The three prototype pages keep their texts, with these fixes at the move (builder's call): remove "гарантия результата" /
+  "гарантия визы"; remove "98%" unless the owner confirms it; "УФМС" → "МВД"; number of Schengen countries corrected.
+- The Japan page text is good and stays as is, apart from those fixes.
+- Everything else about text quality is a later stage (see "After approval").
+
+### Technical SEO (prototype pages)
+
+- One `<head>` per page (14 old pages have a nested second one).
+- Open Graph tags and `BreadcrumbList` markup.
+- Images sized and compressed: old country pages weigh 3.6–5.3 MB.
+- Canonical URL on https without `www`.
 
 ### Lead attribution
 
-- **Form and quiz leads:** add fields `site` (`bestvisa.ru`) and `channel` (`form` | `quiz`); keep existing UTM / first-touch fields.
-  Handler change (builder's call): backward compatible — only when `site` is present it adds the deal name prefix
-  `[Сайт bestvisa.ru]` and tag `сайт-bestvisa`; leads without `site` (old MODX forms, visabest.pro) behave exactly as now.
-  Because it is backward compatible it may be applied on Beget during the prototype. Steps: copy the current handler
-  into the repo first (`server/bestvisa-shared/`, without config/token files), edit there, back up the live file outside
-  `public_html`, upload via the Beget file manager, verify with one TEST lead sent by `curl` from the builder's machine,
-  owner deletes the TEST deal. No CORS, no sending from the Cloudflare preview.
-- **WhatsApp:** `https://wa.me/79060122950?text=<prefilled text with "с сайта bestvisa.ru">` (safe, no bot involved).
-- **Telegram and Max (builder's call):** plain links in the prototype. Start parameters
-  (`?start=site_bestvisa`) are added later, after checking with the owner's access how the bot and Wazzup pass them to amoCRM.
-- **Metrika goals** stay (`lead_submit`, `click_tg`, `click_wa`, `click_max`, `click_phone`, …), plus `quiz_start`, `quiz_step`, `quiz_submit`.
-- **Yandex Business leads:** rename the amoCRM robot title from «новая заявка с вашего сайта» to «Заявка из Яндекс Бизнеса» (owner does it in amoCRM or gives access).
+- **Form leads:** fields `site` (`bestvisa.ru`) and `channel` (`form`); existing UTM / first-touch fields stay.
+  Handler change is backward compatible: only when `site` is present it adds the deal name prefix `[Сайт bestvisa.ru]`
+  and the tag `сайт-bestvisa`; leads without `site` (old MODX forms, visabest.pro) behave exactly as now.
+  Steps: copy the current handler into the repo (`server/bestvisa-shared/`, without config/token files), edit there,
+  back up the live file outside `public_html`, upload via the Beget file manager, verify with one TEST lead sent by
+  `curl`, owner deletes the TEST deal. Done only with the owner's go-ahead.
+- **Calls:** Metrika goal `click_phone` on every `tel:` link. This counts intent, not answered calls.
+- **Messengers:** goals `click_tg`, `click_wa`, `click_max`. WhatsApp link carries a prefilled text
+  "с сайта bestvisa.ru". Telegram and Max are plain links; start parameters come later, after checking how the bot
+  and Wazzup pass them to amoCRM.
+- **Form goal:** `lead_submit`.
+- **Yandex Business leads:** rename the amoCRM robot title from «новая заявка с вашего сайта» to
+  «Заявка из Яндекс Бизнеса» (owner, or with the owner's access).
 
 ### Preview
 
-- noindex (`X-Robots-Tag`), no Metrika, forms do not send (existing `IS_PREVIEW` behavior); the form shows the
-  payload it would send, so the owner can see the attribution fields.
+- noindex (`X-Robots-Tag`), no Metrika, forms do not send; the form shows the payload it would send, so the owner
+  sees the attribution fields.
+
+## After approval (order, each a separate stage)
+
+1. Roll the blocks out to all 138 pages; restore the four Thailand sub-pages (now a temporary 301); fill the empty `/uslugi/` hub.
+2. Move to production on Beget with the same URLs and texts plus the fact fixes; http → https and `www` → no-`www`
+   redirects; carry over `yandex_04c278c599b8d464.html`.
+3. Wait 2–4 weeks, watch Webmaster and Metrika.
+4. Rewrite texts in groups, from low-value pages to key ones, measuring each group for 3–4 weeks.
+5. Merge the ~60 template-duplicate pages by 301, as its own stage.
+6. Visual identity.
+
+Answer discipline (missed calls, reply speed in messengers) is the owner's process, not part of the site; the
+research ranks it second by effect on leads.
 
 ## Open facts (owner)
 
-Not answered yet; shown in the prototype as visible placeholders until the owner fills them:
+Shown as placeholders until answered:
 
-- Exact approval rate for Japan, if "одобрение более 98%" is to stay.
-
-Answered: refusal policy — for some countries clients have had no refusals; otherwise there is no refund, because
-BestVisa is an intermediary and the consulate decides. Builder's call: block 3 becomes "How we reduce the risk of refusal"
-(document check, consultation before applying) plus an honest line that the decision is the consulate's and fees are
-not refunded; no "guaranteed visa" wording (advertising law). "No refusals" is shown only on pages of countries the
-owner confirms.
-Confirmed by the owner: Thailand — no refusals among clients, and a full refund if refused (shown on the Thailand pages
-as a real guarantee of money back, not of the visa).
-Japan — refusals are rare (owner, no exact number): say "отказы по Японии у наших клиентов — редкость" without a
-percentage; the existing "одобрение более 98%" stays only if the owner confirms the figure.
-Schengen countries and English-speaking countries (USA, UK, Canada, Australia, New Zealand) — refusals do happen:
-these pages get the "how we reduce the risk of refusal" block and the honest no-refund line, no approval claims.
-
-Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
-Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
-(the only photo on the About page; confirm with owner it is the team photo).
+1. Urgent passport: what exactly is sped up and on what grounds.
+2. Help with appointment slots: yes/no, for which countries.
+3. Price per service: what is included, what is paid separately.
+4. Payment: to the ИП account under a contract? after the result or in parts?
+5. ИП requisites for the footer (name, ИНН, ОГРНИП).
+6. Call-back time promised under the form.
+7. Who leads the client after payment (one manager?) and how status is reported.
+8. Approval rate for Japan, if a figure is to be shown.
+9. Refund if a refusal is caused by the agency's mistake.
+10. Roskomnadzor personal-data operator notification: filed or not.
+11. Team photo: is `public/shared/assets/images/about-bestvisa.webp` the team?
 
 ## Left to the builder
 
-- Visual details of blocks: temporary look based on the repo's current components. Builder's call: all colours,
-  fonts and radii go through per-site theme tokens (CSS custom properties selected by `SITE`), so the later visual
-  stage can give bestvisa.ru its own look without touching block markup or the 138 pages. No two first-screen
-  variants now (the look is decided later).
-- Quiz implementation (plain JS, no new dependencies).
+- Temporary look based on the repo's current components; all colours, fonts and radii go through per-site theme
+  tokens (CSS custom properties selected by `SITE`), so the visual stage does not touch block markup.
 - Exact component names and file layout.
