@@ -1,6 +1,6 @@
 # New bestvisa.ru: selling prototype — design
 
-Date: 2026-11-19. Status: draft v2 for approval. v2 folds in two research reports and the SEO audit
+Date: 2026-11-19. Status: draft v3 for approval (owner's answers of 2026-11-19 included). v2 folds in two research reports and the SEO audit
 (`private/research/2026-11-19-selling-visa-sites.md`, `…-selling-visa-sites-fable.md`, `…-seo-audit-bestvisa.md`).
 
 ## Intent
@@ -30,8 +30,8 @@ visabest.pro stays a separate site for extra clients (Yandex Direct); it is out 
   a price with "included / paid separately" and a date.
 - **Texts are not kept verbatim any more.** They move as they are, except facts that are wrong or legally risky,
   which are fixed at the move. Real rewriting is a separate stage after the move.
-- **The urgent passport page is a legal and advertising risk** (MVD warning, 2026-03-11): no term promise is
-  published until the owner states what exactly is sped up and on what grounds.
+- **The urgent passport page is an advertising risk** (MVD warning, 2026-03-11). Owner's decision: the agency
+  speeds up obtaining the passport and the terms stay as on the current site; the grounds are not discussed on the site.
 
 ## Goals
 
@@ -58,7 +58,7 @@ visabest.pro stays a separate site for extra clients (Yandex Direct); it is out 
 - Duplicating visabest.pro texts on bestvisa.ru.
 - Invented facts: prices, terms, guarantees, counts, addresses come only from existing site data or from the owner.
 - Promises the law or the owner's policy does not back: "гарантия визы", "гарантия результата", approval
-  percentages without a confirmed figure, passport "за N дней" without a stated legal ground.
+  percentages the owner has not confirmed (confirmed: Japan, 98%).
 - Breaking the lead path: forms keep posting to `/shared/send_form.php` with the same fields.
 - Shipping visabest.pro's `.htaccess` (it redirects to https://visabest.pro) to bestvisa.ru.
 
@@ -111,14 +111,16 @@ are upgraded in place, not duplicated.
    Trust row: "5,0 по 104 отзывам на Яндекс Картах" (link to the card, with the date the figure was taken),
    since 2013, clients count.
 2. **Price.** One figure per service, "входит в стоимость" / "оплачивается отдельно" (consular fee, visa centre fee,
-   insurance…), date of the price. Data from the owner.
-3. **Appointment slot.** What we do about the appointment for submission. Shown only on pages where the owner
-   confirms the help; wording from the owner.
+   insurance…), date of the price, and the line that payment is made in advance. Data from the page's existing content
+   (owner: it is all on the site). A page whose data has no breakdown shows the price without the split; nothing is invented.
+3. **Appointment slot.** We arrange the appointment for submission — confirmed by the owner for every country on
+   the site. Shown on all visa pages; not on passport pages.
 4. **If refused** — a table by country group, the owner's actual policy:
    - Thailand: no refusals among our clients; full refund if refused.
-   - Japan: refusals are rare (no percentage unless the owner confirms one).
+   - Japan: approval rate 98% (owner's figure).
    - Schengen and English-speaking countries (USA, UK, Canada, Australia, New Zealand): refusals happen; the consulate
      decides; our fee is not refunded; what we do to lower the risk (document check, consultation before applying).
+   - Any country: full refund if the refusal is caused by the agency's mistake.
    The home page shows the whole table; a service page shows its own row first.
 5. **How we work and who stays with you.** Steps with terms; who answers the client after payment and how the client
    learns the status. The 3 existing steps stay 3 where a page has them. Manager details from the owner.
@@ -130,16 +132,18 @@ are upgraded in place, not duplicated.
    (time from the owner).
 10. **Mobile sticky bar.** "Позвонить" (largest), "Заявка", then the enabled messengers.
 11. **Footer on every page.** ИП name, ИНН, ОГРНИП, address, working hours, the line that BestVisa is a private
-    agency and not a state body or a consulate. Requisites from the owner.
+    agency and not a state body or a consulate. Requisites as on the current site: ИП Ковалевич В.Н.,
+    ИНН 741514422991, ОГРНИП 319745600207562.
 
-**Urgent passport page.** The first screen states what the service is and that the passport is issued by МВД, not by
-the agency. Terms ("за 5 дней" and similar) are placeholders until the owner states what is sped up and on what
-grounds. URL, title and H1 stay.
+**Urgent passport page.** URL, title, H1, terms and prices stay as on the current site (owner's decision). The service
+is worded as speeding up obtaining the passport. Builder's call: one factual line that the passport itself is issued
+by МВД.
 
 ### Texts
 
 - The three prototype pages keep their texts, with these fixes at the move (builder's call): remove "гарантия результата" /
-  "гарантия визы"; remove "98%" unless the owner confirms it; "УФМС" → "МВД"; number of Schengen countries corrected.
+  "гарантия визы"; "98%" stays on the Japan page (owner's figure) and is removed from other countries' pages at the
+  rollout unless the owner confirms it for them; "УФМС" → "МВД"; number of Schengen countries corrected.
 - The Japan page text is good and stays as is, apart from those fixes.
 - Everything else about text quality is a later stage (see "After approval").
 
@@ -186,19 +190,14 @@ research ranks it second by effect on leads.
 
 ## Open facts (owner)
 
-Shown as placeholders until answered:
+Answered 2026-11-19: passport — the agency speeds up obtaining it, terms as on the site; appointment help — yes, all
+countries on the site; prices and requisites — as on the site; payment in advance; Japan approval 98%; refund if the
+refusal is the agency's mistake; Roskomnadzor notification filed; `about-bestvisa.webp` is the team photo.
 
-1. Urgent passport: what exactly is sped up and on what grounds.
-2. Help with appointment slots: yes/no, for which countries.
-3. Price per service: what is included, what is paid separately.
-4. Payment: to the ИП account under a contract? after the result or in parts?
-5. ИП requisites for the footer (name, ИНН, ОГРНИП).
-6. Call-back time promised under the form.
-7. Who leads the client after payment (one manager?) and how status is reported.
-8. Approval rate for Japan, if a figure is to be shown.
-9. Refund if a refusal is caused by the agency's mistake.
-10. Roskomnadzor personal-data operator notification: filed or not.
-11. Team photo: is `public/shared/assets/images/about-bestvisa.webp` the team?
+Still open, shown as placeholders:
+
+1. Call-back time promised under the form.
+2. Who leads the client after payment (one manager?) and how status is reported.
 
 ## Left to the builder
 
