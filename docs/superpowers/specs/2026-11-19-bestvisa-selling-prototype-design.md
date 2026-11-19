@@ -121,7 +121,7 @@ The 3 existing steps stay 3 where a page has them.
 
 Not answered yet; shown in the prototype as visible placeholders until the owner fills them:
 
-- Which countries have had no refusals among BestVisa clients (to state it only on those pages), and whether "одобрение более 98%" on the Japan page is true.
+- Exact approval rate for Japan, if "одобрение более 98%" is to stay.
 
 Answered: refusal policy — for some countries clients have had no refusals; otherwise there is no refund, because
 BestVisa is an intermediary and the consulate decides. Builder's call: block 3 becomes "How we reduce the risk of refusal"
@@ -130,6 +130,8 @@ not refunded; no "guaranteed visa" wording (advertising law). "No refusals" is s
 owner confirms.
 Confirmed by the owner: Thailand — no refusals among clients, and a full refund if refused (shown on the Thailand pages
 as a real guarantee of money back, not of the visa).
+Japan — refusals are rare (owner, no exact number): say "отказы по Японии у наших клиентов — редкость" without a
+percentage; the existing "одобрение более 98%" stays only if the owner confirms the figure.
 
 Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
 Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
