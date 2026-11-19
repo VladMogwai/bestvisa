@@ -45,7 +45,7 @@ visabest.pro stays a separate site for extra clients (Yandex Direct); it is out 
 ## Non-goals
 
 - Migrating all 138 pages in this step (only after approval).
-- Production launch, DNS or Beget changes.
+- Production launch, DNS or any Beget change, including the lead handler. The prototype is a staging only.
 - visabest.pro changes.
 - Rewriting texts for quality, merging duplicate pages (separate stages, see "After approval").
 - Quiz. Online payment. An editing UI.
@@ -161,7 +161,8 @@ by МВД.
   and the tag `сайт-bestvisa`; leads without `site` (old MODX forms, visabest.pro) behave exactly as now.
   Steps: copy the current handler into the repo (`server/bestvisa-shared/`, without config/token files), edit there,
   back up the live file outside `public_html`, upload via the Beget file manager, verify with one TEST lead sent by
-  `curl`, owner deletes the TEST deal. Done only with the owner's go-ahead.
+  `curl`, owner deletes the TEST deal. In the prototype the handler is only prepared in the repo; it is uploaded to
+  Beget at the production stage (owner: the prototype is a staging, the live site is not touched).
 - **Calls:** Metrika goal `click_phone` on every `tel:` link. This counts intent, not answered calls.
 - **Messengers:** goals `click_tg`, `click_wa`, `click_max`. WhatsApp link carries a prefilled text
   "с сайта bestvisa.ru". Telegram and Max are plain links; start parameters come later, after checking how the bot
