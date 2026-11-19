@@ -9,3 +9,6 @@ migration/raw/
 !.dev.vars.example
 .env*
 !.env.example
+
+# Internal notes: service inventory, account names, ids
+private/
