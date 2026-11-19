@@ -138,7 +138,7 @@ function collect(form) {
   const ft = getFt();
   if (ft) {
     Object.assign(data, {
-      landing_page: ft.lp || location.pathname,
+      landing_page: location.origin + (ft.lp || location.pathname),
       ft_source: ft.src || '',
       ft_medium: ft.mdm || '',
       ft_campaign: ft.cmp || '',
