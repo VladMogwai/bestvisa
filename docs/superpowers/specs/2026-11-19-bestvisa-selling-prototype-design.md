@@ -121,7 +121,13 @@ The 3 existing steps stay 3 where a page has them.
 
 Not answered yet; shown in the prototype as visible placeholders until the owner fills them:
 
-- Refusal policy (refund? free re-application?) and whether "одобрение более 98%" on the Japan page is true.
+- Which countries have had no refusals among BestVisa clients (to state it only on those pages), and whether "одобрение более 98%" on the Japan page is true.
+
+Answered: refusal policy — for some countries clients have had no refusals; otherwise there is no refund, because
+BestVisa is an intermediary and the consulate decides. Builder's call: block 3 becomes "How we reduce the risk of refusal"
+(document check, consultation before applying) plus an honest line that the decision is the consulate's and fees are
+not refunded; no "guaranteed visa" wording (advertising law). "No refusals" is shown only on pages of countries the
+owner confirms.
 
 Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
 Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
