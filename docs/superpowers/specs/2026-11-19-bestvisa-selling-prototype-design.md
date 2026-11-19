@@ -122,9 +122,9 @@ The 3 existing steps stay 3 where a page has them.
 Not answered yet; shown in the prototype as visible placeholders until the owner fills them:
 
 - Refusal policy (refund? free re-application?) and whether "одобрение более 98%" on the Japan page is true.
-- Office address: `site.js` says ул. Тверская, 20/1; the Yandex Business card says Настасьинский пер., 1. Which is current?
 
-Answered: figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
+Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
+Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
 (the only photo on the About page; confirm with owner it is the team photo).
 
 ## Left to the builder
