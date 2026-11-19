@@ -128,6 +128,8 @@ BestVisa is an intermediary and the consulate decides. Builder's call: block 3 b
 (document check, consultation before applying) plus an honest line that the decision is the consulate's and fees are
 not refunded; no "guaranteed visa" wording (advertising law). "No refusals" is shown only on pages of countries the
 owner confirms.
+Confirmed by the owner: Thailand — no refusals among clients, and a full refund if refused (shown on the Thailand pages
+as a real guarantee of money back, not of the visa).
 
 Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
 Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
