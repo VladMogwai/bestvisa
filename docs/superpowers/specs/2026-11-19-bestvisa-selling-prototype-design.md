@@ -1,6 +1,6 @@
 # New bestvisa.ru: selling prototype — design
 
-Date: 2026-11-19. Status: draft v3 for approval (owner's answers of 2026-11-19 included). v2 folds in two research reports and the SEO audit
+Date: 2026-11-19. Status: draft v3.1 for approval (owner's answers of 2026-11-19 included). v2 folds in two research reports and the SEO audit
 (`private/research/2026-11-19-selling-visa-sites.md`, `…-selling-visa-sites-fable.md`, `…-seo-audit-bestvisa.md`).
 
 ## Intent
@@ -196,8 +196,10 @@ refusal is the agency's mistake; Roskomnadzor notification filed; `about-bestvis
 
 Still open, shown as placeholders:
 
-1. Call-back time promised under the form.
-2. Who leads the client after payment (one manager?) and how status is reported.
+1. Call-back time promised under the form (owner will find out).
+
+Answered: a manager leads the client after payment. Builder's call: block 5 says "вас ведёт менеджер от заявки до
+получения визы"; how status is reported is not described until the owner says.
 
 ## Left to the builder
 
