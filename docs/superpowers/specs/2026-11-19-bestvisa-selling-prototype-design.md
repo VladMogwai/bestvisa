@@ -132,6 +132,8 @@ Confirmed by the owner: Thailand — no refusals among clients, and a full refun
 as a real guarantee of money back, not of the visa).
 Japan — refusals are rare (owner, no exact number): say "отказы по Японии у наших клиентов — редкость" without a
 percentage; the existing "одобрение более 98%" stays only if the owner confirms the figure.
+Schengen countries and English-speaking countries (USA, UK, Canada, Australia, New Zealand) — refusals do happen:
+these pages get the "how we reduce the risk of refusal" block and the honest no-refund line, no approval claims.
 
 Answered: the office address is correct both ways — the building stands on the corner of ул. Тверская, 20/1 and
 Настасьинский пер., 1 (keep `site.js` as is; the Yandex card uses the other street). Figures since 2013 / 21 623 clients are current; team photo: `public/shared/assets/images/about-bestvisa.webp`
