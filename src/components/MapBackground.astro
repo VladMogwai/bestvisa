@@ -17,6 +17,7 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
   <div class="mapbg__map"></div>
   {facade && <img class="mapbg__photo" data-shot="facade" data-src={facade} alt="" />}
   {entrance && <img class="mapbg__photo" data-shot="entrance" data-src={entrance} alt="" />}
+  {facade && <div class="mapbg__door" data-x="0.545" data-y="0.745"><b></b><span>Вход здесь<small>бизнес-центр, офис 427</small></span></div>}
   <div class="mapbg__tint"></div>
 </div>
 
@@ -72,14 +73,17 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
       const photo = box.querySelector('.mapbg__photo[data-shot="facade"]');
       const door = box.querySelector('.mapbg__photo[data-shot="entrance"]');
       const mapEl = box.querySelector('.mapbg__map');
+      const doorMark = box.querySelector('.mapbg__door');
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       let ticking = false;
       // Flight path: A (0–0.6) descend over the city straight down; B (0.6–1) land — tilt to the horizon,
       // turn to face the facade, fly in. The entrance photo comes into focus during the last stretch.
+      let last = 0;
       const lerp = (a, b, t) => a + (b - a) * t;
       const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
       const FACE = -45;
       const apply = (p) => {
+        last = p;
         const a = seg(p, 0, 0.6), b = seg(p, 0.6, 1);
         const c = seg(p, 0, 0.45);
         map.jumpTo({
@@ -98,6 +102,16 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           photo.style.transform = `scale(${1.5 - 0.5 * k + 1.1 * walk})`;
           photo.style.filter = `blur(${(1 - k) * 10}px)`;
           mapEl.style.filter = k > 0 ? `blur(${k * 8}px)` : '';
+          if (doorMark) {
+            // wayfinding: the mark sits on the entrance in the photo (the photo is cropped to cover the screen)
+            const r = box.getBoundingClientRect();
+            const nw = photo.naturalWidth || 853, nh = photo.naturalHeight || 1280;
+            const sc = Math.max(r.width / nw, r.height / nh);
+            const ox = (r.width - nw * sc) * 0.56, oy = r.height - nh * sc;
+            doorMark.style.left = ox + nw * sc * Number(doorMark.dataset.x) + 'px';
+            doorMark.style.top = oy + nh * sc * Number(doorMark.dataset.y) + 'px';
+            doorMark.style.opacity = seg(p, 0.9, 1);
+          }
           if (door) {
             const d = seg(p, 0.92, 1);
             door.style.opacity = d;
@@ -147,6 +161,9 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           requestAnimationFrame(step);
         };
       }
+      // the photo crop and the entrance mark depend on the screen size: recompute on resize / rotation
+      const applyKeep = (p) => apply(p);
+      addEventListener('resize', () => { map.resize(); cam ? applyKeep(last) : update(); });
       addEventListener('scroll', () => {
         if (!ticking) {
           ticking = true;

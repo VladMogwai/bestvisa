@@ -2764,7 +2764,7 @@ html:not(.js) .header__nav a,
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
 .hero-actions__phone { font-size: 1.5rem; font-weight: 700; color: inherit; text-decoration: none; }
 .hero-actions__call { display: none; }
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .hero-actions__call { display: inline-flex; flex: 1 1 100%; justify-content: center; font-size: 1.15rem; }
   .hero-actions__phone { display: none; }
   .hero-actions .btn--light { flex: 1 1 100%; justify-content: center; }
@@ -3021,7 +3021,7 @@ details.pp > summary.pp__title { cursor: pointer; }
   .mapzone > .hero, .mapzone > .call-block { position: relative; z-index: 1; background: transparent; }
   .mapzone .hero__panel, .mapzone .lean-hero { background: transparent; }
   .mapzone .hero__panel::before, .mapzone .hero__panel::after { display: none; }
-  .mapzone > .call-block { padding-bottom: 28svh; }
+  .mapzone > .call-block { padding-bottom: 46svh; }
   .mapbg__pin { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; }
   .mapbg__pin b { width: 18px; height: 18px; border-radius: 50%; background: var(--cta); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(255, 122, 85, 0.35); }
   .mapbg__pin span { padding: 6px 10px; border-radius: 10px; background: #fff; color: #111; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -3064,3 +3064,19 @@ details.pp > summary.pp__title { cursor: pointer; }
 .mapbg .maplibregl-ctrl-attrib { pointer-events: auto; opacity: 0.55; transform: scale(0.8); transform-origin: 100% 100%; }
 .mapbg .maplibregl-ctrl-attrib ~ .maplibregl-ctrl-attrib, .mapbg .maplibregl-ctrl-bottom-right > :not(.maplibregl-ctrl-attrib) { display: none; }
 .cam-mode .mapbg .maplibregl-ctrl-bottom-right { bottom: 96px; }
+.mapbg__door { position: absolute; z-index: 2; opacity: 0; transform: translate(-50%, -100%); display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; pointer-events: none; }
+.mapbg__door b { width: 22px; height: 22px; border-radius: 50%; background: var(--cta); border: 3px solid #fff; }
+.mapbg__door span { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; border-radius: 12px; background: #fff; color: #111; font-size: 16px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.mapbg__door small { font-size: 12px; font-weight: 500; color: #555; }
+@media (prefers-reduced-motion: no-preference) {
+  .mapbg__door b { animation: door-pulse 1.8s ease-out infinite; }
+  @keyframes door-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 122, 85, 0.7); }
+    100% { box-shadow: 0 0 0 22px rgba(255, 122, 85, 0); }
+  }
+}
+@media (max-width: 860px) {
+  /* for now the transition runs clean: no text or buttons over the flight (the call button returns later) */
+  [data-site="bestvisa"] .mapzone > .call-block > .wrap { display: none; }
+  [data-site="bestvisa"] .mapzone > .call-block { padding: 0; min-height: 130svh; }
+}
