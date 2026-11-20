@@ -106,7 +106,7 @@ if (faq && !home) {
         {!IS_BESTVISA && page.hero?.lead && <p class="hero__lead" set:html={page.hero.lead} />}
         {IS_BESTVISA ? (
           <Fragment>
-        <p class="hero-slogan">{sloganFor(page.path)}</p>
+        <p class="hero-slogan">{sloganFor(page)}</p>
         <a class="scroll-cue" href="#call" aria-label="Листайте вниз"><span></span></a>
           </Fragment>
         ) : <div class="hero__form"><LeadForm page={page.h1} /></div>}
