@@ -1,4 +1,6 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource/unbounded/cyrillic-800.css';
+@import '@fontsource/unbounded/latin-800.css';
 
 /* Design language after Possible Finance: bright but calm. White and pale surfaces,
    one brand colour, black product blocks with colour panels on a square grid, small radii,
@@ -3098,32 +3100,48 @@ details.pp > summary.pp__title { cursor: pointer; }
 }
 .ptable tfoot a.btn { padding: 0 !important; overflow: hidden; }
 
-/* ---------- bestvisa home: fears appear and melt, the answer takes their place ---------- */
-.fears { min-height: 100svh; background: var(--brand); color: #fff; display: flex; }
-.fears__inner { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
-.fears__h1 { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.35; opacity: 0.75; letter-spacing: 0; }
-.fears__stage { flex: 1; display: grid; align-content: center; gap: 22px; padding: 28px 0; }
-.fears__q, .fears__a, .fears__final { margin: 0; font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; font-size: clamp(34px, 10.5vw, 64px); }
-.fears__a { color: #ffd6c9; font-size: clamp(26px, 7.6vw, 46px); line-height: 1.1; }
-.fears__final { font-size: clamp(38px, 11.5vw, 70px); }
-.fears__actions { display: grid; gap: 10px; }
-.fears__call { width: 100%; min-height: 68px; border-radius: 20px; justify-content: center; gap: 12px; font-size: 18px; }
-.fears__call svg { width: 28px; height: 28px; }
-.fears__form { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.6); color: #fff; text-decoration: none; font-size: 16px; }
 
-/* animated mode (added by script): one pair at a time in the same place */
-.fears.is-animated .fears__stage { display: grid; grid-template-areas: 'one'; align-content: center; }
-.fears.is-animated .fears__pair, .fears.is-animated .fears__final { grid-area: one; display: grid; gap: 18px; align-content: center; }
-.fears.is-animated .fl { display: inline-block; opacity: 0; transform: translateY(0.35em); filter: blur(6px); transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease; transition-delay: calc(var(--i) * 22ms); }
-.fears.is-animated .fw { white-space: nowrap; }
-.fears.is-animated .is-q .fears__q .fl, .fears.is-animated .is-a .fears__a .fl, .fears.is-animated .fears__final.is-on .fl { opacity: 1; transform: none; filter: none; }
-/* the melt: letters blur, drip down and fade, each a little later than the previous */
-.fears.is-animated .is-melt .fears__q .fl { opacity: 0; transform: translateY(0.9em) scaleY(1.6); filter: blur(10px); transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); transition-delay: calc(var(--i) * 12ms); }
-.fears.is-animated .is-melt .fears__q { color: #ffb4a0; }
-.fears.is-animated .is-gone .fl { opacity: 0 !important; filter: blur(8px) !important; transition-duration: 0.4s; transition-delay: 0ms; }
-@media (prefers-reduced-motion: reduce) { .fears__pair { display: grid; gap: 6px; } }
-/* the home first screen has its own order and sizes; older hero rules must not reach it */
-[data-site="bestvisa"] .fears .fears__h1 { order: 0; margin: 0; font-size: 14px; line-height: 1.35; font-weight: 500; letter-spacing: 0; opacity: 0.75; max-width: none; }
-[data-site="bestvisa"] .fears .fears__stage { order: 1; }
-[data-site="bestvisa"] .fears .fears__actions { order: 2; }
-.fears__final { font-size: clamp(32px, 9.6vw, 60px); }
+
+/* ---------- bestvisa home: black, soft glossy shapes, one huge wide word ---------- */
+.neon { position: relative; min-height: 100svh; background: #05050a; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+.neon__shapes { position: absolute; inset: 0; }
+.neon__blob { position: absolute; display: block; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; filter: saturate(1.2);
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.85) 0 6%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 55%),
+    var(--g);
+  box-shadow: 0 0 80px -10px var(--glow), inset -18px -24px 50px rgba(0, 0, 0, 0.35), inset 14px 16px 40px rgba(255, 255, 255, 0.25); }
+.neon__blob--a { --g: linear-gradient(140deg, #8ab4ff, #5a4bff 45%, #c46bff); --glow: rgba(110, 90, 255, 0.7); width: 74vw; height: 74vw; left: -26vw; top: -14vw; }
+.neon__blob--b { --g: linear-gradient(200deg, #ffd27a, #ff7a55 45%, #ff4f9a); --glow: rgba(255, 110, 90, 0.65); width: 64vw; height: 64vw; right: -24vw; bottom: 14svh; }
+.neon__blob--c { --g: linear-gradient(160deg, #7ef0d6, #3aa0ff 55%, #5a4bff); --glow: rgba(60, 170, 255, 0.55); width: 34vw; height: 34vw; left: 8vw; bottom: 4svh; }
+.neon__body { position: relative; z-index: 1; flex: 1; display: grid; align-content: center; gap: 18px; padding: 0 20px; }
+.neon__word { margin: 0; font-family: 'Unbounded', var(--font); font-weight: 800; text-transform: uppercase; line-height: 0.95; letter-spacing: -0.02em; font-size: clamp(48px, 15vw, 120px);
+  background: linear-gradient(100deg, #9fc3ff 0%, #ffffff 30%, #ffb3d1 55%, #ffd27a 75%, #ffffff 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.neon__line { margin: 0; font-size: 17px; line-height: 1.4; color: rgba(255, 255, 255, 0.82); max-width: 22em; }
+.neon__actions { position: relative; z-index: 1; padding: 0 20px calc(26px + env(safe-area-inset-bottom)); }
+.neon__call { width: 100%; min-height: 62px; border-radius: 999px; justify-content: center; gap: 10px; font-size: 19px; }
+.neon__call svg { width: 24px; height: 24px; }
+@media (min-width: 861px) {
+  .neon__blob--a { width: 40vw; height: 40vw; left: -10vw; top: -12vw; }
+  .neon__blob--b { width: 34vw; height: 34vw; right: -8vw; bottom: 6vh; }
+  .neon__blob--c { width: 16vw; height: 16vw; left: 14vw; bottom: 4vh; }
+  .neon__body, .neon__actions { width: 100%; max-width: 1120px; margin: 0 auto; }
+  .neon__actions { max-width: 1120px; }
+  .neon__call { width: auto; padding-inline: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .neon__blob { animation: neon-morph 14s ease-in-out infinite alternate, neon-drift 18s ease-in-out infinite alternate; }
+  .neon__blob--b { animation-delay: -5s, -7s; animation-duration: 16s, 21s; }
+  .neon__blob--c { animation-delay: -9s, -3s; animation-duration: 12s, 15s; }
+  .neon__word { animation: neon-sheen 7s ease-in-out infinite alternate; }
+  @keyframes neon-morph {
+    0% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+    50% { border-radius: 63% 37% 41% 59% / 58% 61% 39% 42%; }
+    100% { border-radius: 38% 62% 54% 46% / 63% 35% 65% 37%; }
+  }
+  @keyframes neon-drift {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { transform: translate(6vw, 4vw) rotate(24deg) scale(1.08); }
+  }
+  @keyframes neon-sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+}

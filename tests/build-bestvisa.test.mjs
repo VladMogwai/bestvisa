@@ -302,18 +302,15 @@ test('rating pill always shows the Yandex mark, never a country flag', () => {
   assert.equal($('.hero .trust .hero__flag').length, 0);
 });
 
-test('home first screen: fears melt into answers, call button visible from the start', () => {
+test('home first screen: black, soft shapes, one huge word, one line, one call button', () => {
   const $ = load('/');
-  const pairs = $('.fears .fears__pair');
-  assert.equal(pairs.length, 3);
-  assert.deepEqual(pairs.map((_, e) => $(e).find('.fears__q').text().trim()).get(), [
-    'Боитесь отказа?', 'Не знаете, какие нужны документы?', 'Не знаете, кому доверить паспорт?',
-  ]);
-  assert.deepEqual(pairs.map((_, e) => $(e).find('.fears__a').text().trim()).get(), [
-    'Проверим документы до подачи', 'Скажем точно, что собрать', 'С 2013 года. 21 623 клиента. 5,0 на Яндекс Картах',
-  ]);
-  assert.equal($('.fears__final').text().replace(/\u00a0/g, ' ').trim(), 'Позвоните — дальше мы');
-  assert.equal($('.fears a[href^="tel:"].btn').length, 1);
+  const n = $('.neon');
+  assert.equal(n.length, 1);
+  assert.equal(n.find('.neon__blob').length, 3);
+  assert.ok(n.find('h1').hasClass('sr-only'));
+  assert.equal(n.find('.neon__word').text().replace(/\u00a0/g, ' ').trim(), 'Визыи загран');
+  assert.equal(n.find('.neon__line').text().trim(), 'Позвоните — остальное сделаем мы');
+  assert.equal(n.find('a[href^="tel:"].btn').length, 1);
+  assert.equal(n.find('.btn').length, 1);
   assert.equal($('h1').length, 1);
-  assert.doesNotMatch($('.fears').text(), /гарант|без отказ/i);
 });

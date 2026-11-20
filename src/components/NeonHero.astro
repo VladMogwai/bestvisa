@@ -1,0 +1,27 @@
+---
+// bestvisa home first screen: black, soft glossy shapes drifting, one huge wide word, one line, one button.
+// Shapes are plain CSS (gradients + morphing radii) — light on weak phones, no images.
+import Icon from './Icon.astro';
+import { company } from '../data/site.js';
+
+interface Props {
+  h1: string;
+}
+const { h1 } = Astro.props;
+---
+
+<section class="neon" data-neon>
+  <h1 class="sr-only">{h1}</h1>
+  <div class="neon__shapes" aria-hidden="true">
+    <span class="neon__blob neon__blob--a"></span>
+    <span class="neon__blob neon__blob--b"></span>
+    <span class="neon__blob neon__blob--c"></span>
+  </div>
+  <div class="neon__body">
+    <p class="neon__word">Визы<br />и&nbsp;загран</p>
+    <p class="neon__line">Позвоните — остальное сделаем мы</p>
+  </div>
+  <div class="neon__actions">
+    <a class="btn btn--accent neon__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
+  </div>
+</section>
