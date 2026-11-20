@@ -13,7 +13,10 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
   (() => {
     const box = document.querySelector('.mapbg');
     const zone = box && box.closest('.mapzone');
-    if (!box || !zone || !matchMedia('(max-width: 860px)').matches) return;
+    // ?cam — camera tuning mode: only the map and the scroll transition, plus a readout of the camera.
+    const cam = new URLSearchParams(location.search).has('cam');
+    if (cam) document.documentElement.classList.add('cam-mode');
+    if (!box || !zone || (!cam && !matchMedia('(max-width: 860px)').matches)) return;
     const V = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
     const office = [Number(box.dataset.lon), Number(box.dataset.lat)];
     const start = [37.6176, 55.7558];
@@ -41,7 +44,7 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
         },
         center: start,
         zoom: 10.5,
-        interactive: false,
+        interactive: cam,
         attributionControl: false,
       });
       map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
@@ -52,24 +55,56 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
       new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(office).addTo(map);
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       let ticking = false;
-      const update = () => {
-        ticking = false;
-        const r = zone.getBoundingClientRect();
-        const span = Math.max(1, r.height - innerHeight);
-        const p = ease(Math.min(1, Math.max(0, -r.top / span)));
+      const apply = (p) => {
         map.jumpTo({
           center: [start[0] + (office[0] - start[0]) * p, start[1] + (office[1] - start[1]) * p],
           zoom: 10.5 + 7.9 * p,
           pitch: 35 * p,
           bearing: -18 * p,
-          padding: { top: innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
+          padding: { top: cam ? 0 : innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
         });
         pin.style.visibility = p > 0.7 ? 'visible' : 'hidden';
       };
+      const update = () => {
+        ticking = false;
+        if (cam) return;
+        const r = zone.getBoundingClientRect();
+        const span = Math.max(1, r.height - innerHeight);
+        apply(ease(Math.min(1, Math.max(0, -r.top / span))));
+      };
       map.on('style.load', () => {
         box.classList.add('is-ready');
-        update();
+        cam ? apply(0) : update();
       });
+      if (cam) {
+        // staging tool: one button plays the zoom; the map can be dragged/rotated to show the wanted camera
+        const panel = document.createElement('div');
+        panel.className = 'cam-panel';
+        panel.innerHTML = '<pre></pre><button type="button">Приблизить</button>';
+        document.body.append(panel);
+        const out = panel.querySelector('pre');
+        const btn = panel.querySelector('button');
+        const read = () => {
+          const c = map.getCenter();
+          out.textContent = `lat ${c.lat.toFixed(5)}  lon ${c.lng.toFixed(5)}  zoom ${map.getZoom().toFixed(2)}  pitch ${map.getPitch().toFixed(0)}  bearing ${map.getBearing().toFixed(0)}`;
+        };
+        map.on('move', read);
+        out.onclick = () => navigator.clipboard.writeText(out.textContent);
+        let at = 0;
+        btn.onclick = () => {
+          const from = at, to = at ? 0 : 1, t0 = performance.now(), dur = 4500;
+          btn.disabled = true;
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / dur);
+            apply(from + (to - from) * ease(k));
+            if (k < 1) return requestAnimationFrame(step);
+            at = to;
+            btn.disabled = false;
+            btn.textContent = at ? 'Отдалить' : 'Приблизить';
+          };
+          requestAnimationFrame(step);
+        };
+      }
       addEventListener('scroll', () => {
         if (!ticking) {
           ticking = true;
