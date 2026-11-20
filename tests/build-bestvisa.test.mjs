@@ -105,3 +105,21 @@ test('page weight: eager images ≤ 400 KB, every img sized or lazy', () => {
     assert.ok(eager <= 400 * 1024, `${p}: eager images ${Math.round(eager / 1024)} KB`);
   }
 });
+
+test('bestvisa build does not ship the visabest lead forwarder (would overwrite the live handler)', () => {
+  assert.ok(!existsSync('dist/shared/send_form.php'));
+});
+
+test('404 has no unconfirmed callback promise', () => {
+  assert.doesNotMatch(load('/404')('body').text(), /15 минут|24\/7/);
+});
+
+test('Japan guarantee item does not repeat its heading', () => {
+  assert.doesNotMatch(load('/uslugi/viza-v-yaponiyu/')('body').text(), /Профессиональная подготовка\s*Профессиональная подготовка/i);
+});
+
+test('handler README appends the tag instead of replacing existing tags', () => {
+  const r = readFileSync('server/bestvisa-shared/README.md', 'utf8');
+  assert.match(r, /\['_embedded'\]\['tags'\]\[\] = \['name' => 'сайт-bestvisa'\]/);
+  assert.doesNotMatch(r, /\['tags'\] = \[\[/);
+});

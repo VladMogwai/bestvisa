@@ -9,7 +9,7 @@ test('removes result guarantee, keeps title/description', () => {
   });
   assert.equal(p.title, 'с гарантией результата');
   assert.equal(p.description, 'с гарантией результата');
-  assert.equal(p.sections[0].items[0], '<strong>Профессиональная подготовка</strong> — профессиональная подготовка документов снижает риск отказа.');
+  assert.equal(p.sections[0].items[0], '<strong>Профессиональная подготовка документов</strong> — снижает риск отказа.');
 });
 
 test('removes "с гарантией результата" from body text', () => {

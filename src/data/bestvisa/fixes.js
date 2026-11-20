@@ -8,6 +8,7 @@ const CALLBACK = '<span class="placeholder">нужен ответ владель
 
 function fixText(s, japan) {
   let out = s
+    .replace(/<strong>Гарантия результата<\/strong> — профессиональная подготовка документов /g, '<strong>Профессиональная подготовка документов</strong> — ')
     .replace(/<strong>Гарантия результата<\/strong>/g, '<strong>Профессиональная подготовка</strong>')
     .replace(/ с гарантией результата/g, '')
     .replace(/УФМС/g, 'МВД')

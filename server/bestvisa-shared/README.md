@@ -22,7 +22,7 @@ Apps Script URL, and the Beget file manager could only be read in small fragment
 
 ```php
 // New bestvisa.ru marks its leads; only a known value is accepted.
-$site = (isset($_POST['site']) && $_POST['site'] === 'bestvisa.ru') ? 'bestvisa.ru' : '';
+$lead_site = (isset($_POST['site']) && $_POST['site'] === 'bestvisa.ru') ? 'bestvisa.ru' : '';
 ```
 
 ### 2. `send_form.php`, the `$amocrm_api->createLead([...])` call (lines 519–535)
@@ -30,7 +30,7 @@ $site = (isset($_POST['site']) && $_POST['site'] === 'bestvisa.ru') ? 'bestvisa.
 Add one item to the array:
 
 ```php
-                        'site' => $site,
+                        'site' => $lead_site,
 ```
 
 If `$amocrm_config['integration_type'] === 'form'` (the `AmoCrmFormApi::sendLead` branch, line 497),
@@ -46,11 +46,11 @@ add the same item there too. Check which branch is active in `amocrm_config.php`
 
 ### 4. `amocrm_api.php`, `createLead()`, the `$lead_data` array (lines 52–66)
 
-After the array is built, before it is sent:
+After the array is built, before it is sent (append, so tags the live code already sets stay):
 
 ```php
         if (!empty($data['site'])) {
-            $lead_data[0]['_embedded']['tags'] = [['name' => 'сайт-bestvisa']];
+            $lead_data[0]['_embedded']['tags'][] = ['name' => 'сайт-bestvisa'];
         }
 ```
 
