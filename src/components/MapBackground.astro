@@ -3,15 +3,20 @@
 // MapLibre GL + satellite imagery (Esri World Imagery; production use needs a free Esri key or another imagery source). If they fail to load, the brand-blue background stays.
 import { existsSync } from 'node:fs';
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
-// Final frame: a street-level photo of the entrance (our own photo, not a map provider's panorama).
-// Put it at public/shared/assets/images/office-entrance.webp and the zoom will end in it.
-const ENTRANCE = '/shared/assets/images/office-entrance.webp';
-const hasEntrance = existsSync('public' + ENTRANCE);
+// Final frames (our own photos, not a map provider's panorama):
+//   office-facade.webp   — the building front with the entrance, portrait
+//   office-entrance.webp — close-up of the door
+// Local look-and-feel only: `npm run dev:bestvisa` may use a git-ignored stand-in for the facade; it is never built.
+const IMG = '/shared/assets/images/';
+const has = (f) => existsSync('public' + IMG + f);
+const facade = has('office-facade.webp') ? IMG + 'office-facade.webp' : import.meta.env.DEV && has('_demo-entrance.webp') ? IMG + '_demo-entrance.webp' : null;
+const entrance = facade && has('office-entrance.webp') ? IMG + 'office-entrance.webp' : null;
 ---
 
 <div class="mapbg" data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
   <div class="mapbg__map"></div>
-  {hasEntrance && <img class="mapbg__photo" src={ENTRANCE} alt="" loading="lazy" />}
+  {facade && <img class="mapbg__photo" data-shot="facade" src={facade} alt="" />}
+  {entrance && <img class="mapbg__photo" data-shot="entrance" src={entrance} alt="" />}
   <div class="mapbg__tint"></div>
 </div>
 
@@ -51,31 +56,53 @@ const hasEntrance = existsSync('public' + ENTRANCE);
         center: start,
         zoom: 10.5,
         interactive: cam,
+        maxPitch: 82,
         attributionControl: false,
       });
       map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+      // imagery credit is required by the provider; keep it folded into the small "i" until tapped
+      const fold = () => box.querySelectorAll('.maplibregl-ctrl-attrib').forEach((el) => el.classList.remove('maplibregl-compact-show'));
+      fold();
+      map.once('idle', fold);
       const pin = document.createElement('div');
       pin.className = 'mapbg__pin';
       pin.innerHTML = '<b></b><span>Мы здесь · Тверская, 20/1</span>';
       pin.style.visibility = 'hidden';
       new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(office).addTo(map);
-      const photo = box.querySelector('.mapbg__photo');
+      const photo = box.querySelector('.mapbg__photo[data-shot="facade"]');
+      const door = box.querySelector('.mapbg__photo[data-shot="entrance"]');
+      const mapEl = box.querySelector('.mapbg__map');
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       let ticking = false;
+      // Flight path: A (0–0.6) descend over the city straight down; B (0.6–1) land — tilt to the horizon,
+      // turn to face the facade, fly in. The entrance photo comes into focus during the last stretch.
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+      const FACE = -45;
       const apply = (p) => {
+        const a = seg(p, 0, 0.6), b = seg(p, 0.6, 1);
+        const c = seg(p, 0, 0.45);
         map.jumpTo({
-          center: [start[0] + (office[0] - start[0]) * p, start[1] + (office[1] - start[1]) * p],
-          zoom: 10.5 + 7.9 * p,
-          pitch: 35 * p,
-          bearing: -18 * p,
-          padding: { top: cam ? 0 : innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
+          center: [lerp(start[0], office[0], c), lerp(start[1], office[1], c)],
+          zoom: lerp(10.5, 17.2, a) + 2.2 * b,
+          pitch: lerp(0, 18, a) + 60 * b,
+          bearing: lerp(0, -12, a) + (FACE + 12) * b,
+          padding: { top: cam || photo ? 0 : innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
         });
-        pin.style.visibility = p > 0.7 && p < 0.8 ? 'visible' : photo ? 'hidden' : p > 0.7 ? 'visible' : 'hidden';
+        pin.style.visibility = photo ? (p > 0.55 && p < 0.8 ? 'visible' : 'hidden') : p > 0.7 ? 'visible' : 'hidden';
         if (photo) {
-          // last quarter of the path: the view from above dissolves into the entrance photo, still moving closer
-          const k = Math.min(1, Math.max(0, (p - 0.75) / 0.25));
+          // the facade comes into focus, then the camera walks up to the door and the close-up takes over
+          const k = seg(p, 0.72, 0.86);
+          const walk = door ? seg(p, 0.86, 1) : 0;
           photo.style.opacity = k;
-          photo.style.transform = `scale(${1.25 - 0.25 * k})`;
+          photo.style.transform = `scale(${1.5 - 0.5 * k + 1.1 * walk})`;
+          photo.style.filter = `blur(${(1 - k) * 10}px)`;
+          mapEl.style.filter = k > 0 ? `blur(${k * 8}px)` : '';
+          if (door) {
+            const d = seg(p, 0.92, 1);
+            door.style.opacity = d;
+            door.style.transform = `scale(${1.25 - 0.25 * d})`;
+          }
         }
       };
       const update = () => {
@@ -105,7 +132,7 @@ const hasEntrance = existsSync('public' + ENTRANCE);
         out.onclick = () => navigator.clipboard.writeText(out.textContent);
         let at = 0;
         btn.onclick = () => {
-          const from = at, to = at ? 0 : 1, t0 = performance.now(), dur = 4500;
+          const from = at, to = at ? 0 : 1, t0 = performance.now(), dur = 7000;
           btn.disabled = true;
           const step = (t) => {
             const k = Math.min(1, (t - t0) / dur);

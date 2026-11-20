@@ -3059,3 +3059,8 @@ details.pp > summary.pp__title { cursor: pointer; }
 .cam-panel button { min-height: 56px; border: 0; border-radius: 16px; background: #fff; color: #000; font-size: 18px; font-weight: 600; }
 .cam-panel button:disabled { opacity: 0.6; }
 .mapbg__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform-origin: 50% 60%; will-change: opacity, transform; }
+.mapbg__photo[data-shot="facade"] { object-position: 50% 100%; transform-origin: 50% 82%; }
+.mapbg__photo[data-shot="entrance"] { object-position: 50% 50%; transform-origin: 50% 55%; }
+.mapbg .maplibregl-ctrl-attrib { pointer-events: auto; opacity: 0.55; transform: scale(0.8); transform-origin: 100% 100%; }
+.mapbg .maplibregl-ctrl-attrib ~ .maplibregl-ctrl-attrib, .mapbg .maplibregl-ctrl-bottom-right > :not(.maplibregl-ctrl-attrib) { display: none; }
+.cam-mode .mapbg .maplibregl-ctrl-bottom-right { bottom: 96px; }

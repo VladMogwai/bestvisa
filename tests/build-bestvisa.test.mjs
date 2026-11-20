@@ -278,3 +278,8 @@ test('map background wraps the hero and the call block', () => {
     assert.equal(zone.find('.mapbg').attr('data-lon'), '37.60300', p);
   }
 });
+
+test('local demo images never reach the build', () => {
+  assert.equal(readdirSync('dist/shared/assets/images').filter((f) => f.startsWith('_demo-')).length, 0);
+  assert.doesNotMatch(raw('/'), /_demo-/);
+});

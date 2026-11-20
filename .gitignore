@@ -12,3 +12,6 @@ migration/raw/
 
 # Internal notes: service inventory, account names, ids
 private/
+
+# local-only demo images (third-party imagery, never ship)
+public/shared/assets/images/_demo-*

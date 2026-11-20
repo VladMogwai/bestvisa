@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bestvisa-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:bestvisa"],
+      "port": 4331
+    }
+  ]
+}
