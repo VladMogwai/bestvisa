@@ -8,6 +8,7 @@ import Ico from './Ico.astro';
 import RefusalTable from './RefusalTable.astro';
 import SlotBlock from './SlotBlock.astro';
 import HomeBlocks from './HomeBlocks.astro';
+import { packagePlan } from '../data/bestvisa/packages.js';
 import { IS_BESTVISA, PRICES_AS_OF } from '../data/site.js';
 
 interface Props {
@@ -69,7 +70,34 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                 <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
                 {s.intro && <div class="lead" set:html={s.intro} />}
               </div>
-              <div class="plans">
+              {IS_BESTVISA && (() => {
+                const plan = packagePlan(s.tabs);
+                return (
+                  <div class="pack">
+                    {plan.tiers.length > 1 && <h3 class="pack__head">Входит в каждый пакет</h3>}
+                    <ul class="checks pack__common">
+                      {plan.common.map((r: string) => <li>{r}</li>)}
+                    </ul>
+                    {plan.tiers.map((t: any, i: number) => (
+                      <div class="pack__tier">
+                        <div class="pack__top">
+                          <h3>{t.name}</h3>
+                          <p class="pack__price">{t.total}</p>
+                        </div>
+                        {t.extra.length > 0 && (
+                          <ul class="pack__extra">
+                            {t.extra.map((r: string) => <li>{r}</li>)}
+                          </ul>
+                        )}
+                        <a class:list={['btn', i === plan.tiers.length - 1 && plan.tiers.length > 1 ? 'btn--accent' : 'btn--light']} href="#zayavka" data-order={`Тариф «${t.name}» — ${t.total}`}>
+                          Выбрать
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+              {!IS_BESTVISA && <div class="plans">
                 {s.tabs.map((t: any, i: number) => (
                   <article class:list={['plan', { 'plan--hot': i === hot }]}>
                     {i === hot && <span class="plan__tag">Всё включено</span>}
@@ -85,7 +113,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                     </a>
                   </article>
                 ))}
-              </div>
+              </div>}
               {s.note && <div class="pricing__note" set:html={s.note} />}
               {priceMeta && <p class="price-meta">{priceMeta}</p>}
             </div>

@@ -283,3 +283,14 @@ test('local demo images never reach the build', () => {
   assert.equal(readdirSync('dist/shared/assets/images').filter((f) => f.startsWith('_demo-')).length, 0);
   assert.doesNotMatch(raw('/'), /_demo-/);
 });
+
+test('prices are one card: common items once, packages listed with what they add', () => {
+  const $ = load('/uslugi/viza-v-italiyu/');
+  assert.equal($('#pricing .pack').length, 1);
+  assert.equal($('#pricing .plans').length, 0);
+  assert.equal($('#pricing .pack__tier').length, 3);
+  const text = $('#pricing').text();
+  assert.equal(text.split('Консультации на всех этапах оформления визы').length - 1, 1);
+  assert.match($('#pricing .pack__tier').eq(0).text(), /9 900 ₽/);
+  assert.match($('#pricing .pack__tier').eq(1).text(), /Оплачиваем все сборы/);
+});
