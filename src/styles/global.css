@@ -2779,3 +2779,4 @@ html:not(.js) .header__nav a,
 .review { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
 .review__text { margin: 0 0 8px; }
 .review footer { font-size: 0.85rem; color: var(--muted); }
+.hero-actions__call svg { width: 20px; height: 20px; flex: none; }

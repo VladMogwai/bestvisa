@@ -1,7 +1,7 @@
 // Checks the bestvisa build in dist/. Run: npm run build:preview:bestvisa && node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import { raw, load } from './helpers.mjs';
 
 const PAGES = ['/', '/uslugi/viza-v-yaponiyu/', '/uslugi/zagran-passport-srochno/'];
@@ -122,4 +122,19 @@ test('handler README appends the tag instead of replacing existing tags', () => 
   const r = readFileSync('server/bestvisa-shared/README.md', 'utf8');
   assert.match(r, /\['_embedded'\]\['tags'\]\[\] = \['name' => 'сайт-bestvisa'\]/);
   assert.doesNotMatch(r, /\['tags'\] = \[\[/);
+});
+
+test('home old-site blocks are rendered with new-site components, not raw markup', () => {
+  const $ = load('/');
+  assert.equal($('#home-services .service').length, 8);
+  assert.equal($('#home-visas .chip').length, 19);
+  assert.ok($('#home-passports .chip').length >= 10);
+  assert.equal($('#home-why .cols h3').length, 6);
+  assert.ok($('#home-about .about__media img').length === 1);
+  assert.equal($('.prose').filter((_, el) => $(el).closest('[id^="home-"]').length > 0).length, 0);
+});
+
+test('hero call icon has a fixed size', () => {
+  const css = readdirSync('dist/_astro').filter((f) => f.endsWith('.css')).map((f) => readFileSync('dist/_astro/' + f, 'utf8')).join('');
+  assert.match(css, /\.hero-actions__call svg\{[^}]*width:20px/);
 });

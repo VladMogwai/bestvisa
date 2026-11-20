@@ -1,0 +1,106 @@
+---
+// bestvisa home: the old site's home blocks are stored as raw HTML (src/data/pages/index.json).
+// Their texts and links are kept; the markup is rebuilt with the new site's components.
+import Ico from './Ico.astro';
+
+interface Props {
+  s: { id: string; html: string };
+}
+const { s } = Astro.props;
+const html = s.html;
+const text = (h: string) => h.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const all = (re: RegExp) => [...html.matchAll(re)];
+
+const SERVICE_ICONS = ['visa', 'passport', 'card', 'shield', 'invite', 'home', 'globe', 'plane'] as const;
+const WHY_ICONS = ['contract', 'check', 'star', 'ruble', 'person', 'pin'] as const;
+
+const services = all(/<a href="([^"]+)">\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>\s*<\/a>/g).map((m) => ({ href: m[1], title: text(m[2]), text: text(m[3]) }));
+const h2 = html.match(/<h2>([\s\S]*?)<\/h2>/)?.[1] || '';
+const h2Link = h2.match(/href="([^"]+)"/)?.[1];
+const afterH2 = html.replace(/<h2>[\s\S]*?<\/h2>/, '');
+const links = [...afterH2.matchAll(/<a href="([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], name: text(m[2]) }));
+const lead = afterH2.match(/^\s*<p>([\s\S]*?)<\/p>/)?.[1];
+const whyItems = all(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g).map((m) => ({ title: text(m[1]), text: m[2] }));
+const img = html.match(/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"/);
+const aboutParas = all(/<p>([\s\S]*?)<\/p>/g).map((m) => m[1]);
+const aboutLink = links.find((l) => /Подробнее/.test(l.name));
+---
+
+{
+  s.id === 'home-services' && (
+    <section class="section" id="home-services">
+      <div class="wrap">
+        <div class="services">
+          {services.map((x, i) => (
+            <a class="service" href={x.href}>
+              <Ico name={SERVICE_ICONS[i % SERVICE_ICONS.length]} />
+              <h3>{x.title}</h3>
+              <p>{x.text}</p>
+              <span class="link-arrow">Подробнее <Ico name="arrow" /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  (s.id === 'home-visas' || s.id === 'home-passports') && (
+    <section class="section tint" id={s.id}>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>{h2Link ? <a href={h2Link}>{text(h2)}</a> : text(h2)}</h2>
+        </div>
+        <div class="chips">
+          {links.map((l) => (
+            <a class:list={['chip', { 'chip--accent': l.name.includes('→') }]} href={l.href}>{l.name}</a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  s.id === 'home-why' && (
+    <section class="section" id="home-why">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Почему мы</span>
+          <h2>{text(h2)}</h2>
+          {lead && <p class="lead">{text(lead)}</p>}
+        </div>
+        <div class="cols">
+          {whyItems.map((x, i) => (
+            <div>
+              <Ico name={WHY_ICONS[i % WHY_ICONS.length]} class="ico--lg" />
+              <h3>{x.title}</h3>
+              <p set:html={x.text} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  s.id === 'home-about' && (
+    <section class="section tint" id="home-about">
+      <div class="wrap about">
+        {img && (
+          <div class="about__media">
+            <img src={img[1]} alt={img[2]} loading="lazy" width="960" height="720" />
+          </div>
+        )}
+        <div>
+          <span class="eyebrow">О компании</span>
+          <h2>{text(h2)}</h2>
+          {aboutParas.map((p) => <p set:html={p} />)}
+          {aboutLink && <a class="btn btn--light" href={aboutLink.href}>{aboutLink.name.replace(/\s*→$/, '')} <Ico name="arrow" /></a>}
+        </div>
+      </div>
+    </section>
+  )
+}

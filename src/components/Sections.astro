@@ -7,6 +7,7 @@ import Arrow from './Arrow.astro';
 import Ico from './Ico.astro';
 import RefusalTable from './RefusalTable.astro';
 import SlotBlock from './SlotBlock.astro';
+import HomeBlocks from './HomeBlocks.astro';
 import { IS_BESTVISA, PRICES_AS_OF } from '../data/site.js';
 
 interface Props {
@@ -366,6 +367,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
       case 'article':
       case 'related':
       case 'raw':
+        if (IS_BESTVISA && s.id?.startsWith('home-')) return <HomeBlocks s={s} />;
         return s.html ? (
           <section class="section">
             <div class="wrap info">
