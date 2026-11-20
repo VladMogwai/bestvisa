@@ -27,7 +27,7 @@ const group = refusalGroup(page.path);
 const extra = !IS_BESTVISA ? [] : [...(group ? [{ kind: 'slot' }] : []), ...(home || group ? [{ kind: 'refusal', group: home ? 'all' : group }] : [])];
 const priceAt = baseSections.findIndex((s: any) => s.kind === 'pricing' || s.kind === 'passportPricing');
 const at = priceAt >= 0 ? priceAt + 1 : baseSections.findIndex((s: any) => s.kind === 'finalCta');
-const sections = IS_BESTVISA && !home ? orderSections([...baseSections, ...extra]) : [...baseSections.slice(0, at), ...extra, ...baseSections.slice(at)];
+const sections = IS_BESTVISA && !home && priceAt >= 0 ? orderSections([...baseSections, ...extra]) : [...baseSections.slice(0, at), ...extra, ...baseSections.slice(at)];
 const pricing = page.sections.find((s: any) => s.kind === 'pricing');
 const faq = page.sections.find((s: any) => s.kind === 'faq');
 const priceNum = (s: string) => Number((s || '').replace(/[^\d]/g, '')) || undefined;

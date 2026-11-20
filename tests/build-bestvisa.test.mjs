@@ -190,3 +190,11 @@ test('home about block shows the office photo', () => {
   assert.match(img.attr('src'), /2026-01-30_00-58-53\.webp$/);
   assert.equal(img.attr('alt'), 'Офис BestVisa на Тверской');
 });
+
+test('pages without pricing keep their own order', () => {
+  const $ = load('/uslugi/oformlenie-viz/');
+  const html = $.html();
+  const proof = html.indexOf('class="wrap proof"');
+  const firstContent = Math.min(...['class="wrap info"', 'id="countries"'].map((s) => html.indexOf(s)).filter((i) => i >= 0));
+  assert.ok(firstContent < proof, 'country list / texts must come before reviews');
+});
