@@ -11,7 +11,12 @@
     "build:preview": "PUBLIC_ENV=preview npm run build && rm -f dist/.htaccess && printf '/*\\n  X-Robots-Tag: noindex, nofollow\\n' > dist/_headers",
     "deploy:preview": "npm run build:preview && wrangler deploy",
     "check:facts": "node scripts/check-facts.mjs",
-    "images:pexels": "node migration/pexels.mjs && node migration/images.mjs"
+    "images:pexels": "node migration/pexels.mjs && node migration/images.mjs",
+    "build:bestvisa": "PUBLIC_SITE=bestvisa npm run build",
+    "build:preview:bestvisa": "PUBLIC_SITE=bestvisa npm run build:preview",
+    "deploy:preview:bestvisa": "npm run build:preview:bestvisa && wrangler deploy --name bestvisa-new-preview",
+    "test": "node --test tests/*.test.mjs",
+    "snapshot": "node scripts/snapshot-text.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

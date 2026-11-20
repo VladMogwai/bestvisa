@@ -1,8 +1,13 @@
 // Keeps the old URL spelling: pages whose URL has no trailing slash
 // (/blog/foto-na-zagranpasport) become dist/blog/foto-na-zagranpasport.html,
 // so neither Beget nor Cloudflare redirects them to a different address.
-import { readdirSync, readFileSync, renameSync, rmdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, renameSync, rmdirSync, existsSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
+
+// Server files differ per site (.htaccess redirects, Yandex verification): deploy/<site>/ → dist/.
+const site = process.env.PUBLIC_SITE === 'bestvisa' ? 'bestvisa' : 'visabest';
+cpSync(join('deploy', site), 'dist', { recursive: true });
+console.log(`postbuild: deploy/${site}/ copied`);
 
 const pages = readdirSync('src/data/pages').map((f) => JSON.parse(readFileSync(join('src/data/pages', f), 'utf8')).path);
 let moved = 0;

@@ -1,11 +1,20 @@
-export const SITE_URL = 'https://visabest.pro';
+// One repo builds two sites: PUBLIC_SITE=bestvisa (new bestvisa.ru) or default visabest.pro.
+export const SITE = import.meta.env.PUBLIC_SITE === 'bestvisa' ? 'bestvisa' : 'visabest';
+export const IS_BESTVISA = SITE === 'bestvisa';
+
+export const SITE_URL = IS_BESTVISA ? 'https://bestvisa.ru' : 'https://visabest.pro';
 
 // "preview" builds (Cloudflare Pages) are closed from indexing and do not send leads.
 export const IS_PREVIEW = import.meta.env.PUBLIC_ENV === 'preview';
 
 // visabest.pro needs its own counter and Webmaster code; empty values switch them off.
-export const METRIKA_ID = null;
-export const YANDEX_VERIFICATION = '';
+export const METRIKA_ID = IS_BESTVISA ? 105543340 : null;
+export const YANDEX_VERIFICATION = IS_BESTVISA ? '33eedf293fb9e169' : '';
+
+// Prices on bestvisa.ru pages were copied from the live site on this date.
+export const PRICES_AS_OF = '19.11.2026';
+// Call-back time promised under the form; null shows a placeholder until the owner answers.
+export const CALLBACK_TIME = null;
 
 export const company = {
   name: 'BestVisa',
@@ -22,15 +31,18 @@ export const company = {
   metro: ['Тверская', 'Пушкинская', 'Чеховская'],
   geo: { lat: 55.7648, lon: 37.6056 },
   mapWidget: 'https://yandex.ru/map-widget/v1/?um=constructor%3A556e227cd7ce517be9a21f1c07b9c436f416160e4a7efd56848e19f8c3848eeb&source=constructor',
-  rating: { value: '5,0', count: 104, url: 'https://yandex.ru/maps/org/42347843733/reviews' },
+  rating: { value: '5,0', count: 104, url: 'https://yandex.ru/maps/org/42347843733/reviews', asOf: '19.11.2026' },
   yandexOrgId: '42347843733',
 };
 
+const WA_TEXT = encodeURIComponent('Здравствуйте! Пишу с сайта bestvisa.ru');
+
+// Set `enabled: false` to hide a messenger everywhere (WhatsApp is unstable in Russia).
 export const messengers = [
-  { id: 'tg', name: 'Телеграм', href: 'https://t.me/bestvisasbot' },
-  { id: 'wa', name: 'Ватсап', href: 'https://wa.me/79060122950' },
-  { id: 'max', name: 'Макс', href: 'https://max.ru/id741514422991_bot' },
-];
+  { id: 'tg', name: 'Телеграм', href: 'https://t.me/bestvisasbot', enabled: true },
+  { id: 'wa', name: 'Ватсап', href: IS_BESTVISA ? `https://wa.me/79060122950?text=${WA_TEXT}` : 'https://wa.me/79060122950', enabled: true },
+  { id: 'max', name: 'Макс', href: 'https://max.ru/id741514422991_bot', enabled: true },
+].filter((m) => m.enabled);
 
 export const nav = [
   { name: 'Визовый центр', href: '/o-kompanii-best-visa/' },

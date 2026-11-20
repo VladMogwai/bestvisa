@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://visabest.pro',
+  site: process.env.PUBLIC_SITE === 'bestvisa' ? 'https://bestvisa.ru' : 'https://visabest.pro',
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   compressHTML: true,
