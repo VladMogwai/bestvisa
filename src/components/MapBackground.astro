@@ -178,6 +178,28 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           requestAnimationFrame(step);
         };
       }
+      // The page itself also rests only in A (first screen) or B (the building): once scrolling settles
+      // anywhere between them, it is carried on to the one the user was heading for.
+      if (!cam) {
+        let lastY = scrollY, dir = 1, touching = false, timer = 0;
+        const settle = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (touching) return;
+            const top = zone.getBoundingClientRect().top + scrollY;
+            const h = zone.querySelector('.hero').offsetHeight;
+            const y = scrollY - top;
+            if (y > 2 && y < h - 2) scrollTo({ top: top + (dir > 0 ? h : 0), behavior: 'smooth' });
+          }, 120);
+        };
+        addEventListener('touchstart', () => { touching = true; }, { passive: true });
+        addEventListener('touchend', () => { touching = false; settle(); }, { passive: true });
+        addEventListener('scroll', () => {
+          if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1;
+          lastY = scrollY;
+          settle();
+        }, { passive: true });
+      }
       // the photo crop and the entrance mark depend on the screen size: recompute on resize / rotation
       const applyKeep = (p) => apply(p);
       addEventListener('resize', () => { map.resize(); cam ? applyKeep(last) : update(); });

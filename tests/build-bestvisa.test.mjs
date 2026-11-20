@@ -284,13 +284,14 @@ test('local demo images never reach the build', () => {
   assert.doesNotMatch(raw('/'), /_demo-/);
 });
 
-test('prices are one card: common items once, packages listed with what they add', () => {
+test('prices are one comparison table: rows are services, columns are packages', () => {
   const $ = load('/uslugi/viza-v-italiyu/');
-  assert.equal($('#pricing .pack').length, 1);
+  assert.equal($('#pricing .ptable').length, 1);
   assert.equal($('#pricing .plans').length, 0);
-  assert.equal($('#pricing .pack__tier').length, 3);
-  const text = $('#pricing').text();
-  assert.equal(text.split('Консультации на всех этапах оформления визы').length - 1, 1);
-  assert.match($('#pricing .pack__tier').eq(0).text(), /9 900 ₽/);
-  assert.match($('#pricing .pack__tier').eq(1).text(), /Оплачиваем все сборы/);
+  assert.equal($('#pricing .ptable thead th.ptable__col').length, 3);
+  assert.equal($('#pricing .ptable a.btn').length, 3);
+  assert.equal($('#pricing').text().split('Консультации на всех этапах оформления визы').length - 1, 1);
+  const row = $('#pricing .ptable tbody tr').filter((_, tr) => $(tr).text().includes('Консульский и сервисный сборы'));
+  assert.deepEqual(row.find('td').map((_, td) => $(td).text().trim()).get(), ['отдельно', '✓', '✓']);
+  assert.doesNotMatch($('#pricing').text(), /Сборы оплачиваются дополнительно|Оплачиваем все сборы/);
 });

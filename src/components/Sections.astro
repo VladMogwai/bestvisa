@@ -8,7 +8,7 @@ import Ico from './Ico.astro';
 import RefusalTable from './RefusalTable.astro';
 import SlotBlock from './SlotBlock.astro';
 import HomeBlocks from './HomeBlocks.astro';
-import { packagePlan } from '../data/bestvisa/packages.js';
+import { packageTable } from '../data/bestvisa/packages.js';
 import { IS_BESTVISA, PRICES_AS_OF } from '../data/site.js';
 
 interface Props {
@@ -71,29 +71,45 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                 {s.intro && <div class="lead" set:html={s.intro} />}
               </div>
               {IS_BESTVISA && (() => {
-                const plan = packagePlan(s.tabs);
+                const t = packageTable(s.tabs);
+                const short = (n: string) => n.replace(/^Подача без присутствия/, 'Подаём за вас').replace(/^Подготовка документов/, 'Готовим документы');
                 return (
-                  <div class="pack">
-                    {plan.tiers.length > 1 && <h3 class="pack__head">Входит в каждый пакет</h3>}
-                    <ul class="checks pack__common">
-                      {plan.common.map((r: string) => <li>{r}</li>)}
-                    </ul>
-                    {plan.tiers.map((t: any, i: number) => (
-                      <div class="pack__tier">
-                        <div class="pack__top">
-                          <h3>{t.name}</h3>
-                          <p class="pack__price">{t.total}</p>
-                        </div>
-                        {t.extra.length > 0 && (
-                          <ul class="pack__extra">
-                            {t.extra.map((r: string) => <li>{r}</li>)}
-                          </ul>
-                        )}
-                        <a class:list={['btn', i === plan.tiers.length - 1 && plan.tiers.length > 1 ? 'btn--accent' : 'btn--light']} href="#zayavka" data-order={`Тариф «${t.name}» — ${t.total}`}>
-                          Выбрать
-                        </a>
-                      </div>
-                    ))}
+                  <div class="ptable-wrap">
+                    <table class="ptable">
+                      <thead>
+                        <tr>
+                          <th class="ptable__corner"></th>
+                          {t.cols.map((c: any) => (
+                            <th class="ptable__col">
+                              <span class="ptable__name">{short(c.name)}</span>
+                              <span class="ptable__price">{c.total}</span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {t.rows.map((r: any) => (
+                          <tr>
+                            <th scope="row">{r.label}</th>
+                            {r.has.map((h: boolean | string) => (
+                              <td class:list={{ 'is-yes': h === true, 'is-note': typeof h === 'string' }} aria-label={h === true ? 'входит' : typeof h === 'string' ? h : 'не входит'}>
+                                {h === true ? '✓' : typeof h === 'string' ? h : '—'}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td></td>
+                          {t.cols.map((c: any, i: number) => (
+                            <td>
+                              <a class:list={['btn', i === t.cols.length - 1 && t.cols.length > 1 ? 'btn--accent' : 'btn--light']} href="#zayavka" data-order={`Тариф «${c.name}» — ${c.total}`}>Выбрать</a>
+                            </td>
+                          ))}
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                 );
               })()}
