@@ -295,3 +295,9 @@ test('prices are one comparison table: rows are services, columns are packages',
   assert.deepEqual(row.find('td').map((_, td) => $(td).text().trim()).get(), ['отдельно', '✓', '✓']);
   assert.doesNotMatch($('#pricing').text(), /Сборы оплачиваются дополнительно|Оплачиваем все сборы/);
 });
+
+test('rating pill always shows the Yandex mark, never a country flag', () => {
+  const $ = load('/uslugi/viza-v-italiyu/');
+  assert.equal($('.hero .trust .trust__ya').length, 1);
+  assert.equal($('.hero .trust .hero__flag').length, 0);
+});

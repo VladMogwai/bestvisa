@@ -85,7 +85,7 @@ if (faq && !home) {
           )
         }
         <a class="trust" href={company.rating.url} target="_blank" rel="noopener nofollow">
-          {page.flag ? <span class="hero__flag"><img src={page.flag} alt="" /></span> : <span class="trust__ya">Я</span>}
+          {!IS_BESTVISA && page.flag ? <span class="hero__flag"><img src={page.flag} alt="" /></span> : <span class="trust__ya">Я</span>}
           {
             IS_BESTVISA ? (
               <span><span class="trust__stars">★★★★★</span> <b>{company.rating.value}</b> по {company.rating.count} отзывам на Яндекс Картах<span class="only-desktop"> · данные на {company.rating.asOf}</span></span>
