@@ -184,3 +184,9 @@ test('muted contrast', () => {
   const muted = readFileSync('src/styles/global.css', 'utf8').match(/--muted:\s*(#[0-9a-f]{6})/i)[1];
   assert.ok((1.05) / (lum(muted) + 0.05) >= 4.5, muted);
 });
+
+test('home about block shows the office photo', () => {
+  const img = load('/')('#home-about img');
+  assert.match(img.attr('src'), /2026-01-30_00-58-53\.webp$/);
+  assert.equal(img.attr('alt'), 'Офис BestVisa на Тверской');
+});

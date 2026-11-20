@@ -21,7 +21,6 @@ const afterH2 = html.replace(/<h2>[\s\S]*?<\/h2>/, '');
 const links = [...afterH2.matchAll(/<a href="([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], name: text(m[2]) }));
 const lead = afterH2.match(/^\s*<p>([\s\S]*?)<\/p>/)?.[1];
 const whyItems = all(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g).map((m) => ({ title: text(m[1]), text: m[2] }));
-const img = html.match(/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"/);
 const aboutParas = all(/<p>([\s\S]*?)<\/p>/g).map((m) => m[1]);
 const aboutLink = links.find((l) => /Подробнее/.test(l.name));
 ---
@@ -89,11 +88,9 @@ const aboutLink = links.find((l) => /Подробнее/.test(l.name));
   s.id === 'home-about' && (
     <section class="section tint" id="home-about">
       <div class="wrap about">
-        {img && (
-          <div class="about__media">
-            <img src={img[1]} alt={img[2]} loading="lazy" width="960" height="720" />
-          </div>
-        )}
+        <div class="about__media">
+          <img src="/shared/assets/images/2026-01-30_00-58-53.webp" alt="Офис BestVisa на Тверской" loading="lazy" width="960" height="720" />
+        </div>
         <div>
           <span class="eyebrow">О компании</span>
           <h2>{text(h2)}</h2>
