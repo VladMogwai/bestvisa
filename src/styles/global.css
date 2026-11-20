@@ -3017,7 +3017,7 @@ details.pp > summary.pp__title { cursor: pointer; }
   .mapbg.is-ready { opacity: 1; }
   .mapbg__map, .mapbg__tint { position: absolute; inset: 0; }
   .mapbg .mapbg__map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mapbg__tint { background: linear-gradient(180deg, rgba(34, 30, 170, 0.82) 0%, rgba(34, 30, 170, 0.7) 55%, rgba(34, 30, 170, 0.25) 100%); }
+  .mapbg__tint { background: linear-gradient(180deg, rgba(12, 14, 40, 0.72) 0%, rgba(12, 14, 40, 0.6) 55%, rgba(12, 14, 40, 0.15) 100%); }
   .mapzone > .hero, .mapzone > .call-block { position: relative; z-index: 1; background: transparent; }
   .mapzone .hero__panel, .mapzone .lean-hero { background: transparent; }
   .mapzone .hero__panel::before, .mapzone .hero__panel::after { display: none; }

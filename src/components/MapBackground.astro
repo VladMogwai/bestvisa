@@ -1,6 +1,6 @@
 ---
 // bestvisa (phones): a map behind the first screens. Scrolling flies from Moscow to the office building.
-// Free sources, no keys: MapLibre GL + OpenFreeMap tiles. If they fail to load, the brand-blue background stays.
+// MapLibre GL + satellite imagery (Esri World Imagery; production use needs a free Esri key or another imagery source). If they fail to load, the brand-blue background stays.
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
 ---
 
@@ -26,9 +26,21 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
     js.onload = () => {
       const map = new maplibregl.Map({
         container: box.querySelector('.mapbg__map'),
-        style: 'https://tiles.openfreemap.org/styles/liberty',
+        style: {
+          version: 8,
+          sources: {
+            sat: {
+              type: 'raster',
+              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+              tileSize: 256,
+              maxzoom: 19,
+              attribution: 'Снимки: Esri, Maxar, Earthstar Geographics',
+            },
+          },
+          layers: [{ id: 'sat', type: 'raster', source: 'sat' }],
+        },
         center: start,
-        zoom: 9.6,
+        zoom: 10.5,
         interactive: false,
         attributionControl: false,
       });
@@ -47,16 +59,14 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
         const p = ease(Math.min(1, Math.max(0, -r.top / span)));
         map.jumpTo({
           center: [start[0] + (office[0] - start[0]) * p, start[1] + (office[1] - start[1]) * p],
-          zoom: 9.6 + 7.9 * p,
-          pitch: 58 * p,
-          bearing: -24 * p,
+          zoom: 10.5 + 7.9 * p,
+          pitch: 35 * p,
+          bearing: -18 * p,
           padding: { top: innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
         });
         pin.style.visibility = p > 0.7 ? 'visible' : 'hidden';
       };
       map.on('style.load', () => {
-        // a calm backdrop: no POI icons or labels, only streets and buildings
-        for (const l of map.getStyle().layers) if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none');
         box.classList.add('is-ready');
         update();
       });
