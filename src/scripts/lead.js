@@ -1,10 +1,13 @@
 // Lead forms, first-touch attribution and Yandex Metrika goals.
+import { attribution } from './attribution.js';
+
 // Field names and the bv_ft storage format match the old site's script.js,
 // so /shared/send_form.php keeps receiving exactly what it expects.
 
 const METRIKA_ID = Number(document.documentElement.dataset.metrika) || null;
 const ENDPOINT = '/shared/send_form.php';
 const PREVIEW = document.documentElement.dataset.env === 'preview';
+const SITE = document.documentElement.dataset.site;
 
 const goal = (name, params) => {
   try {
@@ -15,7 +18,8 @@ const goal = (name, params) => {
 // ---------- First touch (90 days, not overwritten by internal navigation) ----------
 const FT_KEY = 'bv_ft';
 const FT_DAYS = 90;
-const isOwn = (h) => !h || /(^|\.)visabest\.pro$/.test(h);
+const OWN_HOST = location.hostname.replace(/^www\./i, '').toLowerCase();
+const isOwn = (h) => !h || h === OWN_HOST || /(^|\.)visabest\.pro$/.test(h);
 const isYandex = (h) => /(^|\.)(yandex\.(ru|com|by|kz|ua)|ya\.ru|ya\.com)$/.test(h);
 const isGoogle = (h) => /(^|\.)google\./.test(h);
 const isSeo = (h) => isYandex(h) || isGoogle(h) || /(^|\.)(bing\.com|mail\.ru|rambler\.ru|duckduckgo\.com|yahoo\.com)$/.test(h);
@@ -124,6 +128,7 @@ function collect(form) {
     email: fd.get('email') || '',
     form_type: form.dataset.lead,
     page: fd.get('page') || document.title,
+    ...attribution(SITE),
   };
   if (fd.get('name')) data.name = fd.get('name');
   if (fd.has('comment')) data.comment = fd.get('comment') || '';
@@ -244,7 +249,7 @@ document.querySelectorAll('form[data-lead]').forEach((form) => {
       const result = await res.json();
       if (!result.success) throw new Error(result.message || 'send_form failed');
       goal('lead_submit', { form: data.form_type });
-      setStatus(form, 'ok', result.message || 'Спасибо! Специалист перезвонит вам в течение 15 минут.');
+      setStatus(form, 'ok', result.message || (SITE === 'bestvisa' ? 'Спасибо! Менеджер скоро перезвонит.' : 'Спасибо! Специалист перезвонит вам в течение 15 минут.'));
       form.reset();
     } catch (err) {
       setStatus(form, 'error', FAIL);

@@ -2771,3 +2771,7 @@ html:not(.js) .header__nav a,
 }
 .price-meta, .manager-line { margin-top: 16px; color: var(--muted); }
 .manager-line { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 760px) {
+  .mbar.mbar--call { grid-template-columns: 1.8fr 1.1fr repeat(3, 0.8fr); }
+  .mbar.mbar--call a.mbar__cta { gap: 6px; }
+}

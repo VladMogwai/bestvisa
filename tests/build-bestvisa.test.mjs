@@ -54,3 +54,29 @@ test('home', () => {
   assert.doesNotMatch($('body').text(), /Запишем на подачу/);
   assert.equal($('.crumbs').length, 0);
 });
+
+test('no unconfirmed claims', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    $('.refusal').remove(); // the home refusal table names Japan's 98% by design
+    const t = $('body').text();
+    assert.doesNotMatch(t, /24\/7|15 минут|гарантией результата/, p);
+    if (p !== '/uslugi/viza-v-yaponiyu/') assert.doesNotMatch(t, /98%/, p);
+  }
+});
+
+test('final form: consent unchecked, callback placeholder', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.equal($('#zayavka input[name=consent]').attr('checked'), undefined);
+  assert.match($('#zayavka').text(), /После отправки менеджер перезвонит/);
+  assert.equal($('#zayavka .placeholder').text(), 'нужен ответ владельца: время перезвона');
+});
+
+test('footer and sticky bar', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.match($('.footer').text(), /BestVisa — частное агентство\. Мы не государственный орган и не консульство\./);
+  assert.equal($('.mbar a').first().attr('href'), 'tel:+74950859997');
+  assert.equal($('.mbar a').eq(1).attr('href'), '#zayavka');
+  assert.equal($('.mbar a[data-goal=click_max]').length, 1);
+  assert.match($('a[data-goal=click_wa]').first().attr('href'), /\?text=/);
+});

@@ -1,6 +1,6 @@
 ---
 import Messengers from './Messengers.astro';
-import { company } from '../data/site.js';
+import { company, IS_BESTVISA, CALLBACK_TIME } from '../data/site.js';
 
 interface Props {
   page: string;
@@ -13,7 +13,15 @@ const { page } = Astro.props;
     <div>
       <span class="eyebrow">Заявка</span>
       <h2 data-split>Расскажите о поездке — остальное сделаем мы</h2>
-      <p class="cta__lead">Оставьте телефон: специалист перезвонит в течение 15 минут, ответит на вопросы и назовёт точную стоимость.</p>
+      {
+        IS_BESTVISA ? (
+          <p class="cta__lead">
+            Оставьте телефон. После отправки менеджер перезвонит {CALLBACK_TIME ? CALLBACK_TIME : <span class="placeholder">нужен ответ владельца: время перезвона</span>}, ответит на вопросы и назовёт точную стоимость.
+          </p>
+        ) : (
+          <p class="cta__lead">Оставьте телефон: специалист перезвонит в течение 15 минут, ответит на вопросы и назовёт точную стоимость.</p>
+        )
+      }
       <div class="cta__contacts">
         <a class="cta__phone" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
         <Messengers />
@@ -31,7 +39,7 @@ const { page } = Astro.props;
       <button class="btn btn--accent" type="submit">Отправить заявку</button>
       <p class="lead__status" role="status" aria-live="polite"></p>
       <label class="consent">
-        <input type="checkbox" name="consent" required checked />
+        <input type="checkbox" name="consent" required checked={!IS_BESTVISA} />
         <span>Я даю согласие на обработку <a href="/personal-data/">персональных данных</a> и принимаю <a href="/privacy-politic/">политику конфиденциальности</a>.</span>
       </label>
     </form>

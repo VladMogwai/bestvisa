@@ -1,6 +1,7 @@
 ---
 // Short hero form: phone only. Posts the same fields as the old site (see src/scripts/lead.js).
 import Messengers from './Messengers.astro';
+import { IS_BESTVISA } from '../data/site.js';
 
 interface Props {
   page: string;
@@ -18,9 +19,9 @@ const { page, button = 'Быстрая консультация' } = Astro.props
   <input class="hp" type="email" name="email" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <input type="hidden" name="page" value={page} />
   <p class="lead__status" role="status" aria-live="polite"></p>
-  <p class="lead__note">Перезвоним за 15 минут. Нажимая кнопку, вы даёте согласие на обработку <a href="/personal-data/">персональных данных</a>.</p>
+  <p class="lead__note">{IS_BESTVISA ? '' : 'Перезвоним за 15 минут. '}Нажимая кнопку, вы даёте согласие на обработку <a href="/personal-data/">персональных данных</a>.</p>
   <div class="lead__quick">
-    <span>или напишите, отвечаем 24/7:</span>
+    <span>{IS_BESTVISA ? 'или напишите:' : 'или напишите, отвечаем 24/7:'}</span>
     <Messengers />
   </div>
 </form>

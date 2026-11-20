@@ -1,7 +1,7 @@
 ---
 import Messengers from './Messengers.astro';
 import Icon from './Icon.astro';
-import { company, nav } from '../data/site.js';
+import { company, nav, messengers, IS_BESTVISA } from '../data/site.js';
 const year = new Date().getFullYear();
 ---
 
@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
     <div class="footer__grid">
       <div class="footer__contacts">
         <div>
-          <small>Звоните, принимаем звонки 24/7</small>
+          <small>{IS_BESTVISA ? company.hours : 'Звоните, принимаем звонки 24/7'}</small>
           <a class="footer__phone" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
           <Messengers />
         </div>
@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
     <div class="footer__bottom">
-      <span>© {year} BestVisa · {company.legal}. Сайт носит информационный характер и не является публичной офертой.</span>
+      <span>© {year} BestVisa · {company.legal}. {IS_BESTVISA && 'BestVisa — частное агентство. Мы не государственный орган и не консульство. '}Сайт носит информационный характер и не является публичной офертой.</span>
       <nav aria-label="Документы">
         <a href="/privacy-politic/">Политика конфиденциальности</a>
         <a href="/personal-data/">Согласие на обработку ПДн</a>
@@ -48,9 +48,21 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
-<nav class="mbar" aria-label="Быстрая связь">
-  <a class="mbar__cta" href="#zayavka" data-goal="click_cta_mobile">Оставить заявку</a>
-  <a href={company.phoneHref} data-goal="click_phone" aria-label="Позвонить"><Icon name="phone" /></a>
-  <a href="https://t.me/bestvisasbot" data-goal="click_tg" target="_blank" rel="noopener" aria-label="Телеграм"><Icon name="tg" /></a>
-  <a href="https://wa.me/79060122950" data-goal="click_wa" target="_blank" rel="noopener" aria-label="Ватсап"><Icon name="wa" /></a>
-</nav>
+{
+  IS_BESTVISA ? (
+    <nav class="mbar mbar--call" aria-label="Быстрая связь">
+      <a class="mbar__cta" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
+      <a class="mbar__form" href="#zayavka" data-goal="click_cta_mobile">Заявка</a>
+      {messengers.map((m) => (
+        <a href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name}><Icon name={m.id as 'tg' | 'wa' | 'max'} /></a>
+      ))}
+    </nav>
+  ) : (
+    <nav class="mbar" aria-label="Быстрая связь">
+      <a class="mbar__cta" href="#zayavka" data-goal="click_cta_mobile">Оставить заявку</a>
+      <a href={company.phoneHref} data-goal="click_phone" aria-label="Позвонить"><Icon name="phone" /></a>
+      <a href="https://t.me/bestvisasbot" data-goal="click_tg" target="_blank" rel="noopener" aria-label="Телеграм"><Icon name="tg" /></a>
+      <a href="https://wa.me/79060122950" data-goal="click_wa" target="_blank" rel="noopener" aria-label="Ватсап"><Icon name="wa" /></a>
+    </nav>
+  )
+}
