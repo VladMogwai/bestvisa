@@ -1,7 +1,7 @@
 // Checks the bestvisa build in dist/. Run: npm run build:preview:bestvisa && node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { raw, load } from './helpers.mjs';
 
 const PAGES = ['/', '/uslugi/viza-v-yaponiyu/', '/uslugi/zagran-passport-srochno/'];
@@ -88,4 +88,20 @@ test('quoted Yandex Maps reviews', async () => {
   assert.equal($('.review').length, reviews.length);
   $('.review').each((_, el) => assert.ok($(el).find('.review__text').text().trim().length > 20));
   assert.equal($('a[href="https://yandex.ru/maps/org/42347843733/reviews"]').filter((_, a) => $(a).text().includes('Все отзывы на Яндекс Картах')).length >= 1, true);
+});
+
+test('page weight: eager images ≤ 400 KB, every img sized or lazy', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    let eager = 0;
+    $('img').each((_, el) => {
+      const img = $(el);
+      const src = img.attr('src') || '';
+      const lazy = img.attr('loading') === 'lazy';
+      const filled = img.parent().hasClass('hero__photo'); // absolutely positioned, fills its box: no layout shift
+      assert.ok(lazy || filled || (img.attr('width') && img.attr('height')) || !src.startsWith('/'), `${p}: ${src} has no size and is not lazy`);
+      if (!lazy && src.startsWith('/') && existsSync('dist' + src)) eager += statSync('dist' + src).size;
+    });
+    assert.ok(eager <= 400 * 1024, `${p}: eager images ${Math.round(eager / 1024)} KB`);
+  }
 });
