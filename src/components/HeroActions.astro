@@ -1,13 +1,27 @@
 ---
-// bestvisa first screen, built for one thumb: two large full-width buttons that say what happens,
-// and one line on how the manager helps. Desktop shows the number itself instead of the call button.
+// bestvisa first screen: shows the path (call → we do the work → you get the result) and one main button
+// that names what the visitor gets. Desktop shows the number itself instead of the call button.
 import Icon from './Icon.astro';
+import Ico from './Ico.astro';
 import { company } from '../data/site.js';
+
+interface Props {
+  result?: string;
+}
+const { result = 'Получаете визу' } = Astro.props;
 ---
 
 <div class="hero-actions">
-  <a class="btn btn--accent hero-actions__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
+  <ol class="journey" aria-label="Как это работает">
+    <li><Icon name="phone" /><span>Вы звоните</span></li>
+    <li><Ico name="docs" /><span>Мы всё готовим</span></li>
+    <li><Ico name="check" /><span>{result}</span></li>
+  </ol>
+  <a class="btn btn--accent hero-actions__call" href={company.phoneHref} data-goal="click_phone">
+    <Icon name="phone" />
+    <span class="hero-actions__label"><b>Позвонить</b><small>ответим на вопросы и назовём цену</small></span>
+  </a>
   <a class="hero-actions__phone" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
   <a class="btn btn--light hero-actions__form" href="#zayavka" data-goal="click_cta">Перезвоните мне</a>
-  <p class="hero-actions__hint">Менеджер ответит на вопросы и назовёт точную стоимость. {company.hours}.</p>
+  <p class="hero-actions__hint">{company.hours}</p>
 </div>

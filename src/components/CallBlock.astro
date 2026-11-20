@@ -1,0 +1,19 @@
+---
+// bestvisa: the screen right after the hero — what we do for you, the path, and the big call button.
+import HeroActions from './HeroActions.astro';
+
+interface Props {
+  lead?: string;
+  extra?: string;
+  result: string;
+}
+const { lead, extra, result } = Astro.props;
+---
+
+<section class="call-block" id="call">
+  <div class="wrap">
+    {lead && <p class="call-block__lead" set:html={lead} />}
+    {extra && <p class="call-block__lead">{extra}</p>}
+    <HeroActions result={result} />
+  </div>
+</section>

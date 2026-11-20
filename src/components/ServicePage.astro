@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import LeadForm from './LeadForm.astro';
 import Sections from './Sections.astro';
 import Ico from './Ico.astro';
-import HeroActions from './HeroActions.astro';
+import CallBlock from './CallBlock.astro';
 import { SITE_URL, IS_BESTVISA, company } from '../data/site.js';
 import { refusalGroup } from '../data/bestvisa/refusal.js';
 import { orderSections } from '../data/bestvisa/order.js';
@@ -99,9 +99,13 @@ if (faq && !home) {
             </div>
           )
         }
-        {page.hero?.lead && <p class="hero__lead" set:html={page.hero.lead} />}
-        {IS_BESTVISA && isPassport && <p class="hero__lead">Загранпаспорт выдаёт МВД России. Мы готовим документы и ускоряем его получение.</p>}
-        {IS_BESTVISA ? <HeroActions /> : <div class="hero__form"><LeadForm page={page.h1} /></div>}
+        {!IS_BESTVISA && page.hero?.lead && <p class="hero__lead" set:html={page.hero.lead} />}
+        {IS_BESTVISA ? (
+          <Fragment>
+        <p class="hero-slogan">Позвоните — остальное сделаем мы</p>
+        <a class="scroll-cue" href="#call" aria-label="Листайте вниз"><span></span></a>
+          </Fragment>
+        ) : <div class="hero__form"><LeadForm page={page.h1} /></div>}
         {IS_BESTVISA && <p class="hero__clients">{company.clients} клиента с 2013 года</p>}
       </div>
       <div class="hero__photo">
@@ -125,6 +129,13 @@ if (faq && !home) {
     }
   </section>
 
+  {IS_BESTVISA && (
+    <CallBlock
+      lead={page.hero?.lead}
+      extra={isPassport ? 'Загранпаспорт выдаёт МВД России. Мы готовим документы и ускоряем его получение.' : undefined}
+      result={home ? 'Получаете документы' : isPassport ? 'Получаете паспорт' : 'Получаете визу'}
+    />
+  )}
   <Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} />
   {
     moreSections.length > 0 && (

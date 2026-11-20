@@ -2,7 +2,7 @@
 // bestvisa.ru short service page: offer, price, documents, process, refusal, reviews, form.
 // Old long texts and FAQ stay on the page in a collapsed block (search engines still see them).
 import Base from '../layouts/Base.astro';
-import HeroActions from './HeroActions.astro';
+import CallBlock from './CallBlock.astro';
 import RefusalTable from './RefusalTable.astro';
 import FinalCta from './FinalCta.astro';
 import Sections from './Sections.astro';
@@ -49,8 +49,8 @@ const schema: object[] = [
           <ul class="lean-facts">
             {copy.facts.map((f: string) => <li><b>{f}</b></li>)}
           </ul>
-          <p class="lean-lead">{copy.lead}</p>
-          <HeroActions />
+          <p class="hero-slogan">Позвоните — остальное сделаем мы</p>
+        <a class="scroll-cue" href="#call" aria-label="Листайте вниз"><span></span></a>
           <p class="lean-trust">Офис на Тверской · с {company.since} года · {company.clients} клиента</p>
         </div>
         <aside class="lean-card only-desktop">
@@ -60,6 +60,8 @@ const schema: object[] = [
         </aside>
       </div>
     </section>
+
+    <CallBlock lead={copy.lead} result="Получаете визу" />
 
     <section class="lean-section" id="prices">
       <div class="lean-wrap">

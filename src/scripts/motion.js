@@ -11,11 +11,11 @@ addEventListener('scroll', onScroll, { passive: true });
 
 // ---------- Reveal on scroll ----------
 // Groups reveal their children one after another; single blocks reveal on their own.
-const GROUPS = '.cols, .plans, .types, .services, .dests, .posts, .compare, .strip__list, .product__perks';
-const SINGLES = '.section-head, .info > h2, .info > .prose, .statement, .ask, .discount, .about > *, .cta > *, .counter, .proof > *, .faq, .ui';
+const GROUPS = '.cols, .plans, .types, .services, .dests, .posts, .compare, .strip__list, .product__perks, .journey, .lean-tariffs, .lean-docs, .lean-steps, .refusal, .reviews';
+const SINGLES = '.section-head, .info > h2, .info > .prose, .statement, .ask, .discount, .about > *, .cta > *, .counter, .proof > *, .faq, .ui, .call-block__lead, .hero-actions__call, .lean h2';
 
 // bestvisa.ru: no scroll reveal, content is visible at once (blank areas while scrolling cost attention).
-const calm = document.documentElement.dataset.site === 'bestvisa';
+const calm = false;
 if (!reduce && !calm && 'IntersectionObserver' in window) {
   const items = [];
   document.querySelectorAll(GROUPS).forEach((g) => {

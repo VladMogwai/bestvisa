@@ -2934,3 +2934,77 @@ details.pp > summary.pp__title { cursor: pointer; }
   [data-site="bestvisa"] .footer__links a, [data-site="bestvisa"] .footer__bottom a, [data-site="bestvisa"] .footer__contacts a { min-height: 44px; display: inline-flex; align-items: center; }
   [data-site="bestvisa"] .footer .messenger { min-height: 48px; padding-inline: 14px; }
 }
+
+/* ---------- bestvisa first screen: the path and one inviting button (brand colours only) ---------- */
+.lean-hero { background: var(--brand); color: #fff; border-bottom: 0; }
+.lean-hero h1, .lean .lean-hero .hero-actions__phone { color: #fff; }
+.lean-hero .lean-rating, .lean-hero .lean-lead, .lean-hero .lean-crumbs, .lean-hero .lean-trust { color: rgba(255, 255, 255, 0.85); }
+.lean-hero .lean-rating b { color: #fff; }
+.lean-hero .lean-facts li { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1); }
+.lean-hero .lean-facts b { color: #fff; }
+.lean-hero .hero-actions__hint { color: rgba(255, 255, 255, 0.8); }
+
+.journey { flex: 1 1 100%; list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.journey li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 13px; line-height: 1.2; text-align: center; font-weight: 500; }
+.journey svg, .journey .ico { width: 26px; height: 26px; font-size: 26px; }
+.journey li + li::before { content: '→'; position: absolute; left: -9px; top: 50%; transform: translate(-50%, -50%); font-size: 14px; opacity: 0.8; }
+.hero-actions__label { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+.hero-actions__label b { font-size: 19px; }
+.hero-actions__label small { font-size: 13px; font-weight: 500; opacity: 0.9; }
+.hero-actions__hint { text-align: center; }
+
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .hero-actions .hero-actions__call { min-height: 68px; gap: 12px; border-radius: 20px; }
+  [data-site="bestvisa"] .hero-actions__call svg { width: 28px; height: 28px; }
+  [data-site="bestvisa"] .hero-actions .hero-actions__form { min-height: 48px; background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.6); font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the path lights up step by step: call → we work → result */
+  .journey li { animation: journey-step 6s ease-in-out infinite; }
+  .journey li:nth-child(2) { animation-delay: 2s; }
+  .journey li:nth-child(3) { animation-delay: 4s; }
+  @keyframes journey-step {
+    0%, 30%, 100% { background: rgba(255, 255, 255, 0.1); transform: none; }
+    8%, 22% { background: rgba(255, 255, 255, 0.28); transform: translateY(-3px); }
+  }
+  /* the main button breathes and its phone rings */
+  .hero-actions__call { animation: cta-breathe 2.6s ease-in-out infinite; }
+  @keyframes cta-breathe {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 122, 85, 0.55); }
+    50% { box-shadow: 0 0 0 12px rgba(255, 122, 85, 0); }
+  }
+  .hero-actions__call svg { animation: phone-ring 2.6s ease-in-out infinite; transform-origin: 50% 60%; }
+  @keyframes phone-ring {
+    0%, 60%, 100% { transform: rotate(0); }
+    66%, 78%, 90% { transform: rotate(-14deg); }
+    72%, 84% { transform: rotate(14deg); }
+  }
+}
+.lean-hero .lean-card, .lean-hero .lean-card h2 { color: var(--lean-ink); }
+
+/* ---------- bestvisa: hero is a promise; the call button waits one scroll below ---------- */
+.hero-slogan { margin: 16px 0 0; font-size: clamp(22px, 5.6vw, 34px); line-height: 1.15; font-weight: 600; color: #fff; }
+.scroll-cue { display: none; }
+.call-block { padding: 40px 0; background: var(--brand); color: #fff; }
+.call-block .wrap { max-width: 640px; }
+.call-block__lead { margin: 0 0 20px; font-size: 18px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+.call-block .hero-actions { margin-top: 0; }
+.call-block .hero-actions__phone { color: #fff; }
+.call-block .hero-actions__hint { color: rgba(255, 255, 255, 0.8); }
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .hero { min-height: calc(100svh - 110px); display: flex; flex-direction: column; }
+  [data-site="bestvisa"] .hero > *:not(.strip) { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  [data-site="bestvisa"] .hero > .strip { display: none; }
+  [data-site="bestvisa"] .hero__panel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  [data-site="bestvisa"] .hero h1 { font-size: clamp(38px, 11vw, 52px); line-height: 1.02; letter-spacing: -0.02em; }
+  [data-site="bestvisa"] .scroll-cue { display: flex; justify-content: center; margin-top: 36px; min-height: 48px; align-items: center; }
+  [data-site="bestvisa"] .scroll-cue span { width: 26px; height: 26px; border-right: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); border-radius: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue span { animation: cue-bounce 1.6s ease-in-out infinite; }
+  @keyframes cue-bounce {
+    0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.6; }
+    50% { transform: translateY(10px) rotate(45deg); opacity: 1; }
+  }
+}

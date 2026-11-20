@@ -29,7 +29,6 @@ test('bestvisa htaccess redirects to bestvisa.ru only', () => {
 test('japan page blocks', () => {
   const $ = load('/uslugi/viza-v-yaponiyu/');
   assert.match($('.hero').text(), /5,0 по 132 отзывам на Яндекс Картах · данные на 20\.11\.2026/);
-  assert.ok($('.hero a[href^="tel:"]').length >= 1);
   assert.equal($('.hero form').length, 0);
   const t = $('body').text();
   assert.match(t, /записываем в визовый центр на ближайшую дату/);
@@ -225,9 +224,12 @@ test('first screen: one call button, form as a secondary link; bottom bar waits 
   for (const p of PAGES) {
     const $ = load(p);
     assert.equal($('.hero-actions .btn').length, 2, p);
-    assert.equal($('.hero-actions a[href^="tel:"].btn').text().trim(), 'Позвонить', p);
+    assert.match($('.hero-actions a[href^="tel:"].btn').text(), /Позвонить/, p);
+    assert.match($('.hero-actions a[href^="tel:"].btn').text(), /ответим на вопросы и назовём цену/, p);
     assert.equal($('.hero-actions a[href="#zayavka"].btn').text().trim(), 'Перезвоните мне', p);
-    assert.match($('.hero-actions__hint').text(), /Менеджер ответит на вопросы и назовёт точную стоимость\. Работаем с 10:00 до 18:00 МСК/, p);
+    assert.equal($('.journey li').length, 3, p);
+    assert.match($('.journey li').first().text(), /Вы звоните/, p);
+    assert.match($('.journey li').last().text(), p.includes('zagran') ? /Получаете паспорт/ : p === '/' ? /Получаете документы/ : /Получаете визу/, p);
     assert.equal($('.mbar').attr('data-after-hero'), '', p);
   }
 });
@@ -249,4 +251,16 @@ test('japan first screen has no duplicate of the documents list on phones', () =
   assert.ok($('.lean-card').hasClass('only-desktop'));
   assert.equal($('.lean-facts li span').length, 0);
   assert.equal($('.lean-facts li').length, 3);
+});
+
+test('hero is a promise, the call button comes on the next screen', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    assert.equal($('.hero .hero-actions').length, 0, p);
+    assert.equal($('.hero .hero-slogan').text().trim(), 'Позвоните — остальное сделаем мы', p);
+    assert.equal($('.hero .scroll-cue').length, 1, p);
+    assert.equal($('.hero').next().attr('id'), 'call', p);
+    assert.equal($('#call .hero-actions a[href^="tel:"].btn').length, 1, p);
+    assert.equal($('h1').length, 1, p);
+  }
 });
