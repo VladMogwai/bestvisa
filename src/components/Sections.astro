@@ -45,7 +45,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Гарантии</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               <div class="cols guarantees__grid">
                 {s.items.map((html: string, i: number) => (
@@ -66,7 +66,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Стоимость</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
                 {s.intro && <div class="lead" set:html={s.intro} />}
               </div>
               <div class="plans">
@@ -99,7 +99,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Стоимость</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
                 {s.note && <p class="lead">{s.note.replace(/^\*\s*/, '')}</p>}
               </div>
               {s.categories.map((c: any) => (
@@ -178,7 +178,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Виды виз</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               <div class="types">
                 {s.cards.map((c: any) => (
@@ -202,7 +202,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Как мы работаем</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               <ol class="cols" style="list-style:none;margin:0;padding:0">
                 {s.items.map((it: any, i: number) => (
@@ -225,7 +225,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">{s.subtitle || 'Сравнение'}</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               <div class="compare">
                 <div class="compare__col compare__col--self">
@@ -257,7 +257,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             </div>
             <div class="wrap band__inner">
               <span class="eyebrow">Сложные случаи</span>
-              <h2 data-split>{s.title}</h2>
+              <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               <ul class="band__list">
                 {s.items.map((h: string) => (
                   <li set:html={h} />
@@ -312,7 +312,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Вопросы</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               <div class="faq">
                 {s.items.map((f: any, i: number) => (
@@ -331,7 +331,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
           <section class="section" id={s.id}>
             <div class="wrap info">
               <span class="eyebrow">{s.id === 'visa-documents' ? 'Документы' : s.id === 'about-country' ? 'О стране' : 'Полезно знать'}</span>
-              {s.title && <h2 data-split>{s.title}</h2>}
+              {s.title && <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>}
               <div class="prose" set:html={s.html} />
             </div>
           </section>
@@ -343,7 +343,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
             <div class="wrap">
               <div class="section-head">
                 <span class="eyebrow">Страны</span>
-                <h2 data-split>{s.title}</h2>
+                <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
               </div>
               {s.groups.map((g: any) => (
                 <div class="country-group">

@@ -1,4 +1,5 @@
 ---
+import { IS_BESTVISA } from '../data/site.js';
 // Compact dark header for articles, lists and the catalog.
 interface Props {
   title: string;
@@ -24,7 +25,7 @@ const { title, crumbs, eyebrow, meta, lead, image } = Astro.props;
       {crumbs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
     </ol>
     {eyebrow && <span class="eyebrow" style="margin-bottom:20px;display:flex">{eyebrow}</span>}
-    <h1 data-split>{title}</h1>
+    <h1 data-split={IS_BESTVISA ? undefined : true}>{title}</h1>
     {meta && <p class="hero__facts"><span>{meta}</span></p>}
     {lead && <p class="hero__lead">{lead}</p>}
     <slot />

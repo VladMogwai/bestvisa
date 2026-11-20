@@ -159,3 +159,28 @@ test('home keeps its order', () => {
   const html = load('/').html();
   assert.ok(html.indexOf('id="home-services"') < html.indexOf('id="refusal"'));
 });
+
+test('first screen: clients line, no badge, 4 features, no animations', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    assert.equal($('.hero__badge').length, 0, p);
+    assert.match($('.hero__clients').text(), /21 623 клиента с 2013 года/, p);
+    assert.ok($('.strip__list li').length <= 4, p);
+    assert.equal($('[data-odometer]').length, 0, p);
+    assert.equal($('[data-split]').length, 0, p);
+  }
+});
+
+test('flat CTA buttons on bestvisa', () => {
+  const css = readdirSync('dist/_astro').filter((f) => f.endsWith('.css')).map((f) => readFileSync('dist/_astro/' + f, 'utf8')).join('');
+  assert.match(css, /\[data-site=bestvisa\] \.btn--accent:after[^{]*\{[^}]*display:none/);
+});
+
+test('muted contrast', () => {
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const muted = readFileSync('src/styles/global.css', 'utf8').match(/--muted:\s*(#[0-9a-f]{6})/i)[1];
+  assert.ok((1.05) / (lum(muted) + 0.05) >= 4.5, muted);
+});
