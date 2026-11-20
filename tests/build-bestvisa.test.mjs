@@ -171,9 +171,13 @@ test('first screen: clients line, no badge, 4 features, no animations', () => {
   }
 });
 
-test('flat CTA buttons on bestvisa', () => {
+test('call buttons use the design accent (no off-design colours)', () => {
   const css = readdirSync('dist/_astro').filter((f) => f.endsWith('.css')).map((f) => readFileSync('dist/_astro/' + f, 'utf8')).join('');
-  assert.match(css, /\[data-site=bestvisa\] \.btn--accent:after[^{]*\{[^}]*display:none/);
+  assert.doesNotMatch(css, /#15803d|rgb\(21,\s*128,\s*61\)/i);
+  assert.doesNotMatch(css, /\[data-site=bestvisa\] \.btn--accent:after[^{]*\{[^}]*display:none/);
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.ok($('.hero-actions__call').hasClass('btn--accent'));
+  assert.ok($('.mbar').hasClass('is-waiting'));
 });
 
 test('muted contrast', () => {

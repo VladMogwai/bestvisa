@@ -2782,12 +2782,6 @@ html:not(.js) .header__nav a,
 .hero-actions__call svg { width: 20px; height: 20px; flex: none; }
 
 /* bestvisa selling layout: offer first, less noise */
-[data-site="bestvisa"] .btn--accent::before,
-[data-site="bestvisa"] .btn--accent::after,
-[data-site="bestvisa"] .mbar a.mbar__cta::before,
-[data-site="bestvisa"] .mbar a.mbar__cta::after { display: none; }
-[data-site="bestvisa"] .btn--accent,
-[data-site="bestvisa"] .mbar a.mbar__cta { background: var(--cta-base); }
 .hero__clients { margin: 16px 0 0; color: var(--muted); font-size: 15px; }
 @media (max-width: 960px) {
   [data-site="bestvisa"] .hero__photo { order: 0; min-height: 200px; max-height: 200px; }
@@ -2800,7 +2794,6 @@ html:not(.js) .header__nav a,
   --lean-line: #e2e8f0;
   --lean-soft: #f8fafc;
   --lean-accent: #1e3a8a;
-  --lean-call: #15803d;
   color: var(--lean-ink);
   background: #fff;
 }
@@ -2828,7 +2821,7 @@ html:not(.js) .header__nav a,
 .lean-card p { margin: 12px 0 0; color: var(--lean-muted); font-size: 15px; }
 .lean-check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .lean-check li { padding-left: 28px; position: relative; line-height: 1.4; }
-.lean-check li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #dcfce7; color: var(--lean-call); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.lean-check li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--brand-50); color: var(--brand); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .lean-section { padding: 48px 0; }
 .lean-section--soft { background: var(--lean-soft); }
 .lean-tariffs { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
@@ -2845,8 +2838,7 @@ html:not(.js) .header__nav a,
 .lean-docs span, .lean-steps span { color: var(--lean-muted); }
 .lean #more summary { cursor: pointer; font-size: 20px; font-weight: 600; padding: 16px 0; color: var(--lean-accent); }
 .lean #more .section { padding-block: 24px; }
-[data-site="bestvisa"] .hero-actions__call,
-[data-site="bestvisa"] .mbar a.mbar__cta { background: var(--lean-call, #15803d); color: #fff; }
+
 @media (max-width: 860px) {
   .lean-hero__grid, .lean-tariffs { grid-template-columns: 1fr; }
   .lean-card { order: 2; }
