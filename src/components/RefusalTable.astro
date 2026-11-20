@@ -1,0 +1,28 @@
+---
+// "What happens if refused": owner's policy by country group. Home shows all groups, a visa page its own first.
+import { refusalRows } from '../data/bestvisa/refusal.js';
+
+interface Props {
+  group: string;
+}
+const rows = refusalRows(Astro.props.group);
+---
+
+<section class="section" id="refusal">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Если откажут</span>
+      <h2>Что будет, если откажут</h2>
+    </div>
+    <ul class="refusal">
+      {
+        rows.map((r) => (
+          <li>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
