@@ -1,0 +1,72 @@
+---
+// bestvisa (phones): a map behind the first screens. Scrolling flies from Moscow to the office building.
+// Free sources, no keys: MapLibre GL + OpenFreeMap tiles. If they fail to load, the brand-blue background stays.
+const OFFICE = { lat: '55.76655', lon: '37.60300' };
+---
+
+<div class="mapbg" data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
+  <div class="mapbg__map"></div>
+  <div class="mapbg__tint"></div>
+</div>
+
+<script is:inline>
+  (() => {
+    const box = document.querySelector('.mapbg');
+    const zone = box && box.closest('.mapzone');
+    if (!box || !zone || !matchMedia('(max-width: 860px)').matches) return;
+    const V = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
+    const office = [Number(box.dataset.lon), Number(box.dataset.lat)];
+    const start = [37.6176, 55.7558];
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = V + '.css';
+    document.head.append(css);
+    const js = document.createElement('script');
+    js.src = V + '.js';
+    js.onload = () => {
+      const map = new maplibregl.Map({
+        container: box.querySelector('.mapbg__map'),
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: start,
+        zoom: 9.6,
+        interactive: false,
+        attributionControl: false,
+      });
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+      const pin = document.createElement('div');
+      pin.className = 'mapbg__pin';
+      pin.innerHTML = '<b></b><span>Мы здесь · Тверская, 20/1</span>';
+      pin.style.visibility = 'hidden';
+      new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(office).addTo(map);
+      const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const r = zone.getBoundingClientRect();
+        const span = Math.max(1, r.height - innerHeight);
+        const p = ease(Math.min(1, Math.max(0, -r.top / span)));
+        map.jumpTo({
+          center: [start[0] + (office[0] - start[0]) * p, start[1] + (office[1] - start[1]) * p],
+          zoom: 9.6 + 7.9 * p,
+          pitch: 58 * p,
+          bearing: -24 * p,
+          padding: { top: innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
+        });
+        pin.style.visibility = p > 0.7 ? 'visible' : 'hidden';
+      };
+      map.on('style.load', () => {
+        // a calm backdrop: no POI icons or labels, only streets and buildings
+        for (const l of map.getStyle().layers) if (l.type === 'symbol') map.setLayoutProperty(l.id, 'visibility', 'none');
+        box.classList.add('is-ready');
+        update();
+      });
+      addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+    };
+    document.head.append(js);
+  })();
+</script>

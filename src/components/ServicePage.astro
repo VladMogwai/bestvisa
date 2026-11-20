@@ -4,6 +4,8 @@ import LeadForm from './LeadForm.astro';
 import Sections from './Sections.astro';
 import Ico from './Ico.astro';
 import CallBlock from './CallBlock.astro';
+import MapBackground from './MapBackground.astro';
+import { sloganFor } from '../data/bestvisa/slogans.js';
 import { SITE_URL, IS_BESTVISA, company } from '../data/site.js';
 import { refusalGroup } from '../data/bestvisa/refusal.js';
 import { orderSections } from '../data/bestvisa/order.js';
@@ -70,6 +72,8 @@ if (faq && !home) {
 ---
 
 <Base title={page.title} description={page.description} path={page.path} image={heroBg} schema={schema}>
+  {IS_BESTVISA && <Fragment set:html={'<div class="mapzone">'} />}
+  {IS_BESTVISA && <MapBackground />}
   <section class="hero">
     <div class="hero__split">
       <div class="hero__panel">
@@ -102,7 +106,7 @@ if (faq && !home) {
         {!IS_BESTVISA && page.hero?.lead && <p class="hero__lead" set:html={page.hero.lead} />}
         {IS_BESTVISA ? (
           <Fragment>
-        <p class="hero-slogan">Позвоните — остальное сделаем мы</p>
+        <p class="hero-slogan">{sloganFor(page.path)}</p>
         <a class="scroll-cue" href="#call" aria-label="Листайте вниз"><span></span></a>
           </Fragment>
         ) : <div class="hero__form"><LeadForm page={page.h1} /></div>}
@@ -136,6 +140,7 @@ if (faq && !home) {
       result={home ? 'Получаете документы' : isPassport ? 'Получаете паспорт' : 'Получаете визу'}
     />
   )}
+  {IS_BESTVISA && <Fragment set:html={'</div>'} />}
   <Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} />
   {
     moreSections.length > 0 && (

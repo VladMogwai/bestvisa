@@ -257,10 +257,24 @@ test('hero is a promise, the call button comes on the next screen', () => {
   for (const p of PAGES) {
     const $ = load(p);
     assert.equal($('.hero .hero-actions').length, 0, p);
-    assert.equal($('.hero .hero-slogan').text().trim(), 'Позвоните — остальное сделаем мы', p);
+    const want = { '/': 'Сделаем визу и загранпаспорт за вас', '/uslugi/viza-v-yaponiyu/': 'Сделаем визу в Японию за вас', '/uslugi/zagran-passport-srochno/': 'Сделаем загранпаспорт без очередей' }[p];
+    assert.equal($('.hero .hero-slogan').text().trim(), want, p);
     assert.equal($('.hero .scroll-cue').length, 1, p);
-    assert.equal($('.hero').next().attr('id'), 'call', p);
+    assert.equal($('.hero').nextAll('#call').length, 1, p);
     assert.equal($('#call .hero-actions a[href^="tel:"].btn').length, 1, p);
     assert.equal($('h1').length, 1, p);
+  }
+});
+
+test('map background wraps the hero and the call block', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    const zone = $('.mapzone');
+    assert.equal(zone.length, 1, p);
+    assert.equal(zone.children('.mapbg').length, 1, p);
+    assert.equal(zone.find('.hero').length, 1, p);
+    assert.equal(zone.find('#call').length, 1, p);
+    assert.equal(zone.find('.mapbg').attr('data-lat'), '55.76655', p);
+    assert.equal(zone.find('.mapbg').attr('data-lon'), '37.60300', p);
   }
 });
