@@ -3078,5 +3078,5 @@ details.pp > summary.pp__title { cursor: pointer; }
 @media (max-width: 860px) {
   /* for now the transition runs clean: no text or buttons over the flight (the call button returns later) */
   [data-site="bestvisa"] .mapzone > .call-block > .wrap { display: none; }
-  [data-site="bestvisa"] .mapzone > .call-block { padding: 0; min-height: 130svh; }
+  [data-site="bestvisa"] .mapzone > .call-block { padding: 0; min-height: 100svh; }
 }

@@ -119,12 +119,29 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           }
         }
       };
+      // Two states only: A (city, slogan) and B (the building). Scroll does not scrub the flight — it only
+      // picks the state; the flight then plays by itself, start to finish, and can be reversed.
+      const DUR = 3200;
+      let cur = 0, goal = 0, running = false, prev = 0;
+      const play = (t) => {
+        const dt = Math.min(64, t - prev);
+        prev = t;
+        cur = goal > cur ? Math.min(goal, cur + dt / DUR) : Math.max(goal, cur - dt / DUR);
+        apply(ease(cur));
+        if (cur !== goal) return requestAnimationFrame(play);
+        running = false;
+      };
       const update = () => {
         ticking = false;
         if (cam) return;
         const r = zone.getBoundingClientRect();
-        const span = Math.max(1, r.height - innerHeight);
-        apply(ease(Math.min(1, Math.max(0, -r.top / span))));
+        goal = -r.top > innerHeight * 0.12 ? 1 : 0;
+        if (goal !== cur && !running) {
+          running = true;
+          prev = performance.now();
+          requestAnimationFrame(play);
+        }
+        if (goal === cur) apply(ease(cur));
       };
       map.on('style.load', () => {
         // the landing photos are not needed for the first screen: fetch them once the map is up
