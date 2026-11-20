@@ -1,11 +1,17 @@
 ---
 // bestvisa (phones): a map behind the first screens. Scrolling flies from Moscow to the office building.
 // MapLibre GL + satellite imagery (Esri World Imagery; production use needs a free Esri key or another imagery source). If they fail to load, the brand-blue background stays.
+import { existsSync } from 'node:fs';
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
+// Final frame: a street-level photo of the entrance (our own photo, not a map provider's panorama).
+// Put it at public/shared/assets/images/office-entrance.webp and the zoom will end in it.
+const ENTRANCE = '/shared/assets/images/office-entrance.webp';
+const hasEntrance = existsSync('public' + ENTRANCE);
 ---
 
 <div class="mapbg" data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
   <div class="mapbg__map"></div>
+  {hasEntrance && <img class="mapbg__photo" src={ENTRANCE} alt="" loading="lazy" />}
   <div class="mapbg__tint"></div>
 </div>
 
@@ -53,6 +59,7 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
       pin.innerHTML = '<b></b><span>Мы здесь · Тверская, 20/1</span>';
       pin.style.visibility = 'hidden';
       new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(office).addTo(map);
+      const photo = box.querySelector('.mapbg__photo');
       const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       let ticking = false;
       const apply = (p) => {
@@ -63,7 +70,13 @@ const OFFICE = { lat: '55.76655', lon: '37.60300' };
           bearing: -18 * p,
           padding: { top: cam ? 0 : innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
         });
-        pin.style.visibility = p > 0.7 ? 'visible' : 'hidden';
+        pin.style.visibility = p > 0.7 && p < 0.8 ? 'visible' : photo ? 'hidden' : p > 0.7 ? 'visible' : 'hidden';
+        if (photo) {
+          // last quarter of the path: the view from above dissolves into the entrance photo, still moving closer
+          const k = Math.min(1, Math.max(0, (p - 0.75) / 0.25));
+          photo.style.opacity = k;
+          photo.style.transform = `scale(${1.25 - 0.25 * k})`;
+        }
       };
       const update = () => {
         ticking = false;
