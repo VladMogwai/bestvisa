@@ -25,3 +25,32 @@ test('bestvisa htaccess redirects to bestvisa.ru only', () => {
   assert.match(h, /https:\/\/bestvisa\.ru%\{REQUEST_URI\}/);
   assert.doesNotMatch(h, /visabest\.pro/);
 });
+
+test('japan page blocks', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.match($('.hero').text(), /5,0 по 104 отзывам на Яндекс Картах · данные на 19\.11\.2026/);
+  assert.ok($('.hero a[href^="tel:"]').length >= 1);
+  assert.equal($('.hero form').length, 0);
+  const t = $('body').text();
+  assert.match(t, /Запишем на подачу/);
+  assert.ok($('.refusal li').first().text().includes('Япония'));
+  assert.match(t, /Цены действуют на 19\.11\.2026\. Оплата — вперёд, по договору\./);
+  assert.match(t, /Вас ведёт менеджер — от заявки до получения визы\./);
+});
+
+test('passport page', () => {
+  const t = load('/uslugi/zagran-passport-srochno/')('body').text();
+  assert.match(t, /Загранпаспорт выдаёт МВД России\. Мы готовим документы и ускоряем его получение\./);
+  assert.match(t, /Вас ведёт менеджер — от заявки до получения паспорта\./);
+  assert.match(t, /Цены действуют на 19\.11\.2026/);
+  assert.doesNotMatch(t, /Запишем на подачу|Что будет, если откажут/);
+});
+
+test('home', () => {
+  const $ = load('/');
+  assert.equal($('h1').text().trim(), 'Помощь в оформлении виз и загранпаспортов в Москве');
+  assert.equal($('.refusal li').length, 4);
+  assert.doesNotMatch($('script[type="application/ld+json"]').text(), /BreadcrumbList|"Service"/);
+  assert.doesNotMatch($('body').text(), /Запишем на подачу/);
+  assert.equal($('.crumbs').length, 0);
+});

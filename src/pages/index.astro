@@ -4,7 +4,8 @@ import LeadForm from '../components/LeadForm.astro';
 import SocialProof from '../components/SocialProof.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Ico from '../components/Ico.astro';
-import { company } from '../data/site.js';
+import ServicePage from '../components/ServicePage.astro';
+import { company, IS_BESTVISA } from '../data/site.js';
 
 import { byPath } from '../data/pages.js';
 
@@ -97,6 +98,7 @@ const passportPricing = byPath['/uslugi/poluchit-zagranpasport-v-moskve/']?.sect
 const bio = passportPricing?.categories?.[0]?.types?.[0];
 ---
 
+{IS_BESTVISA ? <ServicePage page={home} home /> : (
 <Base title={home.title} description={home.description} path="/">
   <section class="hero">
     <div class="hero__split">
@@ -356,3 +358,4 @@ const bio = passportPricing?.categories?.[0]?.types?.[0];
     </div>
   </section>
 </Base>
+)}

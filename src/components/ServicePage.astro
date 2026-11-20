@@ -3,25 +3,36 @@ import Base from '../layouts/Base.astro';
 import LeadForm from './LeadForm.astro';
 import Sections from './Sections.astro';
 import Ico from './Ico.astro';
-import { SITE_URL, company } from '../data/site.js';
+import HeroActions from './HeroActions.astro';
+import { SITE_URL, IS_BESTVISA, company } from '../data/site.js';
+import { refusalGroup } from '../data/bestvisa/refusal.js';
 import { heroImage } from '../data/pages.js';
 
 interface Props {
   page: any;
+  home?: boolean;
 }
-const { page } = Astro.props;
+const { page, home = false } = Astro.props;
 const heroBg = heroImage(page);
 const FEATURE_ICONS = ['person', 'contract', 'visa', 'calendar', 'chat', 'docs', 'plane', 'shield'] as const;
 const price = page.hero?.price?.replace(/\s*руб\.?$/, ' ₽') || '';
 const term = page.hero?.term?.replace(/^(Срок оформления|Готовность —)\s*/, '') || '';
 
-const sections = page.sections.some((s: any) => s.kind === 'finalCta') ? page.sections : [...page.sections, { kind: 'finalCta' }];
+const baseSections = page.sections.some((s: any) => s.kind === 'finalCta') ? page.sections : [...page.sections, { kind: 'finalCta' }];
+const isPassport = /zagran|pasport/.test(page.path);
+
+// bestvisa: appointment slot and refusal policy go right after the prices (or before the final form).
+const group = refusalGroup(page.path);
+const extra = !IS_BESTVISA ? [] : [...(group ? [{ kind: 'slot' }] : []), ...(home || group ? [{ kind: 'refusal', group: home ? 'all' : group }] : [])];
+const priceAt = baseSections.findIndex((s: any) => s.kind === 'pricing' || s.kind === 'passportPricing');
+const at = priceAt >= 0 ? priceAt + 1 : baseSections.findIndex((s: any) => s.kind === 'finalCta');
+const sections = [...baseSections.slice(0, at), ...extra, ...baseSections.slice(at)];
 const pricing = page.sections.find((s: any) => s.kind === 'pricing');
 const faq = page.sections.find((s: any) => s.kind === 'faq');
 const priceNum = (s: string) => Number((s || '').replace(/[^\d]/g, '')) || undefined;
 const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const crumbs = [{ name: 'Главная', href: '/' }, ...page.breadcrumbs, { name: page.h1, href: page.path }];
-const schema: object[] = [
+const schema: object[] = home ? [] : [
   {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })),
@@ -44,7 +55,7 @@ const schema: object[] = [
     }),
   },
 ];
-if (faq) {
+if (faq && !home) {
   schema.push({
     '@type': 'FAQPage',
     mainEntity: faq.items.map((f: any) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })),
@@ -56,12 +67,22 @@ if (faq) {
   <section class="hero">
     <div class="hero__split">
       <div class="hero__panel">
-        <ol class="crumbs">
-          {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
-        </ol>
+        {
+          !home && (
+            <ol class="crumbs">
+              {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+            </ol>
+          )
+        }
         <a class="trust" href={company.rating.url} target="_blank" rel="noopener nofollow">
           {page.flag ? <span class="hero__flag"><img src={page.flag} alt="" /></span> : <span class="trust__ya">Я</span>}
-          <span>Надёжный бизнес <b>{company.rating.value}</b> <span class="trust__stars">★★★★★</span> {company.rating.count} оценки на Яндексе</span>
+          {
+            IS_BESTVISA ? (
+              <span><span class="trust__stars">★★★★★</span> <b>{company.rating.value}</b> по {company.rating.count} отзывам на Яндекс Картах · данные на {company.rating.asOf}</span>
+            ) : (
+              <span>Надёжный бизнес <b>{company.rating.value}</b> <span class="trust__stars">★★★★★</span> {company.rating.count} оценки на Яндексе</span>
+            )
+          }
         </a>
         <h1>{page.h1}</h1>
         {
@@ -73,7 +94,8 @@ if (faq) {
           )
         }
         {page.hero?.lead && <p class="hero__lead" set:html={page.hero.lead} />}
-        <div class="hero__form"><LeadForm page={page.h1} /></div>
+        {IS_BESTVISA && isPassport && <p class="hero__lead">Загранпаспорт выдаёт МВД России. Мы готовим документы и ускоряем его получение.</p>}
+        {IS_BESTVISA ? <HeroActions /> : <div class="hero__form"><LeadForm page={page.h1} /></div>}
       </div>
       <div class="hero__photo">
         <img src={heroBg} alt={page.h1} fetchpriority="high" />

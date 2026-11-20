@@ -1,0 +1,11 @@
+---
+// bestvisa first screen: the call is the main channel. Mobile shows a big call button, desktop the number itself.
+import Icon from './Icon.astro';
+import { company } from '../data/site.js';
+---
+
+<div class="hero-actions">
+  <a class="btn btn--accent hero-actions__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
+  <a class="hero-actions__phone" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
+  <a class="btn btn--light" href="#zayavka" data-goal="click_cta">Оставить заявку</a>
+</div>

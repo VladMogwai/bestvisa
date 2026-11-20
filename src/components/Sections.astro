@@ -5,6 +5,9 @@ import FinalCta from './FinalCta.astro';
 import Messengers from './Messengers.astro';
 import Arrow from './Arrow.astro';
 import Ico from './Ico.astro';
+import RefusalTable from './RefusalTable.astro';
+import SlotBlock from './SlotBlock.astro';
+import { IS_BESTVISA, PRICES_AS_OF } from '../data/site.js';
 
 interface Props {
   page: any;
@@ -14,12 +17,21 @@ const { page, bandImage } = Astro.props;
 const sections: any[] = page.sections;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const STEP_ICONS = ['chat', 'docs', 'calendar', 'visa', 'passport', 'check'] as const;
+const isPassport = /zagran|pasport/.test(page.path);
+const priceMeta = IS_BESTVISA ? `Цены действуют на ${PRICES_AS_OF}. Оплата — вперёд, по договору.` : '';
+const managerLine = IS_BESTVISA ? `Вас ведёт менеджер — от заявки до получения ${isPassport ? 'паспорта' : 'визы'}.` : '';
 const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > tabs[best].rows.length ? i : best), 0);
 ---
 
 {
   sections.map((s) => {
     switch (s.kind) {
+      case 'slot':
+        return <SlotBlock />;
+
+      case 'refusal':
+        return <RefusalTable group={s.group} />;
+
       case 'socialProof':
         return <SocialProof lead={s.lead} />;
 
@@ -74,6 +86,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                 ))}
               </div>
               {s.note && <div class="pricing__note" set:html={s.note} />}
+              {priceMeta && <p class="price-meta">{priceMeta}</p>}
             </div>
           </section>
         );
@@ -142,6 +155,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                   )}
                 </div>
               ))}
+              {priceMeta && <p class="price-meta">{priceMeta}</p>}
             </div>
           </section>
         );
@@ -199,6 +213,7 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                   </li>
                 ))}
               </ol>
+              {managerLine && <p class="manager-line"><Ico name="person" />{managerLine}</p>}
             </div>
           </section>
         );
