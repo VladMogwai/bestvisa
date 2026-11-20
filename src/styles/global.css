@@ -2779,7 +2779,6 @@ html:not(.js) .header__nav a,
   .mbar__more[open] summary { background: var(--black); color: #fff; }
   .mbar__sheet { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); display: grid; gap: 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15); }
   .mbar .mbar__sheet a { justify-content: flex-start; gap: 12px; padding: 0 16px; background: transparent; min-height: 52px; font-size: 16px; }
-  .mbar .mbar__sheet a:last-child { background: var(--gray); justify-content: center; }
   .mbar .mbar__sheet svg { width: 22px; height: 22px; }
 }
 .reviews { display: grid; gap: 12px; margin-top: 24px; }
@@ -2855,11 +2854,8 @@ html:not(.js) .header__nav a,
   /* phone and messengers are already in the sticky bar */
   .lean #zayavka .cta__contacts { display: none; }
 }
-.hero-actions__form { flex: 1 1 100%; font-size: 15px; color: var(--lean-accent, var(--brand)); text-decoration: underline; text-underline-offset: 3px; }
 [data-site="bestvisa"] .mbar { transition: transform 0.25s ease; }
 [data-site="bestvisa"] .mbar.is-waiting { transform: translateY(110%); }
-/* on the old blue hero the link must be light */
-.hero:not(.lean-hero) .hero-actions__form { color: #fff; }
 
 /* ---------- bestvisa: mobile rules — one main action, short first screen, each block about one screen ---------- */
 [data-site="bestvisa"] .mbar.is-over-form { transform: translateY(110%); }
@@ -2903,4 +2899,38 @@ details.pp > summary.pp__title { cursor: pointer; }
 @media (max-width: 860px) {
   .lean-facts b { font-size: 14px; white-space: normal; line-height: 1.2; }
   .lean-facts li { justify-content: center; }
+}
+
+/* ---------- bestvisa: built for one thumb — large full-width targets, labels that say what happens ---------- */
+.hero-actions__hint { flex: 1 1 100%; margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.hero:not(.lean-hero) .hero-actions__hint { color: rgba(255, 255, 255, 0.8); }
+.mbar__close, .mbar__more[open] .mbar__open { display: none; }
+.mbar__more[open] .mbar__close { display: inline; }
+.mbar .mbar__sheet span { display: flex; flex-direction: column; line-height: 1.25; }
+.mbar .mbar__sheet small { font-size: 13px; color: var(--muted); font-weight: 400; }
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .hero-actions { gap: 10px; }
+  [data-site="bestvisa"] .hero-actions .btn { flex: 1 1 100%; min-height: 56px; font-size: 17px; justify-content: center; }
+  [data-site="bestvisa"] .btn { min-height: 52px; font-size: 16px; }
+  [data-site="bestvisa"] .lean-tariff .btn, [data-site="bestvisa"] .plan .btn, [data-site="bestvisa"] .discount .btn, [data-site="bestvisa"] .about .btn { width: 100%; justify-content: center; }
+  [data-site="bestvisa"] .mbar.mbar--call { grid-template-columns: 1fr 1fr; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+  [data-site="bestvisa"] .mbar.mbar--call a.mbar__cta, [data-site="bestvisa"] .mbar__more summary { min-height: 56px; font-size: 17px; }
+  [data-site="bestvisa"] .mbar .mbar__sheet a { min-height: 60px; }
+  [data-site="bestvisa"] .mbar .mbar__sheet b { font-size: 16px; }
+  [data-site="bestvisa"] #zayavka .field { min-height: 52px; font-size: 16px; }
+  [data-site="bestvisa"] #zayavka button[type="submit"] { min-height: 56px; width: 100%; font-size: 17px; }
+  [data-site="bestvisa"] .consent { align-items: center; gap: 12px; min-height: 52px; }
+  [data-site="bestvisa"] .consent input { width: 26px; height: 26px; flex: none; }
+  [data-site="bestvisa"] details > summary { min-height: 52px; display: flex; align-items: center; }
+  [data-site="bestvisa"] .pp__rows a { min-height: 48px; }
+  [data-site="bestvisa"] .chip { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 14px; }
+  [data-site="bestvisa"] body { padding-bottom: 84px; }
+}
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .burger { width: 48px; height: 48px; }
+  [data-site="bestvisa"] .trust { min-height: 44px; }
+  [data-site="bestvisa"] .lean-rating { min-height: 44px; display: inline-block; padding-block: 10px; }
+  [data-site="bestvisa"] .link-arrow { min-height: 44px; display: inline-flex; align-items: center; }
+  [data-site="bestvisa"] .footer__links a, [data-site="bestvisa"] .footer__bottom a, [data-site="bestvisa"] .footer__contacts a { min-height: 44px; display: inline-flex; align-items: center; }
+  [data-site="bestvisa"] .footer .messenger { min-height: 48px; padding-inline: 14px; }
 }

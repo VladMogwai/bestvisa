@@ -77,7 +77,10 @@ test('footer and sticky bar', () => {
   assert.match($('.footer').text(), /BestVisa — частное агентство\. Мы не государственный орган и не консульство\./);
   assert.equal($('.mbar > a').length, 1, 'only the call button sits in the bar itself');
   assert.equal($('.mbar > a').attr('href'), 'tel:+74950859997');
-  assert.equal($('.mbar details summary').text().trim(), 'Написать');
+  assert.match($('.mbar details summary').text(), /Написать/);
+  assert.match($('.mbar details summary').text(), /Закрыть/);
+  assert.match($('.mbar details a[data-goal=click_tg]').text(), /Телеграм.*откроется чат/s);
+  assert.match($('.mbar details a[href="#zayavka"]').text(), /Перезвоните мне.*оставить телефон/s);
   assert.equal($('.mbar details a[data-goal=click_max]').length, 1);
   assert.equal($('.mbar details a[href="#zayavka"]').length, 1);
   assert.match($('a[data-goal=click_wa]').first().attr('href'), /\?text=/);
@@ -221,8 +224,10 @@ test('japan sample: short, own copy, no AI picture, old texts collapsed', () => 
 test('first screen: one call button, form as a secondary link; bottom bar waits for scroll', () => {
   for (const p of PAGES) {
     const $ = load(p);
-    assert.equal($('.hero-actions .btn').length, 1, p);
-    assert.match($('.hero-actions a[href="#zayavka"]').text(), /или оставьте заявку — перезвоним/, p);
+    assert.equal($('.hero-actions .btn').length, 2, p);
+    assert.equal($('.hero-actions a[href^="tel:"].btn').text().trim(), 'Позвонить', p);
+    assert.equal($('.hero-actions a[href="#zayavka"].btn').text().trim(), 'Перезвоните мне', p);
+    assert.match($('.hero-actions__hint').text(), /Менеджер ответит на вопросы и назовёт точную стоимость\. Работаем с 10:00 до 18:00 МСК/, p);
     assert.equal($('.mbar').attr('data-after-hero'), '', p);
   }
 });

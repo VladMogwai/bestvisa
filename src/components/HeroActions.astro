@@ -1,6 +1,6 @@
 ---
-// bestvisa first screen: one main action (call), the form as a quiet second option.
-// Mobile shows a big call button, desktop the number itself.
+// bestvisa first screen, built for one thumb: two large full-width buttons that say what happens,
+// and one line on how the manager helps. Desktop shows the number itself instead of the call button.
 import Icon from './Icon.astro';
 import { company } from '../data/site.js';
 ---
@@ -8,5 +8,6 @@ import { company } from '../data/site.js';
 <div class="hero-actions">
   <a class="btn btn--accent hero-actions__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
   <a class="hero-actions__phone" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
-  <a class="hero-actions__form" href="#zayavka" data-goal="click_cta">или оставьте заявку — перезвоним</a>
+  <a class="btn btn--light hero-actions__form" href="#zayavka" data-goal="click_cta">Перезвоните мне</a>
+  <p class="hero-actions__hint">Менеджер ответит на вопросы и назовёт точную стоимость. {company.hours}.</p>
 </div>
