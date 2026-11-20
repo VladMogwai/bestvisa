@@ -211,3 +211,12 @@ test('japan sample: short, own copy, no AI picture, old texts collapsed', () => 
   assert.equal($('h1').text().trim(), 'Виза в Японию под ключ');
   assert.match($('title').text(), /^Виза в Японию под ключ в Москве цена/);
 });
+
+test('first screen: one call button, form as a secondary link; bottom bar waits for scroll', () => {
+  for (const p of PAGES) {
+    const $ = load(p);
+    assert.equal($('.hero-actions .btn').length, 1, p);
+    assert.match($('.hero-actions a[href="#zayavka"]').text(), /или оставьте заявку — перезвоним/, p);
+    assert.equal($('.mbar').attr('data-after-hero'), '', p);
+  }
+});

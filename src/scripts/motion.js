@@ -96,3 +96,11 @@ document.querySelectorAll('[data-odometer]').forEach((el) => {
   });
   io.observe(el);
 });
+
+// bestvisa: the bottom contact bar appears once the first-screen buttons are scrolled away (no duplicate buttons).
+const bar = document.querySelector('.mbar[data-after-hero]');
+const heroActions = document.querySelector('.hero-actions');
+if (bar && heroActions && 'IntersectionObserver' in window) {
+  bar.classList.add('is-waiting');
+  new IntersectionObserver(([e]) => bar.classList.toggle('is-waiting', e.isIntersecting || e.boundingClientRect.top > 0)).observe(heroActions);
+}

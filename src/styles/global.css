@@ -2856,3 +2856,8 @@ html:not(.js) .header__nav a,
   /* phone and messengers are already in the sticky bar */
   .lean #zayavka .cta__contacts { display: none; }
 }
+.hero-actions__form { flex: 1 1 100%; font-size: 15px; color: var(--lean-accent, var(--brand)); text-decoration: underline; text-underline-offset: 3px; }
+[data-site="bestvisa"] .mbar { transition: transform 0.25s ease; }
+[data-site="bestvisa"] .mbar.is-waiting { transform: translateY(110%); }
+/* on the old blue hero the link must be light */
+.hero:not(.lean-hero) .hero-actions__form { color: #fff; }
