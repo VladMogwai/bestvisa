@@ -4,13 +4,13 @@
 import { existsSync } from 'node:fs';
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
 // Final frames (our own photos, not a map provider's panorama):
-//   office-facade.webp   — the building front with the entrance, portrait
-//   office-entrance.webp — close-up of the door
+//   office-facade.jpg   — the building front with the entrance, portrait
+//   office-entrance.jpg — close-up of the door
 // Local look-and-feel only: `npm run dev:bestvisa` may use a git-ignored stand-in for the facade; it is never built.
 const IMG = '/shared/assets/images/';
 const has = (f) => existsSync('public' + IMG + f);
-const facade = has('office-facade.webp') ? IMG + 'office-facade.webp' : import.meta.env.DEV && has('_demo-entrance.webp') ? IMG + '_demo-entrance.webp' : null;
-const entrance = facade && has('office-entrance.webp') ? IMG + 'office-entrance.webp' : null;
+const facade = has('office-facade.jpg') ? IMG + 'office-facade.jpg' : import.meta.env.DEV && has('_demo-entrance.webp') ? IMG + '_demo-entrance.webp' : null;
+const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.jpg' : null;
 ---
 
 <div class="mapbg" data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
