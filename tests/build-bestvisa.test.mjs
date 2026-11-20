@@ -138,3 +138,24 @@ test('hero call icon has a fixed size', () => {
   const css = readdirSync('dist/_astro').filter((f) => f.endsWith('.css')).map((f) => readFileSync('dist/_astro/' + f, 'utf8')).join('');
   assert.match(css, /\.hero-actions__call svg\{[^}]*width:20px/);
 });
+
+test('japan sections in buying order, texts below the form', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  const ids = $('section[id]').map((_, e) => e.attribs.id).get();
+  const pos = (id) => ids.indexOf(id);
+  for (const id of ['pricing', 'slot', 'refusal', 'steps', 'zayavka']) assert.ok(pos(id) >= 0, id);
+  assert.ok(pos('pricing') < pos('slot') && pos('slot') < pos('refusal') && pos('refusal') < pos('steps') && pos('steps') < pos('zayavka'));
+  const html = $.html();
+  assert.ok(html.indexOf('id="zayavka"') < html.indexOf('class="wrap info"'));
+});
+
+test('japan keeps all info texts', () => {
+  const page = JSON.parse(readFileSync('src/data/pages/uslugi__viza-v-yaponiyu.json', 'utf8'));
+  const t = load('/uslugi/viza-v-yaponiyu/')('body').text();
+  for (const s of page.sections.filter((s) => s.kind === 'info')) assert.ok(t.includes(s.title), s.title);
+});
+
+test('home keeps its order', () => {
+  const html = load('/').html();
+  assert.ok(html.indexOf('id="home-services"') < html.indexOf('id="refusal"'));
+});
