@@ -52,10 +52,15 @@ const year = new Date().getFullYear();
   IS_BESTVISA ? (
     <nav class="mbar mbar--call is-waiting" aria-label="Быстрая связь" data-after-hero>
       <a class="mbar__cta" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
-      <a class="mbar__form" href="#zayavka" data-goal="click_cta_mobile">Заявка</a>
-      {messengers.map((m) => (
-        <a href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name}><Icon name={m.id as 'tg' | 'wa' | 'max'} /></a>
-      ))}
+      <details class="mbar__more">
+        <summary>Написать</summary>
+        <div class="mbar__sheet">
+          {messengers.map((m) => (
+            <a href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener"><Icon name={m.id as 'tg' | 'wa' | 'max'} />{m.name}</a>
+          ))}
+          <a href="#zayavka" data-goal="click_cta_mobile">Оставить заявку — перезвоним</a>
+        </div>
+      </details>
     </nav>
   ) : (
     <nav class="mbar" aria-label="Быстрая связь">

@@ -102,9 +102,11 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                 <h2 data-split={IS_BESTVISA ? undefined : true}>{s.title}</h2>
                 {s.note && <p class="lead">{s.note.replace(/^\*\s*/, '')}</p>}
               </div>
-              {s.categories.map((c: any) => (
-                <div class="pp">
-                  <h3 class="pp__title">{c.title}</h3>
+              {s.categories.map((c: any, ci: number) => {
+                const Wrap = IS_BESTVISA ? 'details' : 'div';
+                return (
+                <Wrap class="pp" open={IS_BESTVISA && ci === 0 ? true : undefined}>
+                  {IS_BESTVISA ? <summary class="pp__title">{c.title}</summary> : <h3 class="pp__title">{c.title}</h3>}
                   <div class="plans">
                     {c.types.map((t: any) => (
                       <article class="plan">
@@ -154,8 +156,9 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                       </div>
                     </details>
                   )}
-                </div>
-              ))}
+                </Wrap>
+                );
+              })}
               {priceMeta && <p class="price-meta">{priceMeta}</p>}
             </div>
           </section>

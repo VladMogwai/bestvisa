@@ -32,6 +32,11 @@ const pricing = page.sections.find((s: any) => s.kind === 'pricing');
 const faq = page.sections.find((s: any) => s.kind === 'faq');
 const priceNum = (s: string) => Number((s || '').replace(/[^\d]/g, '')) || undefined;
 const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// bestvisa pages with prices: generic blocks, long texts and FAQ go into one collapsed block after the form.
+const MAIN = new Set(['pricing', 'passportPricing', 'pricingTable', 'visaTypes', 'slot', 'refusal', 'steps', 'socialProof', 'finalCta']);
+const split = IS_BESTVISA && !home && priceAt >= 0;
+const mainSections = split ? sections.filter((s: any) => MAIN.has(s.kind)) : sections;
+const moreSections = split ? sections.filter((s: any) => !MAIN.has(s.kind)) : [];
 const crumbs = [{ name: 'Главная', href: '/' }, ...page.breadcrumbs, { name: page.h1, href: page.path }];
 const schema: object[] = home ? [] : [
   {
@@ -79,7 +84,7 @@ if (faq && !home) {
           {page.flag ? <span class="hero__flag"><img src={page.flag} alt="" /></span> : <span class="trust__ya">Я</span>}
           {
             IS_BESTVISA ? (
-              <span><span class="trust__stars">★★★★★</span> <b>{company.rating.value}</b> по {company.rating.count} отзывам на Яндекс Картах · данные на {company.rating.asOf}</span>
+              <span><span class="trust__stars">★★★★★</span> <b>{company.rating.value}</b> по {company.rating.count} отзывам на Яндекс Картах<span class="only-desktop"> · данные на {company.rating.asOf}</span></span>
             ) : (
               <span>Надёжный бизнес <b>{company.rating.value}</b> <span class="trust__stars">★★★★★</span> {company.rating.count} оценки на Яндексе</span>
             )
@@ -120,5 +125,17 @@ if (faq && !home) {
     }
   </section>
 
-  <Sections page={{ ...page, sections }} bandImage={heroBg} />
+  <Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} />
+  {
+    moreSections.length > 0 && (
+      <section class="section more" id="more">
+        <div class="wrap">
+          <details>
+            <summary>Подробнее об услуге</summary>
+            <Sections page={{ ...page, sections: moreSections }} bandImage={heroBg} />
+          </details>
+        </div>
+      </section>
+    )
+  }
 </Base>

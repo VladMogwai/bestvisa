@@ -75,9 +75,11 @@ test('final form: consent unchecked, callback placeholder', () => {
 test('footer and sticky bar', () => {
   const $ = load('/uslugi/viza-v-yaponiyu/');
   assert.match($('.footer').text(), /BestVisa — частное агентство\. Мы не государственный орган и не консульство\./);
-  assert.equal($('.mbar a').first().attr('href'), 'tel:+74950859997');
-  assert.equal($('.mbar a').eq(1).attr('href'), '#zayavka');
-  assert.equal($('.mbar a[data-goal=click_max]').length, 1);
+  assert.equal($('.mbar > a').length, 1, 'only the call button sits in the bar itself');
+  assert.equal($('.mbar > a').attr('href'), 'tel:+74950859997');
+  assert.equal($('.mbar details summary').text().trim(), 'Написать');
+  assert.equal($('.mbar details a[data-goal=click_max]').length, 1);
+  assert.equal($('.mbar details a[href="#zayavka"]').length, 1);
   assert.match($('a[data-goal=click_wa]').first().attr('href'), /\?text=/);
 });
 
@@ -223,4 +225,23 @@ test('first screen: one call button, form as a secondary link; bottom bar waits 
     assert.match($('.hero-actions a[href="#zayavka"]').text(), /или оставьте заявку — перезвоним/, p);
     assert.equal($('.mbar').attr('data-after-hero'), '', p);
   }
+});
+
+test('passport page: filler blocks and long texts are collapsed, prices are an accordion', () => {
+  const $ = load('/uslugi/zagran-passport-srochno/');
+  const top = $('body').children('section, main').add($('main > section')).map((_, e) => e.attribs.id || '').get();
+  for (const id of ['guarantees', 'comparison', 'help-cases', 'faq']) {
+    assert.equal($(`#more #${id}`).length, 1, `${id} inside #more`);
+  }
+  assert.equal($('#more > .wrap > details > summary').text().trim(), 'Подробнее об услуге');
+  assert.ok($('#pricing details.pp').length >= 2);
+  assert.equal($('#pricing details.pp[open]').length, 1);
+  assert.ok($.html().indexOf('id="zayavka"') < $.html().indexOf('id="more"'));
+});
+
+test('japan first screen has no duplicate of the documents list on phones', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.ok($('.lean-card').hasClass('only-desktop'));
+  assert.equal($('.lean-facts li span').length, 0);
+  assert.equal($('.lean-facts li').length, 3);
 });

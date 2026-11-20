@@ -105,3 +105,9 @@ if (bar && !heroActions) bar.classList.remove('is-waiting');
 if (bar && heroActions && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => bar.classList.toggle('is-waiting', e.isIntersecting || e.boundingClientRect.top > 0)).observe(heroActions);
 }
+
+// The bar also steps aside while the request form is on screen (it must not cover the fields).
+const formBlock = document.querySelector('#zayavka');
+if (bar && formBlock && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([e]) => bar.classList.toggle('is-over-form', e.isIntersecting), { threshold: 0.25 }).observe(formBlock);
+}

@@ -2772,8 +2772,15 @@ html:not(.js) .header__nav a,
 .price-meta, .manager-line { margin-top: 16px; color: var(--muted); }
 .manager-line { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 760px) {
-  .mbar.mbar--call { grid-template-columns: 1.8fr 1.1fr repeat(3, 0.8fr); }
-  .mbar.mbar--call a.mbar__cta { gap: 6px; }
+  .mbar.mbar--call { grid-template-columns: 1.5fr 1fr; gap: 8px; }
+  .mbar.mbar--call a.mbar__cta { gap: 8px; font-size: 16px; min-height: 52px; }
+  .mbar__more summary { list-style: none; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--r-pill); background: var(--gray); font-size: 16px; font-weight: 500; cursor: pointer; }
+  .mbar__more summary::-webkit-details-marker { display: none; }
+  .mbar__more[open] summary { background: var(--black); color: #fff; }
+  .mbar__sheet { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); display: grid; gap: 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15); }
+  .mbar .mbar__sheet a { justify-content: flex-start; gap: 12px; padding: 0 16px; background: transparent; min-height: 52px; font-size: 16px; }
+  .mbar .mbar__sheet a:last-child { background: var(--gray); justify-content: center; }
+  .mbar .mbar__sheet svg { width: 22px; height: 22px; }
 }
 .reviews { display: grid; gap: 12px; margin-top: 24px; }
 .review { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
@@ -2853,3 +2860,47 @@ html:not(.js) .header__nav a,
 [data-site="bestvisa"] .mbar.is-waiting { transform: translateY(110%); }
 /* on the old blue hero the link must be light */
 .hero:not(.lean-hero) .hero-actions__form { color: #fff; }
+
+/* ---------- bestvisa: mobile rules — one main action, short first screen, each block about one screen ---------- */
+[data-site="bestvisa"] .mbar.is-over-form { transform: translateY(110%); }
+.more > .wrap > details > summary { cursor: pointer; font-size: 20px; font-weight: 600; padding: 12px 0; }
+.more details .section, .more details .band { padding-block: 24px; }
+details.pp > summary.pp__title { cursor: pointer; }
+.lean-facts li { align-items: center; text-align: center; padding: 10px 6px; }
+.lean-facts b { font-size: 15px; white-space: nowrap; }
+@media (min-width: 861px) { .lean-facts b { font-size: 20px; } }
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .only-desktop { display: none !important; }
+  [data-site="bestvisa"] .crumbs, [data-site="bestvisa"] .lean-crumbs,
+  [data-site="bestvisa"] .hero__clients, [data-site="bestvisa"] .lean-trust,
+  [data-site="bestvisa"] .hero__photo, [data-site="bestvisa"] .strip { display: none; }
+  [data-site="bestvisa"] .hero__panel { padding-block: 24px 28px; }
+  [data-site="bestvisa"] .hero h1 { font-size: clamp(30px, 8.5vw, 40px); line-height: 1.08; }
+  [data-site="bestvisa"] .section { padding-block: 36px; }
+  /* services: compact two-column tiles, title only */
+  [data-site="bestvisa"] .services { grid-template-columns: 1fr 1fr; gap: 8px; }
+  [data-site="bestvisa"] .service { padding: 14px; min-height: 0; gap: 8px; }
+  [data-site="bestvisa"] .service p, [data-site="bestvisa"] .service .link-arrow { display: none; }
+  [data-site="bestvisa"] .service h3 { font-size: 15px; margin: 0; }
+  /* "why us": titles in two columns, details hidden */
+  [data-site="bestvisa"] #home-why .cols { grid-template-columns: 1fr 1fr; gap: 12px; }
+  [data-site="bestvisa"] #home-why .cols p { display: none; }
+  [data-site="bestvisa"] #home-why .cols > * { padding: 12px; }
+  [data-site="bestvisa"] #home-why .cols h3 { font-size: 15px; margin: 0; }
+  /* reviews: two quotes, no screenshots, no big counter */
+  [data-site="bestvisa"] .proof__screens, [data-site="bestvisa"] .proof__count,
+  [data-site="bestvisa"] .proof > div > p, [data-site="bestvisa"] .reviews .review:nth-of-type(n + 3) { display: none; }
+  [data-site="bestvisa"] .proof h2 { font-size: 22px; }
+  /* steps: plain compact list */
+  [data-site="bestvisa"] #steps .cols { grid-template-columns: 1fr; gap: 8px; }
+  [data-site="bestvisa"] #steps .cols > * { padding: 12px 14px; }
+  [data-site="bestvisa"] #steps .cols .ico--lg { display: none; }
+  /* phone and messengers are already in the sticky bar */
+  [data-site="bestvisa"] #zayavka .cta__contacts { display: none; }
+}
+.lean-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lean-hero__grid > * { min-width: 0; }
+@media (max-width: 860px) {
+  .lean-facts b { font-size: 14px; white-space: normal; line-height: 1.2; }
+  .lean-facts li { justify-content: center; }
+}
