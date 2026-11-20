@@ -3145,3 +3145,17 @@ details.pp > summary.pp__title { cursor: pointer; }
   }
   @keyframes neon-sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 }
+/* volume: the letters themselves are the thick dark side (stacked shadows); the shiny face sits on top */
+.neon__word { position: relative; background: none !important; color: #2a2080; -webkit-text-fill-color: #2a2080; animation: none !important;
+  text-shadow: 1px 1px 0 #2a2080, 2px 2px 0 #2a2080, 3px 3px 0 #251c73, 4px 4px 0 #251c73, 5px 5px 0 #1f1866, 6px 6px 0 #1f1866, 7px 7px 0 #191359, 10px 12px 22px rgba(0, 0, 0, 0.7); }
+.neon__word::after { content: attr(data-text); white-space: pre-line; position: absolute; inset: 0; text-shadow: none; -webkit-text-fill-color: transparent; color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%), linear-gradient(100deg, #9fc3ff 0%, #ffffff 30%, #ffb3d1 55%, #ffd27a 75%, #ffffff 100%);
+  background-size: 100% 100%, 220% 100%; -webkit-background-clip: text; background-clip: text; }
+@media (prefers-reduced-motion: no-preference) {
+  .neon__word::after { animation: neon-sheen-2 7s ease-in-out infinite alternate; }
+  @keyframes neon-sheen-2 { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 100% 0; } }
+}
+/* volume on the shapes: rim light on the edge, a sharper highlight, a soft shadow on the "floor" */
+.neon__blob { box-shadow: 0 0 80px -10px var(--glow), inset -22px -30px 60px rgba(0, 0, 0, 0.45), inset 16px 18px 36px rgba(255, 255, 255, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+  filter: saturate(1.2) drop-shadow(0 40px 36px rgba(0, 0, 0, 0.65)); }
+.neon__blob::after { content: ''; position: absolute; left: 22%; top: 14%; width: 26%; height: 12%; border-radius: 50%; background: rgba(255, 255, 255, 0.85); filter: blur(6px); transform: rotate(-24deg); }
