@@ -2775,3 +2775,7 @@ html:not(.js) .header__nav a,
   .mbar.mbar--call { grid-template-columns: 1.8fr 1.1fr repeat(3, 0.8fr); }
   .mbar.mbar--call a.mbar__cta { gap: 6px; }
 }
+.reviews { display: grid; gap: 12px; margin-top: 24px; }
+.review { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.review__text { margin: 0 0 8px; }
+.review footer { font-size: 0.85rem; color: var(--muted); }

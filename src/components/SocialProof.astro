@@ -1,5 +1,6 @@
 ---
-import { company } from '../data/site.js';
+import { company, IS_BESTVISA } from '../data/site.js';
+import { reviews } from '../data/bestvisa/reviews.js';
 
 interface Props {
   lead?: string;
@@ -19,6 +20,19 @@ const screens = [1, 2, 3, 4, 5, 6];
         <span class="trust__ya">Я</span>
         <span>Надёжный бизнес <b>{company.rating.value}</b> <span class="trust__stars">★★★★★</span> · {company.rating.count} отзыва на Яндекс Картах</span>
       </a>
+      {
+        IS_BESTVISA && reviews.length > 0 && (
+          <div class="reviews">
+            {reviews.map((r) => (
+              <blockquote class="review">
+                <p class="review__text">{r.text}</p>
+                <footer>{r.author} · {r.date} · Яндекс Карты</footer>
+              </blockquote>
+            ))}
+            <a class="link-arrow" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на Яндекс Картах</a>
+          </div>
+        )
+      }
     </div>
     <div class="proof__screens" tabindex="0" aria-label="Скриншоты переписки с клиентами">
       {screens.map((n) => <img src={`/shared/assets/images/screen${n}.webp`} alt="Отзыв клиента BestVisa в мессенджере" loading="lazy" width="260" height="520" />)}

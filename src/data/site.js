@@ -31,7 +31,8 @@ export const company = {
   metro: ['Тверская', 'Пушкинская', 'Чеховская'],
   geo: { lat: 55.7648, lon: 37.6056 },
   mapWidget: 'https://yandex.ru/map-widget/v1/?um=constructor%3A556e227cd7ce517be9a21f1c07b9c436f416160e4a7efd56848e19f8c3848eeb&source=constructor',
-  rating: { value: '5,0', count: 104, url: 'https://yandex.ru/maps/org/42347843733/reviews', asOf: '19.11.2026' },
+  // bestvisa: figures read from the Yandex Maps card on 20.11.2026; visabest.pro keeps its published figure.
+  rating: { value: '5,0', count: IS_BESTVISA ? 132 : 104, url: 'https://yandex.ru/maps/org/42347843733/reviews', asOf: '20.11.2026' },
   yandexOrgId: '42347843733',
 };
 

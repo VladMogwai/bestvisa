@@ -28,7 +28,7 @@ test('bestvisa htaccess redirects to bestvisa.ru only', () => {
 
 test('japan page blocks', () => {
   const $ = load('/uslugi/viza-v-yaponiyu/');
-  assert.match($('.hero').text(), /5,0 по 104 отзывам на Яндекс Картах · данные на 19\.11\.2026/);
+  assert.match($('.hero').text(), /5,0 по 132 отзывам на Яндекс Картах · данные на 20\.11\.2026/);
   assert.ok($('.hero a[href^="tel:"]').length >= 1);
   assert.equal($('.hero form').length, 0);
   const t = $('body').text();
@@ -79,4 +79,13 @@ test('footer and sticky bar', () => {
   assert.equal($('.mbar a').eq(1).attr('href'), '#zayavka');
   assert.equal($('.mbar a[data-goal=click_max]').length, 1);
   assert.match($('a[data-goal=click_wa]').first().attr('href'), /\?text=/);
+});
+
+test('quoted Yandex Maps reviews', async () => {
+  const { reviews } = await import('../src/data/bestvisa/reviews.js');
+  assert.ok(reviews.length >= 3 && reviews.length <= 5);
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.equal($('.review').length, reviews.length);
+  $('.review').each((_, el) => assert.ok($(el).find('.review__text').text().trim().length > 20));
+  assert.equal($('a[href="https://yandex.ru/maps/org/42347843733/reviews"]').filter((_, a) => $(a).text().includes('Все отзывы на Яндекс Картах')).length >= 1, true);
 });
