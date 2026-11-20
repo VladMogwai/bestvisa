@@ -4,6 +4,9 @@ import ArticlePage from '../components/ArticlePage.astro';
 import ListPage from '../components/ListPage.astro';
 import CatalogPage from '../components/CatalogPage.astro';
 import { pages, pageType } from '../data/pages.js';
+import LeanServicePage from '../components/LeanServicePage.astro';
+import { IS_BESTVISA } from '../data/site.js';
+import { leanCopy } from '../data/bestvisa/lean/index.js';
 
 export function getStaticPaths() {
   return pages
@@ -13,9 +16,11 @@ export function getStaticPaths() {
 
 const { page } = Astro.props as { page: any };
 const type = pageType(page);
+const lean = IS_BESTVISA ? leanCopy(page.path) : null;
 ---
 
-{type === 'service' && <ServicePage page={page} />}
+{lean && <LeanServicePage page={page} copy={lean} />}
+{!lean && type === 'service' && <ServicePage page={page} />}
 {type === 'article' && <ArticlePage page={page} />}
 {type === 'list' && <ListPage page={page} />}
 {type === 'catalog' && <CatalogPage page={page} />}

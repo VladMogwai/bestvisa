@@ -14,7 +14,9 @@ addEventListener('scroll', onScroll, { passive: true });
 const GROUPS = '.cols, .plans, .types, .services, .dests, .posts, .compare, .strip__list, .product__perks';
 const SINGLES = '.section-head, .info > h2, .info > .prose, .statement, .ask, .discount, .about > *, .cta > *, .counter, .proof > *, .faq, .ui';
 
-if (!reduce && 'IntersectionObserver' in window) {
+// bestvisa.ru: no scroll reveal, content is visible at once (blank areas while scrolling cost attention).
+const calm = document.documentElement.dataset.site === 'bestvisa';
+if (!reduce && !calm && 'IntersectionObserver' in window) {
   const items = [];
   document.querySelectorAll(GROUPS).forEach((g) => {
     [...g.children].forEach((el, i) => {

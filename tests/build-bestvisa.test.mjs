@@ -32,7 +32,7 @@ test('japan page blocks', () => {
   assert.ok($('.hero a[href^="tel:"]').length >= 1);
   assert.equal($('.hero form').length, 0);
   const t = $('body').text();
-  assert.match(t, /Запишем на подачу/);
+  assert.match(t, /записываем в визовый центр на ближайшую дату/);
   assert.ok($('.refusal li').first().text().includes('Япония'));
   assert.match(t, /Цены действуют на 19\.11\.2026\. Оплата — вперёд, по договору\./);
   assert.match(t, /Вас ведёт менеджер — от заявки до получения визы\./);
@@ -85,7 +85,8 @@ test('quoted Yandex Maps reviews', async () => {
   const { reviews } = await import('../src/data/bestvisa/reviews.js');
   assert.ok(reviews.length >= 3 && reviews.length <= 5);
   const $ = load('/uslugi/viza-v-yaponiyu/');
-  assert.equal($('.review').length, reviews.length);
+  assert.equal($('.review').length, 2);
+  assert.ok(reviews.length >= 3);
   $('.review').each((_, el) => assert.ok($(el).find('.review__text').text().trim().length > 20));
   assert.equal($('a[href="https://yandex.ru/maps/org/42347843733/reviews"]').filter((_, a) => $(a).text().includes('Все отзывы на Яндекс Картах')).length >= 1, true);
 });
@@ -143,10 +144,9 @@ test('japan sections in buying order, texts below the form', () => {
   const $ = load('/uslugi/viza-v-yaponiyu/');
   const ids = $('section[id]').map((_, e) => e.attribs.id).get();
   const pos = (id) => ids.indexOf(id);
-  for (const id of ['pricing', 'slot', 'refusal', 'steps', 'zayavka']) assert.ok(pos(id) >= 0, id);
-  assert.ok(pos('pricing') < pos('slot') && pos('slot') < pos('refusal') && pos('refusal') < pos('steps') && pos('steps') < pos('zayavka'));
-  const html = $.html();
-  assert.ok(html.indexOf('id="zayavka"') < html.indexOf('class="wrap info"'));
+  const order = ['prices', 'documents', 'steps', 'refusal', 'reviews', 'zayavka', 'more'];
+  for (const id of order) assert.ok(pos(id) >= 0, id);
+  order.reduce((a, b) => (assert.ok(pos(a) < pos(b), `${a} before ${b}`), b));
 });
 
 test('japan keeps all info texts', () => {
@@ -164,7 +164,7 @@ test('first screen: clients line, no badge, 4 features, no animations', () => {
   for (const p of PAGES) {
     const $ = load(p);
     assert.equal($('.hero__badge').length, 0, p);
-    assert.match($('.hero__clients').text(), /21 623 клиента с 2013 года/, p);
+    assert.match($('.hero__clients, .lean-trust').text(), /21 623 клиента/, p);
     assert.ok($('.strip__list li').length <= 4, p);
     assert.equal($('[data-odometer]').length, 0, p);
     assert.equal($('[data-split]').length, 0, p);
@@ -197,4 +197,17 @@ test('pages without pricing keep their own order', () => {
   const proof = html.indexOf('class="wrap proof"');
   const firstContent = Math.min(...['class="wrap info"', 'id="countries"'].map((s) => html.indexOf(s)).filter((i) => i >= 0));
   assert.ok(firstContent < proof, 'country list / texts must come before reviews');
+});
+
+test('japan sample: short, own copy, no AI picture, old texts collapsed', () => {
+  const $ = load('/uslugi/viza-v-yaponiyu/');
+  assert.equal($('.hero img').length, 0);
+  assert.ok($('main > section, body > section').length <= 9);
+  const visible = $('body').clone();
+  visible.find('#more').remove();
+  assert.doesNotMatch(visible.text(), /Наши гарантии|3 простых шага|Что получаете обратившись|профессионал/i);
+  assert.equal($('#more details summary').first().text().trim(), 'Подробнее о визе в Японию');
+  assert.match($('#more').text(), /Частые вопросы клиентов/);
+  assert.equal($('h1').text().trim(), 'Виза в Японию под ключ');
+  assert.match($('title').text(), /^Виза в Японию под ключ в Москве цена/);
 });

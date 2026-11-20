@@ -2792,3 +2792,67 @@ html:not(.js) .header__nav a,
 @media (max-width: 960px) {
   [data-site="bestvisa"] .hero__photo { order: 0; min-height: 200px; max-height: 200px; }
 }
+
+/* ---------- bestvisa lean service page (own look: white, navy text, green call) ---------- */
+.lean {
+  --lean-ink: #0f172a;
+  --lean-muted: #475569;
+  --lean-line: #e2e8f0;
+  --lean-soft: #f8fafc;
+  --lean-accent: #1e3a8a;
+  --lean-call: #15803d;
+  color: var(--lean-ink);
+  background: #fff;
+}
+.lean-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.lean h2 { font-size: clamp(24px, 4vw, 34px); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
+.lean-hero { padding: 24px 0 40px; background: #fff; border-bottom: 1px solid var(--lean-line); }
+.lean-hero__grid { display: grid; gap: 32px; grid-template-columns: 1.3fr 1fr; align-items: center; }
+.lean-hero h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.05; margin: 12px 0 20px; letter-spacing: -0.02em; color: var(--lean-ink); }
+.lean-crumbs { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 12px; font-size: 14px; color: var(--lean-muted); }
+.lean-crumbs li + li::before { content: '/'; margin-right: 8px; }
+.lean-crumbs a { color: inherit; text-decoration: none; }
+.lean-rating { display: inline-block; font-size: 14px; color: var(--lean-muted); text-decoration: none; }
+.lean-rating b { color: var(--lean-ink); }
+.lean-stars { color: #f59e0b; letter-spacing: 1px; }
+.lean-facts { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lean-facts li { border: 1px solid var(--lean-line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.lean-facts b { font-size: clamp(18px, 3vw, 24px); color: var(--lean-accent); white-space: nowrap; }
+.lean-facts span { font-size: 13px; color: var(--lean-muted); line-height: 1.3; }
+.lean-lead { font-size: 17px; line-height: 1.5; color: var(--lean-muted); margin: 0; max-width: 540px; }
+.lean-trust { margin: 14px 0 0; font-size: 14px; color: var(--lean-muted); }
+.lean .hero-actions { margin-top: 20px; }
+.lean .hero-actions__phone { color: var(--lean-ink); }
+.lean-card { background: var(--lean-soft); border: 1px solid var(--lean-line); border-radius: 20px; padding: 24px; }
+.lean-card h2 { font-size: 20px; margin-bottom: 12px; }
+.lean-card p { margin: 12px 0 0; color: var(--lean-muted); font-size: 15px; }
+.lean-check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lean-check li { padding-left: 28px; position: relative; line-height: 1.4; }
+.lean-check li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #dcfce7; color: var(--lean-call); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.lean-section { padding: 48px 0; }
+.lean-section--soft { background: var(--lean-soft); }
+.lean-tariffs { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+.lean-tariff { border: 1px solid var(--lean-line); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.lean-tariff--hot { border: 2px solid var(--lean-accent); }
+.lean-tariff h3 { margin: 0; font-size: 18px; }
+.lean-tariff__price { margin: 0; font-size: 32px; font-weight: 700; color: var(--lean-accent); }
+.lean-tariff .btn { margin-top: auto; justify-content: center; }
+.lean-note { color: var(--lean-muted); margin: 16px 0 0; }
+.lean-note--refusal { margin: -24px 0 32px; }
+.lean-docs, .lean-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; counter-reset: n; }
+.lean-docs li, .lean-steps li { background: #fff; border: 1px solid var(--lean-line); border-radius: 14px; padding: 12px 14px 12px 52px; line-height: 1.4; position: relative; display: flex; flex-direction: column; gap: 4px; counter-increment: n; }
+.lean-docs li::before, .lean-steps li::before { content: counter(n); position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--lean-accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+.lean-docs span, .lean-steps span { color: var(--lean-muted); }
+.lean #more summary { cursor: pointer; font-size: 20px; font-weight: 600; padding: 16px 0; color: var(--lean-accent); }
+.lean #more .section { padding-block: 24px; }
+[data-site="bestvisa"] .hero-actions__call,
+[data-site="bestvisa"] .mbar a.mbar__cta { background: var(--lean-call, #15803d); color: #fff; }
+@media (max-width: 860px) {
+  .lean-hero__grid, .lean-tariffs { grid-template-columns: 1fr; }
+  .lean-card { order: 2; }
+  .lean-section { padding: 36px 0; }
+}
+@media (max-width: 860px) {
+  /* phone and messengers are already in the sticky bar */
+  .lean #zayavka .cta__contacts { display: none; }
+}

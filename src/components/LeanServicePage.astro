@@ -1,0 +1,135 @@
+---
+// bestvisa.ru short service page: offer, price, documents, process, refusal, reviews, form.
+// Old long texts and FAQ stay on the page in a collapsed block (search engines still see them).
+import Base from '../layouts/Base.astro';
+import HeroActions from './HeroActions.astro';
+import RefusalTable from './RefusalTable.astro';
+import FinalCta from './FinalCta.astro';
+import Sections from './Sections.astro';
+import { SITE_URL, PRICES_AS_OF, company } from '../data/site.js';
+import { refusalGroup } from '../data/bestvisa/refusal.js';
+import { reviews } from '../data/bestvisa/reviews.js';
+
+interface Props {
+  page: any;
+  copy: any;
+}
+const { page, copy } = Astro.props;
+const crumbs = [{ name: 'Главная', href: '/' }, ...page.breadcrumbs, { name: page.h1, href: page.path }];
+const faq = page.sections.find((s: any) => s.kind === 'faq');
+const moreSections = page.sections.filter((s: any) => s.kind === 'info' || s.kind === 'faq');
+const quoted = copy.reviewIndexes.map((i: number) => reviews[i]).filter(Boolean);
+const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const schema: object[] = [
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.href })) },
+  {
+    '@type': 'Service',
+    name: page.h1,
+    description: page.description,
+    areaServed: { '@type': 'Country', name: 'Россия' },
+    provider: { '@id': `${SITE_URL}/#localbusiness` },
+    offers: copy.prices.tariffs.map((t: any) => ({ '@type': 'Offer', name: t.name, price: Number(t.price.replace(/\D/g, '')), priceCurrency: 'RUB' })),
+  },
+  ...(faq ? [{ '@type': 'FAQPage', mainEntity: faq.items.map((f: any) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) }] : []),
+];
+---
+
+<Base title={page.title} description={page.description} path={page.path} schema={schema}>
+  <div class="lean">
+    <section class="lean-hero hero">
+      <div class="lean-wrap lean-hero__grid">
+        <div>
+          <ol class="lean-crumbs">
+            {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+          </ol>
+          <a class="lean-rating" href={company.rating.url} target="_blank" rel="noopener nofollow">
+            <span class="lean-stars">★★★★★</span> <b>{company.rating.value}</b> по {company.rating.count} отзывам на Яндекс Картах · данные на {company.rating.asOf}
+          </a>
+          <h1>{page.h1}</h1>
+          <ul class="lean-facts">
+            {copy.facts.map((f: any) => <li><b>{f.value}</b><span>{f.label}</span></li>)}
+          </ul>
+          <p class="lean-lead">{copy.lead}</p>
+          <HeroActions />
+          <p class="lean-trust">Офис на Тверской · с {company.since} года · {company.clients} клиента</p>
+        </div>
+        <aside class="lean-card">
+          <h2>{copy.checklist.title}</h2>
+          <ul class="lean-check">{copy.checklist.items.map((i: string) => <li>{i}</li>)}</ul>
+          <p>{copy.checklist.note}</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="lean-section" id="prices">
+      <div class="lean-wrap">
+        <h2>{copy.prices.title}</h2>
+        <div class="lean-tariffs">
+          {
+            copy.prices.tariffs.map((t: any) => (
+              <div class:list={['lean-tariff', { 'lean-tariff--hot': t.hot }]}>
+                <h3>{t.name}</h3>
+                <p class="lean-tariff__price">{t.price}</p>
+                <ul class="lean-check">{t.items.map((i: string) => <li>{i}</li>)}</ul>
+                <a class="btn btn--light" href="#zayavka" data-order={`Виза в Японию: ${t.name}, ${t.price}`}>Выбрать</a>
+              </div>
+            ))
+          }
+        </div>
+        <p class="lean-note">{copy.prices.extra}</p>
+        <p class="price-meta">Цены действуют на {PRICES_AS_OF}. Оплата — вперёд, по договору.</p>
+      </div>
+    </section>
+
+    <section class="lean-section lean-section--soft" id="documents">
+      <div class="lean-wrap">
+        <h2>{copy.documents.title}</h2>
+        <ol class="lean-docs">
+          {copy.documents.items.map(([t, d]: string[]) => <li><b>{t}</b><span>{d}</span></li>)}
+        </ol>
+        <p class="lean-note">{copy.documents.note}</p>
+      </div>
+    </section>
+
+    <section class="lean-section" id="steps">
+      <div class="lean-wrap">
+        <h2>{copy.steps.title}</h2>
+        <ol class="lean-steps">
+          {copy.steps.items.map(([t, d]: string[]) => <li><b>{t}</b><span>{d}</span></li>)}
+        </ol>
+        <p class="manager-line">Вас ведёт менеджер — от заявки до получения визы.</p>
+      </div>
+    </section>
+
+    <RefusalTable group={refusalGroup(page.path) || 'other'} />
+    <div class="lean-wrap"><p class="lean-note lean-note--refusal">{copy.refusalExtra}</p></div>
+
+    <section class="lean-section lean-section--soft" id="reviews">
+      <div class="lean-wrap">
+        <h2>Что пишут клиенты</h2>
+        <div class="reviews">
+          {
+            quoted.map((r: any) => (
+              <blockquote class="review">
+                <p class="review__text">{r.text}</p>
+                <footer>{r.author} · {r.date} · Яндекс Карты</footer>
+              </blockquote>
+            ))
+          }
+        </div>
+        <a class="link-arrow" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на Яндекс Картах</a>
+      </div>
+    </section>
+
+    <FinalCta page={page.h1} />
+
+    <section class="lean-section" id="more">
+      <div class="lean-wrap">
+        <details>
+          <summary>{copy.moreTitle}</summary>
+          <Sections page={{ ...page, sections: moreSections }} bandImage="" />
+        </details>
+      </div>
+    </section>
+  </div>
+</Base>
