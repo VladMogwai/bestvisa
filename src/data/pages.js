@@ -1,13 +1,17 @@
 // All migrated pages plus helpers shared by the templates.
 import { buildPage } from './rewrite/apply.js';
+import { fixPage } from './bestvisa/fixes.js';
+import { IS_BESTVISA } from './site.js';
 
 const files = import.meta.glob('./pages/*.json', { eager: true });
 const overrides = import.meta.glob('./rewrite/pages/*.json', { eager: true });
 const name = (key) => key.split('/').pop();
 const overrideByName = Object.fromEntries(Object.entries(overrides).map(([k, m]) => [name(k), m.default]));
 
-// Texts on visabest.pro differ from bestvisa.ru: see src/data/rewrite/.
-export const pages = Object.entries(files).map(([k, m]) => buildPage(m.default, overrideByName[name(k)]));
+// Texts on visabest.pro differ from bestvisa.ru: see src/data/rewrite/. bestvisa.ru keeps its own texts with fact fixes.
+export const pages = Object.entries(files).map(([k, m]) =>
+  IS_BESTVISA ? fixPage(m.default) : buildPage(m.default, overrideByName[name(k)]),
+);
 export const byPath = Object.fromEntries(pages.map((p) => [p.path, p]));
 
 const IMG = '/shared/assets/images';
