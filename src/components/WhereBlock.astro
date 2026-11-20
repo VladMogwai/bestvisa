@@ -1,0 +1,16 @@
+---
+// bestvisa «Где мы»: the address, the satellite flight to the building and a route link.
+import MapBackground from './MapBackground.astro';
+import { company } from '../data/site.js';
+---
+
+<section class="section where" id="where">
+  <div class="wrap">
+    <h2>Где мы</h2>
+    <p class="where__addr">{company.address}<br />м. {company.metro.join(', ')}</p>
+  </div>
+  <div class="where__map"><MapBackground /></div>
+  <div class="wrap">
+    <a class="btn btn--light where__route" href={`https://yandex.ru/maps/org/${company.yandexOrgId}`} target="_blank" rel="noopener">Построить маршрут</a>
+  </div>
+</section>

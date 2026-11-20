@@ -165,7 +165,7 @@ test('home keeps its order', () => {
 });
 
 test('first screen: clients line, no badge, 4 features, no animations', () => {
-  for (const p of PAGES) {
+  for (const p of PAGES.filter((x) => x !== '/')) {
     const $ = load(p);
     assert.equal($('.hero__badge').length, 0, p);
     assert.match($('.hero__clients, .lean-trust').text(), /21 623 клиента/, p);
@@ -221,7 +221,7 @@ test('japan sample: short, own copy, no AI picture, old texts collapsed', () => 
 });
 
 test('first screen: one call button, form as a secondary link; bottom bar waits for scroll', () => {
-  for (const p of PAGES) {
+  for (const p of PAGES.filter((x) => x !== '/')) {
     const $ = load(p);
     assert.equal($('.hero-actions .btn').length, 2, p);
     assert.match($('.hero-actions a[href^="tel:"].btn').text(), /Позвонить/, p);
@@ -254,10 +254,10 @@ test('japan first screen has no duplicate of the documents list on phones', () =
 });
 
 test('hero is a promise, the call button comes on the next screen', () => {
-  for (const p of PAGES) {
+  for (const p of PAGES.filter((x) => x !== '/')) {
     const $ = load(p);
     assert.equal($('.hero .hero-actions').length, 0, p);
-    const want = { '/': 'Сделаем визу и загранпаспорт за вас', '/uslugi/viza-v-yaponiyu/': 'Сделаем визу в Японию за вас', '/uslugi/zagran-passport-srochno/': 'Сделаем загранпаспорт без очередей' }[p];
+    const want = { '/uslugi/viza-v-yaponiyu/': 'Сделаем визу в Японию за вас', '/uslugi/zagran-passport-srochno/': 'Сделаем загранпаспорт без очередей' }[p];
     assert.equal($('.hero .hero-slogan').text().trim(), want, p);
     assert.equal($('.hero .scroll-cue').length, 1, p);
     assert.equal($('.hero').nextAll('#call').length, 1, p);
@@ -266,16 +266,16 @@ test('hero is a promise, the call button comes on the next screen', () => {
   }
 });
 
-test('map background wraps the hero and the call block', () => {
+test('map flight lives in the "Где мы" section near the bottom, not behind the first screen', () => {
   for (const p of PAGES) {
     const $ = load(p);
-    const zone = $('.mapzone');
-    assert.equal(zone.length, 1, p);
-    assert.equal(zone.children('.mapbg').length, 1, p);
-    assert.equal(zone.find('.hero').length, 1, p);
-    assert.equal(zone.find('#call').length, 1, p);
-    assert.equal(zone.find('.mapbg').attr('data-lat'), '55.76655', p);
-    assert.equal(zone.find('.mapbg').attr('data-lon'), '37.60300', p);
+    assert.equal($('.mapzone').length, 0, p);
+    const where = $('#where');
+    assert.equal(where.length, 1, p);
+    assert.equal(where.find('h2').text().trim(), 'Где мы', p);
+    assert.equal(where.find('.mapbg').attr('data-lat'), '55.76655', p);
+    assert.match(where.find('a[href*="yandex.ru/maps/org/42347843733"]').text(), /Построить маршрут/, p);
+    assert.ok($.html().indexOf('id="zayavka"') < $.html().indexOf('id="where"'), p);
   }
 });
 
@@ -300,4 +300,20 @@ test('rating pill always shows the Yandex mark, never a country flag', () => {
   const $ = load('/uslugi/viza-v-italiyu/');
   assert.equal($('.hero .trust .trust__ya').length, 1);
   assert.equal($('.hero .trust .hero__flag').length, 0);
+});
+
+test('home first screen: fears melt into answers, call button visible from the start', () => {
+  const $ = load('/');
+  const pairs = $('.fears .fears__pair');
+  assert.equal(pairs.length, 3);
+  assert.deepEqual(pairs.map((_, e) => $(e).find('.fears__q').text().trim()).get(), [
+    'Боитесь отказа?', 'Не знаете, какие нужны документы?', 'Не знаете, кому доверить паспорт?',
+  ]);
+  assert.deepEqual(pairs.map((_, e) => $(e).find('.fears__a').text().trim()).get(), [
+    'Проверим документы до подачи', 'Скажем точно, что собрать', 'С 2013 года. 21 623 клиента. 5,0 на Яндекс Картах',
+  ]);
+  assert.equal($('.fears__final').text().replace(/\u00a0/g, ' ').trim(), 'Позвоните — дальше мы');
+  assert.equal($('.fears a[href^="tel:"].btn').length, 1);
+  assert.equal($('h1').length, 1);
+  assert.doesNotMatch($('.fears').text(), /гарант|без отказ/i);
 });

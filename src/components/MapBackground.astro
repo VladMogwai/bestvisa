@@ -1,5 +1,5 @@
 ---
-// bestvisa (phones): a map behind the first screens. Scrolling flies from Moscow to the office building.
+// bestvisa «Где мы»: a satellite flight from Moscow to the office building, played when the block comes into view.
 // MapLibre GL + satellite imagery (Esri World Imagery; production use needs a free Esri key or another imagery source). If they fail to load, the brand-blue background stays.
 import { existsSync } from 'node:fs';
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
@@ -24,11 +24,11 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
 <script is:inline>
   (() => {
     const box = document.querySelector('.mapbg');
-    const zone = box && box.closest('.mapzone');
+    const zone = box && box.closest('#where');
     // ?cam — camera tuning mode: only the map and the scroll transition, plus a readout of the camera.
     const cam = new URLSearchParams(location.search).has('cam');
     if (cam) document.documentElement.classList.add('cam-mode');
-    if (!box || !zone || (!cam && !matchMedia('(max-width: 860px)').matches)) return;
+    if (!box || !zone) return;
     const V = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
     const office = [Number(box.dataset.lon), Number(box.dataset.lat)];
     const start = [37.6176, 55.7558];
@@ -91,7 +91,7 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           zoom: lerp(10.5, 17.2, a) + 2.2 * b,
           pitch: lerp(0, 18, a) + 60 * b,
           bearing: lerp(0, -12, a) + (FACE + 12) * b,
-          padding: { top: cam || photo ? 0 : innerHeight * 0.86 * p, bottom: 0, left: 0, right: 0 },
+          padding: { top: 0, bottom: 0, left: 0, right: 0 },
         });
         pin.style.visibility = photo ? (p > 0.55 && p < 0.8 ? 'visible' : 'hidden') : p > 0.7 ? 'visible' : 'hidden';
         if (photo) {
@@ -119,8 +119,8 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           }
         }
       };
-      // Two states only: A (city, slogan) and B (the building). Scroll does not scrub the flight — it only
-      // picks the state; the flight then plays by itself, start to finish, and can be reversed.
+      // Two states only: A (the city) and B (the building). The block coming into view plays the flight
+      // start to finish; scrolling back up above it returns to A. Scroll never scrubs the flight.
       const DUR = 3200;
       let cur = 0, goal = 0, running = false, prev = 0;
       const play = (t) => {
@@ -134,8 +134,9 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
       const update = () => {
         ticking = false;
         if (cam) return;
-        const r = zone.getBoundingClientRect();
-        goal = -r.top > innerHeight * 0.12 ? 1 : 0;
+        const r = box.getBoundingClientRect();
+        if (r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.3) goal = 1;
+        else if (r.top > innerHeight) goal = 0;
         if (goal !== cur && !running) {
           running = true;
           prev = performance.now();
@@ -177,28 +178,6 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
           };
           requestAnimationFrame(step);
         };
-      }
-      // The page itself also rests only in A (first screen) or B (the building): once scrolling settles
-      // anywhere between them, it is carried on to the one the user was heading for.
-      if (!cam) {
-        let lastY = scrollY, dir = 1, touching = false, timer = 0;
-        const settle = () => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            if (touching) return;
-            const top = zone.getBoundingClientRect().top + scrollY;
-            const h = zone.querySelector('.hero').offsetHeight;
-            const y = scrollY - top;
-            if (y > 2 && y < h - 2) scrollTo({ top: top + (dir > 0 ? h : 0), behavior: 'smooth' });
-          }, 120);
-        };
-        addEventListener('touchstart', () => { touching = true; }, { passive: true });
-        addEventListener('touchend', () => { touching = false; settle(); }, { passive: true });
-        addEventListener('scroll', () => {
-          if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1;
-          lastY = scrollY;
-          settle();
-        }, { passive: true });
       }
       // the photo crop and the entrance mark depend on the screen size: recompute on resize / rotation
       const applyKeep = (p) => apply(p);

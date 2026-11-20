@@ -3009,24 +3009,20 @@ details.pp > summary.pp__title { cursor: pointer; }
   }
 }
 
-/* ---------- bestvisa (phones): map behind the first screens, zooming to the office on scroll ---------- */
-.mapbg { display: none; }
-@media (max-width: 860px) {
-  .mapzone { position: relative; background: var(--brand); }
-  .mapbg { display: block; position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; z-index: 0; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
-  .mapbg.is-ready { opacity: 1; }
-  .mapbg__map, .mapbg__tint { position: absolute; inset: 0; }
-  .mapbg .mapbg__map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mapbg__tint { background: linear-gradient(180deg, rgba(12, 14, 40, 0.72) 0%, rgba(12, 14, 40, 0.6) 55%, rgba(12, 14, 40, 0.15) 100%); }
-  .mapzone > .hero, .mapzone > .call-block { position: relative; z-index: 1; background: transparent; }
-  .mapzone .hero__panel, .mapzone .lean-hero { background: transparent; }
-  .mapzone .hero__panel::before, .mapzone .hero__panel::after { display: none; }
-  .mapzone > .call-block { padding-bottom: 46svh; }
-  .mapbg__pin { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; }
-  .mapbg__pin b { width: 18px; height: 18px; border-radius: 50%; background: var(--cta); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(255, 122, 85, 0.35); }
-  .mapbg__pin span { padding: 6px 10px; border-radius: 10px; background: #fff; color: #111; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .mapbg .maplibregl-ctrl-attrib { font-size: 10px; opacity: 0.7; }
-}
+/* ---------- bestvisa «Где мы»: satellite flight to the office in a framed block ---------- */
+.where h2 { margin: 0 0 8px; }
+.where__addr { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
+.where__map { position: relative; height: 72svh; max-height: 640px; margin: 0 16px 16px; border-radius: 24px; overflow: hidden; background: #0b0d1c; }
+.where .mapbg { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
+.where .mapbg.is-ready { opacity: 1; }
+.mapbg__map, .mapbg__tint { position: absolute; inset: 0; }
+.mapbg .mapbg__map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.where .mapbg__tint { display: none; }
+.mapbg__pin { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; }
+.mapbg__pin b { width: 18px; height: 18px; border-radius: 50%; background: var(--cta); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(255, 122, 85, 0.35); }
+.mapbg__pin span { padding: 6px 10px; border-radius: 10px; background: #fff; color: #111; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.where__route { width: 100%; justify-content: center; min-height: 52px; }
+@media (min-width: 861px) { .where__map { margin-inline: auto; max-width: 1120px; } }
 @media (max-width: 860px) {
   /* phones: no top chrome — the first screen is all promise; site links live in the footer */
   [data-site="bestvisa"] .preview-banner, [data-site="bestvisa"] .header { display: none; }
@@ -3034,26 +3030,27 @@ details.pp > summary.pp__title { cursor: pointer; }
 }
 @media (max-width: 860px) {
   /* phones: the slogan is the big line; the search H1 stays, small, above it */
-  [data-site="bestvisa"] .mapzone .hero h1 { order: 1; font-size: 15px; line-height: 1.3; font-weight: 500; letter-spacing: 0; margin: 0 0 10px; opacity: 0.85; }
-  [data-site="bestvisa"] .mapzone .hero-slogan { order: 2; margin: 0 0 18px; font-size: clamp(40px, 11.5vw, 54px); line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
-  [data-site="bestvisa"] .mapzone .hero__panel > *, [data-site="bestvisa"] .mapzone .lean-hero__grid > div > * { order: 3; }
-  [data-site="bestvisa"] .mapzone .hero__panel > .trust, [data-site="bestvisa"] .mapzone .lean-rating { order: 0; align-self: flex-start; margin-bottom: 14px; }
-  [data-site="bestvisa"] .mapzone .lean-hero__grid > div { display: flex; flex-direction: column; }
-  [data-site="bestvisa"] .mapzone .hero__facts { order: 3; }
+  [data-site="bestvisa"] .hero h1 { order: 1; font-size: 15px; line-height: 1.3; font-weight: 500; letter-spacing: 0; margin: 0 0 10px; opacity: 0.85; }
+  [data-site="bestvisa"] .hero-slogan { order: 2; margin: 0 0 18px; font-size: clamp(40px, 11.5vw, 54px); line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+  [data-site="bestvisa"] .hero__panel > *, [data-site="bestvisa"] .lean-hero__grid > div > * { order: 3; }
+  [data-site="bestvisa"] .hero__panel > .trust, [data-site="bestvisa"] .lean-rating { order: 0; align-self: flex-start; margin-bottom: 14px; }
+  [data-site="bestvisa"] .lean-hero__grid > div { display: flex; flex-direction: column; }
+  [data-site="bestvisa"] .hero__facts { order: 3; }
 }
 @media (max-width: 860px) {
-  [data-site="bestvisa"] .mapzone .lean-hero__grid > div > h1, [data-site="bestvisa"] .mapzone .hero__panel > h1 { order: 1; }
-  [data-site="bestvisa"] .mapzone .lean-hero__grid > div > .hero-slogan, [data-site="bestvisa"] .mapzone .hero__panel > .hero-slogan { order: 2; }
-  [data-site="bestvisa"] .mapzone .lean-hero__grid > div > .lean-rating { order: 0; }
+  [data-site="bestvisa"] .lean-hero__grid > div > h1, [data-site="bestvisa"] .hero__panel > h1 { order: 1; }
+  [data-site="bestvisa"] .lean-hero__grid > div > .hero-slogan, [data-site="bestvisa"] .hero__panel > .hero-slogan { order: 2; }
+  [data-site="bestvisa"] .lean-hero__grid > div > .lean-rating { order: 0; }
   .mapbg .maplibregl-ctrl-bottom-right { bottom: 4px; right: 4px; }
 }
 
 /* ---------- ?cam: staging tool — only the map and one button that plays the zoom ---------- */
 .cam-mode, .cam-mode body { overflow: hidden; }
-.cam-mode .mapzone { background: #000; min-height: 100svh; }
+.cam-mode .where__map { position: fixed; inset: 0; z-index: 5; height: 100svh; max-height: none; margin: 0; border-radius: 0; }
+.cam-mode .where .mapbg { opacity: 1; }
 .cam-mode .mapbg { display: block; position: fixed; inset: 0; height: 100svh; margin: 0; opacity: 1; pointer-events: auto; z-index: 5; overflow: hidden; }
 .cam-mode .mapbg .mapbg__map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cam-mode .mapbg__tint, .cam-mode .mapzone > .hero, .cam-mode .mapzone > .call-block, .cam-mode .mapzone ~ *, .cam-mode .header, .cam-mode .preview-banner, .cam-mode .footer, .cam-mode .mbar { display: none !important; }
+.cam-mode .mapbg__tint, .cam-mode .header, .cam-mode .preview-banner, .cam-mode .mbar { display: none !important; }
 .cam-panel { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10; display: grid; gap: 8px; }
 .cam-panel pre { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #fff; font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
 .cam-panel button { min-height: 56px; border: 0; border-radius: 16px; background: #fff; color: #000; font-size: 18px; font-weight: 600; }
@@ -3074,11 +3071,6 @@ details.pp > summary.pp__title { cursor: pointer; }
     0% { box-shadow: 0 0 0 0 rgba(255, 122, 85, 0.7); }
     100% { box-shadow: 0 0 0 22px rgba(255, 122, 85, 0); }
   }
-}
-@media (max-width: 860px) {
-  /* for now the transition runs clean: no text or buttons over the flight (the call button returns later) */
-  [data-site="bestvisa"] .mapzone > .call-block > .wrap { display: none; }
-  [data-site="bestvisa"] .mapzone > .call-block { padding: 0; min-height: 100svh; }
 }
 
 /* ---------- bestvisa: packages as one comparison table (rows: services, columns: packages) ---------- */
@@ -3105,3 +3097,33 @@ details.pp > summary.pp__title { cursor: pointer; }
   .ptable th, .ptable td { padding: 12px 10px; }
 }
 .ptable tfoot a.btn { padding: 0 !important; overflow: hidden; }
+
+/* ---------- bestvisa home: fears appear and melt, the answer takes their place ---------- */
+.fears { min-height: 100svh; background: var(--brand); color: #fff; display: flex; }
+.fears__inner { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.fears__h1 { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.35; opacity: 0.75; letter-spacing: 0; }
+.fears__stage { flex: 1; display: grid; align-content: center; gap: 22px; padding: 28px 0; }
+.fears__q, .fears__a, .fears__final { margin: 0; font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; font-size: clamp(34px, 10.5vw, 64px); }
+.fears__a { color: #ffd6c9; font-size: clamp(26px, 7.6vw, 46px); line-height: 1.1; }
+.fears__final { font-size: clamp(38px, 11.5vw, 70px); }
+.fears__actions { display: grid; gap: 10px; }
+.fears__call { width: 100%; min-height: 68px; border-radius: 20px; justify-content: center; gap: 12px; font-size: 18px; }
+.fears__call svg { width: 28px; height: 28px; }
+.fears__form { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.6); color: #fff; text-decoration: none; font-size: 16px; }
+
+/* animated mode (added by script): one pair at a time in the same place */
+.fears.is-animated .fears__stage { display: grid; grid-template-areas: 'one'; align-content: center; }
+.fears.is-animated .fears__pair, .fears.is-animated .fears__final { grid-area: one; display: grid; gap: 18px; align-content: center; }
+.fears.is-animated .fl { display: inline-block; opacity: 0; transform: translateY(0.35em); filter: blur(6px); transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease; transition-delay: calc(var(--i) * 22ms); }
+.fears.is-animated .fw { white-space: nowrap; }
+.fears.is-animated .is-q .fears__q .fl, .fears.is-animated .is-a .fears__a .fl, .fears.is-animated .fears__final.is-on .fl { opacity: 1; transform: none; filter: none; }
+/* the melt: letters blur, drip down and fade, each a little later than the previous */
+.fears.is-animated .is-melt .fears__q .fl { opacity: 0; transform: translateY(0.9em) scaleY(1.6); filter: blur(10px); transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); transition-delay: calc(var(--i) * 12ms); }
+.fears.is-animated .is-melt .fears__q { color: #ffb4a0; }
+.fears.is-animated .is-gone .fl { opacity: 0 !important; filter: blur(8px) !important; transition-duration: 0.4s; transition-delay: 0ms; }
+@media (prefers-reduced-motion: reduce) { .fears__pair { display: grid; gap: 6px; } }
+/* the home first screen has its own order and sizes; older hero rules must not reach it */
+[data-site="bestvisa"] .fears .fears__h1 { order: 0; margin: 0; font-size: 14px; line-height: 1.35; font-weight: 500; letter-spacing: 0; opacity: 0.75; max-width: none; }
+[data-site="bestvisa"] .fears .fears__stage { order: 1; }
+[data-site="bestvisa"] .fears .fears__actions { order: 2; }
+.fears__final { font-size: clamp(32px, 9.6vw, 60px); }

@@ -99,8 +99,8 @@ document.querySelectorAll('[data-odometer]').forEach((el) => {
 
 // bestvisa: the bottom contact bar appears once the first-screen buttons are scrolled away (no duplicate buttons).
 const bar = document.querySelector('.mbar[data-after-hero]');
-// while the map flight (hero + transition) is on screen the bar stays away
-const heroActions = document.querySelector('.mapzone') || document.querySelector('.hero-actions');
+// the bar stays away while the first-screen buttons are on screen
+const heroActions = document.querySelector('.fears__actions') || document.querySelector('.hero-actions');
 // The bar is rendered hidden (no flash on load); pages without first-screen buttons show it at once.
 if (bar && !heroActions) bar.classList.remove('is-waiting');
 if (bar && heroActions && 'IntersectionObserver' in window) {

@@ -3,7 +3,7 @@
 // Old long texts and FAQ stay on the page in a collapsed block (search engines still see them).
 import Base from '../layouts/Base.astro';
 import CallBlock from './CallBlock.astro';
-import MapBackground from './MapBackground.astro';
+import WhereBlock from './WhereBlock.astro';
 import { sloganFor } from '../data/bestvisa/slogans.js';
 import RefusalTable from './RefusalTable.astro';
 import FinalCta from './FinalCta.astro';
@@ -38,8 +38,6 @@ const schema: object[] = [
 
 <Base title={page.title} description={page.description} path={page.path} schema={schema}>
   <div class="lean">
-    <div class="mapzone">
-    <MapBackground />
     <section class="lean-hero hero">
       <div class="lean-wrap lean-hero__grid">
         <div>
@@ -66,7 +64,6 @@ const schema: object[] = [
     </section>
 
     <CallBlock lead={copy.lead} result="Получаете визу" />
-    </div>
 
     <section class="lean-section" id="prices">
       <div class="lean-wrap">
@@ -138,5 +135,6 @@ const schema: object[] = [
         </details>
       </div>
     </section>
+    <WhereBlock />
   </div>
 </Base>

@@ -4,7 +4,8 @@ import LeadForm from './LeadForm.astro';
 import Sections from './Sections.astro';
 import Ico from './Ico.astro';
 import CallBlock from './CallBlock.astro';
-import MapBackground from './MapBackground.astro';
+import WhereBlock from './WhereBlock.astro';
+import FearsHero from './FearsHero.astro';
 import { sloganFor } from '../data/bestvisa/slogans.js';
 import { SITE_URL, IS_BESTVISA, company } from '../data/site.js';
 import { refusalGroup } from '../data/bestvisa/refusal.js';
@@ -72,8 +73,8 @@ if (faq && !home) {
 ---
 
 <Base title={page.title} description={page.description} path={page.path} image={heroBg} schema={schema}>
-  {IS_BESTVISA && <Fragment set:html={'<div class="mapzone">'} />}
-  {IS_BESTVISA && <MapBackground />}
+  {IS_BESTVISA && home && <FearsHero h1={page.h1} />}
+  {!(IS_BESTVISA && home) && (
   <section class="hero">
     <div class="hero__split">
       <div class="hero__panel">
@@ -132,15 +133,15 @@ if (faq && !home) {
       )
     }
   </section>
+  )}
 
-  {IS_BESTVISA && (
+  {IS_BESTVISA && !home && (
     <CallBlock
       lead={page.hero?.lead}
       extra={isPassport ? 'Загранпаспорт выдаёт МВД России. Мы готовим документы и ускоряем его получение.' : undefined}
       result={home ? 'Получаете документы' : isPassport ? 'Получаете паспорт' : 'Получаете визу'}
     />
   )}
-  {IS_BESTVISA && <Fragment set:html={'</div>'} />}
   <Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} />
   {
     moreSections.length > 0 && (
@@ -154,4 +155,5 @@ if (faq && !home) {
       </section>
     )
   }
+  {IS_BESTVISA && <WhereBlock />}
 </Base>
