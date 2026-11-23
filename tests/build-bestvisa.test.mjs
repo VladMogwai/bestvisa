@@ -326,7 +326,6 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   assert.equal(c.find('.callhero__line.is-on').length, 1);
   assert.equal(c.find('.callhero__actions a[href="tel:+74950859997"][data-goal="click_phone"]').length, 1);
   assert.equal(c.find('[data-read]').length, 1);
-  // no made-up person: the expert is shown as BestVisa, not as a named stranger
+  // no made-up name next to the placeholder photo
   assert.doesNotMatch(c.text(), /Анна/);
-  assert.equal(c.find('img').length, 0);
 });
