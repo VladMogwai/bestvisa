@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Концепт · Разбор рисков</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.15"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@11.11.17/dist/framer-motion.js"></script>
+<script>window.react = React;</script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.2/babel.min.js"></script>
+<style>
+  /* Design concept built from a prompt: a dark "risk review" screen. Claims in the copy are the prompt's, not verified facts. */
+  body { margin: 0; background: #05070B; font-family: 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; border: 10px solid #1C2230; box-shadow: 0 40px 100px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+  .screen { scrollbar-width: none; } .screen::-webkit-scrollbar { display: none; }
+  @media (max-width: 480px) {
+    .stand { padding: 0 !important; }
+    .phone { width: 100vw; height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+    .stand-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+const { motion, AnimatePresence } = Motion;
+const { Phone, MessageCircle, X, Check, AlertTriangle, ArrowRight } = LucideReact;
+
+const TEL = 'tel:+74950859997';
+const TEL_TEXT = '+7 495 085-99-97';
+const CASES = [
+  { id: 'income', label: 'Неофициальный доход', trap: 'Справка с работы без подтверждения денег мало что доказывает. Консульство смотрит на выписку по счёту за несколько месяцев — а крупная сумма, положенная за неделю до подачи, вызывает вопросы, а не доверие.' },
+  { id: 'urgent', label: 'Срочная поездка', trap: 'В спешке подают неполный пакет и берут любую запись. Сначала проверьте срок паспорта: для Шенгена он должен действовать минимум 3 месяца после выезда, иначе документы не примут.' },
+  { id: 'refusal', label: 'Был отказ раньше', trap: 'Главная ошибка — промолчать о прошлом отказе в анкете. Он виден консульству, а расхождение хуже самого отказа. Нужно понять причину из письма об отказе и закрыть её документами.' },
+  { id: 'freelance', label: 'Свободный график / фриланс', trap: 'Без трудового договора консульству не видно, что держит вас дома. Нужны документы самозанятого или ИП, налоговая декларация и выписка с регулярными поступлениями.' },
+];
+
+function Plane({ size = 22 }) {
+  return (
+    <svg viewBox="0 0 80 80" width={size} height={size} aria-hidden="true">
+      <path d="M4 36L76 4 54 74 36 50z" fill="#fff" />
+      <path d="M36 50L76 4 26 42z" fill="#F59E0B" />
+      <path d="M36 50l-4 22 12-14z" fill="#fff" />
+    </svg>
+  );
+}
+
+function LiveDot() {
+  return (
+    <span className="relative inline-block w-2 h-2">
+      <span className="absolute inset-0 rounded-full bg-emerald-400" />
+      <motion.span className="absolute inset-0 rounded-full bg-emerald-400" animate={{ scale: [1, 2.6], opacity: [.55, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />
+    </span>
+  );
+}
+
+function Chip({ c, on, onToggle, i }) {
+  return (
+    <motion.button onClick={onToggle} whileTap={{ scale: .97 }}
+      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .35 + i * .06, duration: .4 }}
+      className={'flex items-center gap-3 w-full text-left px-4 py-3.5 rounded-2xl border transition-colors duration-200 ' + (on ? 'bg-amber-500/[.08] border-amber-500/70 text-white' : 'bg-[#131A26] border-white/[.06] text-slate-300')}>
+      <span className={'grid place-items-center w-5 h-5 rounded-md border transition-colors ' + (on ? 'bg-[#F59E0B] border-[#F59E0B] text-[#0B0F17]' : 'border-white/20')}>
+        <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}><Check size={13} strokeWidth={3} /></motion.span>}</AnimatePresence>
+      </span>
+      <span className="text-[15px] font-medium">{c.label}</span>
+    </motion.button>
+  );
+}
+
+function Traps({ picked }) {
+  const list = CASES.filter((c) => picked.includes(c.id));
+  const box = useRef(null);
+  // bring the new trap into view above the call zone, which covers the bottom of the screen
+  useEffect(() => {
+    if (!list.length) return;
+    const t = setTimeout(() => {
+      const el = box.current, sc = el && el.closest('.screen');
+      if (!sc) return;
+      const top = el.offsetTop + el.offsetHeight - (sc.clientHeight - 170);
+      if (top > sc.scrollTop) sc.scrollTo({ top, behavior: 'smooth' });
+    }, 380);
+    return () => clearTimeout(t);
+  }, [picked.length]);
+  return (
+    <AnimatePresence initial={false}>
+      {list.length > 0 && (
+        <motion.div ref={box} key="traps" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .35, ease: [.4, 0, .2, 1] }} className="overflow-hidden">
+          <div className="mt-6 rounded-2xl bg-[#131A26] border border-white/[.06] p-5">
+            <div className="flex items-center justify-between">
+              <span className="mono flex items-center gap-2 text-[11px] tracking-[.14em] text-[#F59E0B]"><AlertTriangle size={13} />ТИПИЧНАЯ ЛОВУШКА</span>
+              <span className="flex gap-1" aria-label={'Факторов риска: ' + list.length + ' из 4'}>
+                {CASES.map((c, i) => <motion.span key={c.id} className="w-4 h-1.5 rounded-full" animate={{ backgroundColor: i < list.length ? '#F59E0B' : 'rgba(255,255,255,.1)' }} />)}
+              </span>
+            </div>
+            <AnimatePresence initial={false}>
+              {list.map((c) => (
+                <motion.div key={c.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }} className="mt-4 pl-3 border-l-2 border-[#F59E0B]/60">
+                  <b className="block text-[13px] font-semibold text-white">{c.label}</b>
+                  <p className="mt-1 text-[14px] leading-[1.55] text-slate-400">{c.trap}</p>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function CallZone({ picked, onCall }) {
+  const label = picked.length ? 'Разобрать мой случай по телефону' : 'Позвонить эксперту';
+  return (
+    <div className="absolute left-0 right-0 bottom-0 z-20 px-5 pb-6 pt-10 bg-gradient-to-t from-[#0B0F17] via-[#0B0F17] to-transparent">
+      <motion.button onClick={onCall} whileTap={{ scale: .98 }} className="w-full h-[64px] rounded-2xl bg-white text-[#0B0F17] flex items-center justify-between pl-4 pr-2.5 shadow-[0_10px_40px_-10px_rgba(255,255,255,.25)]">
+        <span className="relative h-6 overflow-hidden flex-1 text-left">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={label} className="absolute inset-0 text-[15px] font-semibold tracking-[-0.01em] leading-6 whitespace-nowrap" initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -18, opacity: 0 }} transition={{ duration: .22 }}>{label}</motion.span>
+          </AnimatePresence>
+        </span>
+        <span className="grid place-items-center w-11 h-11 rounded-xl bg-[#0B0F17] text-white"><Phone size={18} /></span>
+      </motion.button>
+      <p className="mt-3 text-center text-[12.5px] text-slate-500">Не продаём в лоб — если шансы слабые, так и скажем</p>
+    </div>
+  );
+}
+
+function Sheet({ open, onClose, picked }) {
+  const names = CASES.filter((c) => picked.includes(c.id)).map((c) => c.label.toLowerCase());
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div key="dim" className="absolute inset-0 z-40 bg-black/60 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div key="sheet" className="absolute left-0 right-0 bottom-0 z-50 rounded-t-[28px] bg-[#131A26] border-t border-white/[.08] px-6 pt-3 pb-8"
+            initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(e, i) => i.offset.y > 90 && onClose()}>
+            <div className="mx-auto w-10 h-1.5 rounded-full bg-white/15" />
+            <button onClick={onClose} aria-label="Закрыть" className="absolute right-4 top-4 grid place-items-center w-8 h-8 rounded-full bg-white/[.06] text-slate-400"><X size={16} /></button>
+            <span className="mono mt-6 flex items-center gap-2 text-[11px] tracking-[.14em] text-slate-500"><LiveDot />ЭКСПЕРТ НА СВЯЗИ</span>
+            <p className="mono mt-3 text-[26px] font-medium tracking-tight text-white">{TEL_TEXT}</p>
+            {names.length > 0 && <p className="mt-3 text-[14px] leading-relaxed text-slate-400">Скажите сразу: <span className="text-[#F59E0B]">{names.join(', ')}</span> — так разбор займёт меньше времени.</p>}
+            <a href={TEL} className="mt-6 w-full h-[60px] rounded-2xl bg-emerald-500 text-[#04120C] font-semibold text-[16px] flex items-center justify-center gap-2 active:scale-[.98] transition"><Phone size={19} />Позвонить</a>
+            <a href="#" onClick={(e) => e.preventDefault()} className="mt-3 w-full h-[54px] rounded-2xl border border-white/10 text-white font-medium text-[15px] flex items-center justify-center gap-2 active:scale-[.98] transition"><MessageCircle size={18} />Написать в мессенджер<ArrowRight size={16} className="text-slate-500" /></a>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  const [picked, setPicked] = useState([]);
+  const [sheet, setSheet] = useState(false);
+  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const open = () => setSheet(true);
+  return (
+    <div className="stand min-h-screen flex flex-col items-center justify-center gap-5 py-10">
+      <div className="phone relative overflow-hidden bg-[#0B0F17] text-white">
+        <div className="absolute -top-40 -right-32 w-80 h-80 rounded-full bg-amber-500/[.07] blur-3xl pointer-events-none" />
+        <div className="screen relative h-full overflow-y-auto overflow-x-hidden px-5 pb-48">
+          <header className="flex items-center justify-between pt-5">
+            <span className="flex items-center gap-2 font-semibold text-[16px] tracking-tight"><Plane />BestVisa</span>
+            <button onClick={open} className="flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-2xl bg-white/[.04] border border-white/[.08] text-left whitespace-nowrap active:scale-95 transition">
+              <LiveDot />
+              <span className="leading-tight"><span className="block text-[12.5px] text-white font-medium">Эксперт на связи</span><span className="block text-[11px] text-slate-500">без скриптов и ботов</span></span>
+            </button>
+          </header>
+
+          <motion.p className="mono mt-12 text-[11px] tracking-[.16em] text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6 }}>РАЗБОР РИСКОВ · ВИЗЫ</motion.p>
+          <motion.h1 className="mt-4 text-[31px] leading-[1.08] font-semibold tracking-[-0.03em]" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6, delay: .1 }}>
+            Боитесь отказа или путаетесь в&nbsp;справках?
+            <span className="block mt-2 text-slate-500">За 4 минуты по телефону оценим реальные шансы.</span>
+          </motion.h1>
+
+          <div className="mt-10 flex items-baseline justify-between">
+            <span className="mono text-[11px] tracking-[.16em] text-slate-500">01 — ОТМЕТЬТЕ ВАШ СЛУЧАЙ</span>
+            <span className="mono text-[11px] text-slate-600">{picked.length}/4</span>
+          </div>
+          <div className="mt-4 grid gap-2">
+            {CASES.map((c, i) => <Chip key={c.id} c={c} i={i} on={picked.includes(c.id)} onToggle={() => toggle(c.id)} />)}
+          </div>
+          <Traps picked={picked} />
+        </div>
+        <CallZone picked={picked} onCall={open} />
+        <Sheet open={sheet} onClose={() => setSheet(false)} picked={picked} />
+      </div>
+      <p className="stand-note max-w-[390px] text-center text-[12px] leading-relaxed text-slate-500">Концепт по промпту. «4 минуты», «без скриптов и ботов» и «не продаём в лоб» — формулировки из промпта, их нужно подтвердить, прежде чем ставить на сайт.</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
