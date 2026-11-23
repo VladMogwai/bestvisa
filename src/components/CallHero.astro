@@ -11,7 +11,10 @@ const lines = [
   `Визы и загранпаспорта с ${company.since} года. ${company.clients} клиента, офис на Тверской.`,
 ];
 const BARS = 16;
-// staging voice: neural synthesis (Piper, voice ru_RU-irina-medium, dataset licence unknown) — replace with a real manager's recording before production
+// Voice: ElevenLabs, «Anna — Premium Lifestyle Ads» (voice ID 0XJ7mts7SfzZk5uEHl4e, saved in the owner's My Voices),
+// model Eleven v4, stability 50%, similarity 75%, language auto. All lines are generated in one take, separated by «...»,
+// with numbers written as words; the take is then cut at the pauses into callhero-N.m4a (AAC 64 kbps mono).
+// Free plan = non-commercial: before production, a paid plan (commercial licence) or a real manager's recording.
 const AUDIO = lines.map((_, i) => `/audio/callhero-${i + 1}.m4a`);
 // placeholder portrait (stock photo) until there is a real manager's photo with their consent
 const PHOTO = 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&q=80&auto=format&fit=crop&crop=faces';
