@@ -129,12 +129,12 @@ const bars = Array.from({ length: BARS }, (_, i) => {
 </script>
 
 <style>
-  .callhero { position: relative; min-height: 100svh; display: none; flex-direction: column; justify-content: space-between; align-items: center; gap: 24px; padding: calc(28px + env(safe-area-inset-top)) 26px calc(84px + env(safe-area-inset-bottom)); background: #0b0e14; color: #fff; overflow: hidden; text-align: center; }
+  .callhero { position: relative; min-height: 100svh; display: none; flex-direction: column; justify-content: space-between; align-items: center; gap: 24px; padding: calc(28px + env(safe-area-inset-top)) 26px calc(124px + env(safe-area-inset-bottom)); background: #0b0e14; color: #fff; overflow: hidden; text-align: center; }
   @media (max-width: 860px) { .callhero { display: flex; } }
   /* in-app browsers (Telegram) lay their toolbar over the page: the dark screen reaches the very bottom
      (large viewport), the buttons stay above the toolbar (small viewport) */
   @supports (height: 100lvh) {
-    .callhero { min-height: 100lvh; padding-bottom: calc(84px + env(safe-area-inset-bottom) + 100lvh - 100svh); }
+    .callhero { min-height: 100lvh; padding-bottom: calc(124px + env(safe-area-inset-bottom) + 100lvh - 100svh); }
   }
 
   .callhero__glow span { position: absolute; border-radius: 50%; pointer-events: none; }
