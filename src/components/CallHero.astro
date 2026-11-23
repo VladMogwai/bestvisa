@@ -159,7 +159,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
 </script>
 
 <style>
-  .callhero { position: relative; min-height: 100svh; display: none; flex-direction: column; justify-content: space-between; align-items: center; gap: 24px; padding: calc(28px + env(safe-area-inset-top)) 26px calc(124px + env(safe-area-inset-bottom)); background: #0b0e14; color: #fff; overflow: hidden; text-align: center; }
+  .callhero { position: relative; min-height: 100svh; display: none; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; padding: calc(24px + env(safe-area-inset-top)) 26px calc(124px + env(safe-area-inset-bottom)); background: #0b0e14; color: #fff; overflow: hidden; text-align: center; }
   @media (max-width: 860px) { .callhero { display: flex; } }
   /* in-app browsers (Telegram) lay their toolbar over the page: the dark screen reaches the very bottom
      (large viewport), the buttons stay above the toolbar (small viewport) */
@@ -175,18 +175,18 @@ const bars = Array.from({ length: BARS }, (_, i) => {
   .callhero > *:not(.callhero__glow):not(.callhero__dialing) { position: relative; }
 
   .callhero__who { display: flex; flex-direction: column; align-items: center; }
-  .callhero__brand { color: #fff; text-decoration: none; margin-bottom: 22px; }
+  .callhero__brand { color: #fff; text-decoration: none; margin-bottom: 16px; }
   .callhero__status { margin: 0; display: flex; align-items: center; gap: 8px; font: 500 11px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; }
   .callhero__status i { position: relative; width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
   .callhero__status i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #34d399; animation: ch-ping 1.8s ease-out infinite; }
   @keyframes ch-ping { to { transform: scale(3); opacity: 0; } }
   .is-off .callhero__status i { background: #64748b; }
   .is-off .callhero__status i::after { display: none; }
-  .callhero__avatar { margin-top: 24px; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #2a3350, #121726); animation: ch-glow 3.2s ease-in-out infinite; }
+  .callhero__avatar { margin-top: 16px; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #2a3350, #121726); animation: ch-glow 3.2s ease-in-out infinite; }
   .callhero__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; padding: 3px; box-sizing: border-box; }
   .callhero__avatar--big { width: 132px; height: 132px; margin-top: 0; }
   @keyframes ch-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 24px rgba(245, 158, 11, 0.22); } 50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 46px rgba(245, 158, 11, 0.45); } }
-  .callhero__name { margin: 18px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .callhero__name { margin: 12px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
   .callhero__role { margin: 4px 0 0; font-size: 14px; color: #94a3b8; }
 
   .callhero__voice { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; }
@@ -206,7 +206,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
   .callhero__icon { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
   [data-voice='speaking'] .callhero__icon { width: 8px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
 
-  .callhero__subs { margin-top: 26px; min-height: 124px; display: grid; }
+  .callhero__subs { margin-top: 18px; min-height: 96px; display: grid; }
   .callhero__line { grid-area: 1 / 1; font-size: 23px; line-height: 1.32; font-weight: 600; letter-spacing: -0.02em; }
   .callhero__line > span { display: inline-block; white-space: pre; opacity: 0; filter: blur(8px); transform: translateY(6px); transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease; }
   .callhero__line.is-on > span { opacity: 1; filter: none; transform: none; transition: opacity 0.4s ease calc(var(--i) * 55ms), filter 0.4s ease calc(var(--i) * 55ms), transform 0.4s ease calc(var(--i) * 55ms); }
@@ -235,6 +235,16 @@ const bars = Array.from({ length: BARS }, (_, i) => {
   .callhero__timer { margin: 14px 0 0; font: 500 15px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.8); }
   .callhero__number { margin: 56px 0 30px; font: 500 17px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; color: rgba(255, 255, 255, 0.9); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.2); text-underline-offset: 4px; }
 
+  /* short phones (iPhone SE, in-app browsers with big bars): keep the whole call screen on one screen */
+  @media (max-height: 720px) {
+    .callhero__brand { margin-bottom: 8px; }
+    .callhero__avatar { width: 60px; height: 60px; margin-top: 10px; }
+    .callhero__name { font-size: 19px; margin-top: 8px; }
+    .callhero__bars { height: 56px; }
+    .callhero__bars span { height: 56px; }
+    .callhero__line { font-size: 20px; }
+    .callhero__subs { min-height: 84px; margin-top: 12px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .callhero *, .callhero *::after { animation: none !important; }
     .callhero__line > span { transition: none !important; }

@@ -103,18 +103,26 @@ const bar = document.querySelector('.mbar[data-after-hero]');
 // bestvisa home has two first screens (call screen on phones, regular hero on desktop). Which one is shown can change
 // with the window width, so the check runs on every scroll and resize, not once at load.
 // The bar is rendered hidden (no flash on load); pages without first-screen buttons show it at once.
-const heroCandidates = [...document.querySelectorAll('.callhero__actions, .hero-actions')];
+const callHero = document.querySelector('.callhero');
+const legacyActions = document.querySelector('.hero-actions');
 if (bar) {
   let queued = false;
+  const firstScreenButtons = () => {
+    // computed display, not offsetParent: some in-app browsers (Telegram on iOS) report it unreliably
+    if (callHero && getComputedStyle(callHero).display !== 'none') return callHero.querySelector('.callhero__actions');
+    return legacyActions && legacyActions.getClientRects().length ? legacyActions : null;
+  };
   const syncBar = () => {
     queued = false;
-    const shown = heroCandidates.find((el) => el.offsetParent !== null);
+    const el = firstScreenButtons();
     // waiting while the first-screen buttons are still on screen (or below it)
-    bar.classList.toggle('is-waiting', !!shown && shown.getBoundingClientRect().bottom > 0);
+    bar.classList.toggle('is-waiting', !!el && el.getBoundingClientRect().bottom > 0);
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(syncBar); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
+  addEventListener('load', queue);
+  addEventListener('pageshow', queue);
   syncBar();
 }
 
