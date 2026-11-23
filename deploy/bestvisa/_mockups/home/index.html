@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Макет · Главная · BestVisa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Mockup: three variants of the animated home message. ?v=1|2|3 */
+  :root { --ink: #0e0f13; --muted: #6b6e78; --line: #e7e7ea; --soft: #f5f5f7; --accent: #3a36e0; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.5 'Inter Tight', system-ui, -apple-system, sans-serif; }
+  a { color: inherit; }
+
+  .switch { position: fixed; z-index: 20; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .switch a { min-width: 36px; height: 30px; display: grid; place-items: center; border-radius: 999px; text-decoration: none; color: rgba(255,255,255,.7); font-size: 14px; font-weight: 600; }
+  .switch a.on { background: #fff; color: var(--ink); }
+
+  /* first screen */
+  .first { position: sticky; top: 0; height: 100svh; background: var(--ink); color: #fff; overflow: hidden; z-index: 0; }
+  .first__msg { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-58%); }
+  .brand { position: absolute; left: 24px; top: calc(16px + env(safe-area-inset-top)); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+  .big { margin: 0; font-weight: 700; font-size: clamp(40px, 11.6vw, 72px); line-height: .98; letter-spacing: -0.045em; }
+  .sub { margin: 22px 0 0; font-size: 19px; line-height: 1.4; color: rgba(255,255,255,.72); }
+  .after { position: absolute; left: 20px; right: 20px; bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; gap: 18px; justify-items: center; }
+  .call { width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; }
+  .hint { display: grid; justify-items: center; gap: 6px; color: rgba(255,255,255,.6); font-size: 14px; text-decoration: none; }
+  .hint i { width: 14px; height: 14px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(6px) rotate(45deg); } }
+  .after > * { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .after.on > * { opacity: 1; transform: none; }
+  .after.on > *:nth-child(2) { transition-delay: .35s; }
+
+  /* variant 1 — words come out of a blur, one line at a time */
+  .v1 .ln { display: block; }
+  .v1 .w { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(.25em); transition: opacity .7s ease, filter .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .v1 .w.on { opacity: 1; filter: none; transform: none; }
+  .v1 .accent { color: #9e9bff; }
+
+  /* variant 2 — one word changes in place, then settles */
+  .v2 .slot { display: inline-grid; vertical-align: top; overflow: hidden; height: 1.02em; }
+  .v2 .slot span { grid-area: 1 / 1; transform: translateY(110%); transition: transform .6s cubic-bezier(.7,0,.2,1); color: #9e9bff; white-space: nowrap; }
+  .v2 .slot span.on { transform: none; }
+  .v2 .slot span.out { transform: translateY(-110%); }
+  .v2 .tail { opacity: 0; transition: opacity .6s ease .1s; }
+  .v2 .tail.on { opacity: 1; }
+
+  /* variant 3 — chores appear and get crossed out, then the answer */
+  .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .v3 .chores li { position: relative; width: max-content; max-width: 100%; opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease, color .4s ease .5s; }
+  .v3 .chores li.on { opacity: 1; transform: none; }
+  .v3 .chores li::after { content: ''; position: absolute; left: -2px; right: -2px; top: 54%; height: 4px; border-radius: 2px; background: #9e9bff; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.7,0,.2,1); }
+  .v3 .chores li.cut::after { transform: scaleX(1); }
+  .v3 .chores li.cut { color: rgba(255,255,255,.35); }
+  .v3 .answer { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; margin-top: 18px; }
+  .v3 .answer.on { opacity: 1; transform: none; }
+
+  /* details: a lighter transition — the first screen dims and recedes as the sheet slides over it */
+  .sheet { position: relative; z-index: 1; background: #fff; border-radius: 26px 26px 0 0; margin-top: 0; padding: 34px 24px 120px; box-shadow: 0 -12px 40px rgba(0,0,0,.25); }
+  .label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h2 { margin: 0 0 22px; font-weight: 600; font-size: 30px; line-height: 1.08; letter-spacing: -0.03em; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 56px; }
+  .tile { background: var(--soft); border-radius: 20px; padding: 18px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
+  .tile b { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; } .tile span { color: var(--muted); font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 56px; }
+  .facts div { border-top: 1px solid var(--line); padding-top: 12px; } .facts b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; } .facts span { color: var(--muted); font-size: 13px; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal, .after > *, .v1 .w, .v3 li, .v3 .answer, .v2 .tail { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<nav class="switch" aria-label="Варианты"><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
+
+<header class="first" id="first">
+  <div class="brand">BestVisa</div>
+  <div class="first__msg" id="msg"></div>
+  <div class="after" id="after">
+    <a class="call" href="tel:+74950859997">Позвонить</a>
+    <a class="hint" href="#details">Листайте, если хотите подробнее<i></i></a>
+  </div>
+</header>
+
+<main class="sheet" id="details">
+  <p class="label reveal">Что делаем</p>
+  <h2 class="reveal">Выберите, с чем помочь</h2>
+  <div class="tiles">
+    <a class="tile reveal" href="#"><b>Шенген</b><span>от 9 900 ₽</span></a>
+    <a class="tile reveal" href="#"><b>Япония</b><span>от 5 900 ₽</span></a>
+    <a class="tile reveal" href="#"><b>США</b><span>запись и анкета</span></a>
+    <a class="tile reveal" href="#"><b>Загранпаспорт</b><span>срочно и обычный</span></a>
+  </div>
+  <p class="label reveal">О нас</p>
+  <div class="facts reveal">
+    <div><b>2013</b><span>работаем с</span></div>
+    <div><b>21 623</b><span>клиента</span></div>
+    <div><b>5,0</b><span>Яндекс Карты</span></div>
+  </div>
+  <p class="label reveal">Дальше на странице</p>
+  <h2 class="reveal">Цены, шаги, отзывы, где мы</h2>
+</main>
+
+<script>
+  const v = Math.min(3, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 1));
+  document.querySelectorAll('.switch a')[v - 1].classList.add('on');
+  const msg = document.getElementById('msg'), after = document.getElementById('after');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const showAfter = () => after.classList.add('on');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  async function variant1() {
+    msg.className = 'first__msg v1';
+    const lines = ['Визы и', 'загранпаспорта', '<span class="accent">без нервов</span>'];
+    msg.innerHTML = '<p class="big">' + lines.map((l) => '<span class="ln">' + l.replace(/(<[^>]+>)|([^\s<]+)/g, (m, tag, word) => tag || '<span class="w">' + word + '</span>') + '</span>').join('') + '</p><p class="sub">Документы, запись, подача — делаем за вас.</p>';
+    const sub = msg.querySelector('.sub'); sub.style.opacity = 0; sub.style.transition = 'opacity .8s ease';
+    for (const w of msg.querySelectorAll('.w')) { await wait(260); w.classList.add('on'); }
+    await wait(600); sub.style.opacity = 1;
+    await wait(900); showAfter();
+  }
+
+  async function variant2() {
+    msg.className = 'first__msg v2';
+    const words = ['в Японию', 'в Италию', 'в США', 'во Францию', 'в Таиланд'];
+    msg.innerHTML = '<p class="big">Визу<br><span class="slot">' + words.map((w) => '<span>' + w + '</span>').join('') + '</span><br><span class="tail">сделаем за вас</span></p><p class="sub" style="opacity:0;transition:opacity .8s ease">С 2013 года. 21 623 клиента.</p>';
+    const items = [...msg.querySelectorAll('.slot span')];
+    for (let i = 0; i < items.length; i++) {
+      if (i) items[i - 1].classList.replace('on', 'out');
+      items[i].classList.add('on');
+      if (i === 1) msg.querySelector('.tail').classList.add('on');
+      await wait(1100);
+    }
+    msg.querySelector('.sub').style.opacity = 1;
+    await wait(700); showAfter();
+    // keep the words turning slowly after the button is shown
+    let i = items.length - 1;
+    setInterval(() => { items.forEach((s) => s.classList.remove('out')); items[i].classList.replace('on', 'out'); i = (i + 1) % items.length; items[i].classList.remove('out'); items[i].classList.add('on'); }, 2200);
+  }
+
+  async function variant3() {
+    msg.className = 'first__msg v3';
+    msg.innerHTML = '<ul class="chores big"><li>Анкеты</li><li>Справки</li><li>Запись</li><li>Очереди</li></ul><p class="big answer">Это всё на нас</p>';
+    const li = [...msg.querySelectorAll('li')];
+    for (const l of li) { await wait(380); l.classList.add('on'); }
+    for (const l of li) { await wait(420); l.classList.add('cut'); }
+    await wait(600); msg.querySelector('.answer').classList.add('on');
+    await wait(1000); showAfter();
+  }
+
+  (async () => {
+    await wait(350);
+    if (reduce) { /* no motion: show the final state */ }
+    await [variant1, variant2, variant3][v - 1]();
+  })();
+
+  // lighter scroll transition: the first screen dims and shrinks a little as the sheet comes over it
+  const first = document.getElementById('first');
+  addEventListener('scroll', () => {
+    const k = Math.min(1, scrollY / innerHeight);
+    first.style.transform = `scale(${1 - k * 0.06})`;
+    first.style.opacity = String(1 - k * 0.5);
+  }, { passive: true });
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
