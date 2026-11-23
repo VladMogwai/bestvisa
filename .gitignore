@@ -15,3 +15,6 @@ private/
 
 # local-only demo images (third-party imagery, never ship)
 public/shared/assets/images/_demo-*
+
+# voice samples and recordings for the call screen (drafts, not part of the build)
+voice/
