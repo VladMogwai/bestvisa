@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Концепт · Входящий звонок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.15"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@11.11.17/dist/framer-motion.js"></script>
+<script>window.react = React;</script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.2/babel.min.js"></script>
+<style>
+  /* Design concept built from a prompt: the first screen as an incoming voice call. "Anna", her photo and the promises in the lines are placeholders. */
+  body { margin: 0; background: #09090B; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; border: 10px solid #1A1D24; box-shadow: 0 40px 120px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05); }
+  .screen { scrollbar-width: none; } .screen::-webkit-scrollbar { display: none; }
+  @media (max-width: 480px) {
+    .stand { padding: 0 !important; }
+    .phone { width: 100vw; height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+    .stand-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+const { motion, AnimatePresence, useAnimationControls } = Motion;
+const { Phone, PhoneOff, ChevronDown, ChevronUp, Pause, Play } = LucideReact;
+
+const TEL = 'tel:+74950859997';
+const TEL_TEXT = '+7 495 085-99-97';
+const PHOTO = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80&auto=format&fit=crop&crop=faces';
+const LINES = [
+  'Привет. Если вылет уже скоро, а в списке справок полный хаос — не переживайте.',
+  'Просто наберите мне. За три минуты разберём ваш случай и честно скажем, какие шансы.',
+  'Без автоответчиков, скриптов и навязывания услуг.',
+];
+const BARS = 16;
+
+function Backdrop() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <motion.div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(245,158,11,.28), transparent 65%)' }}
+        animate={{ scale: [1, 1.18, 1], opacity: [.55, .85, .55], x: [0, 30, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="absolute -bottom-32 -right-28 w-[460px] h-[460px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(79,70,229,.34), transparent 65%)' }}
+        animate={{ scale: [1.1, 1, 1.1], opacity: [.6, .9, .6], y: [0, -40, 0] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
+    </div>
+  );
+}
+
+function LiveDot() {
+  return (
+    <span className="relative inline-block w-1.5 h-1.5">
+      <span className="absolute inset-0 rounded-full bg-emerald-400" />
+      <motion.span className="absolute inset-0 rounded-full bg-emerald-400" animate={{ scale: [1, 3], opacity: [.6, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />
+    </span>
+  );
+}
+
+// voice wave: centre-weighted bars that "speak" while playing and settle when paused
+function Wave({ playing }) {
+  const bars = useMemo(() => Array.from({ length: BARS }, (_, i) => {
+    const env = Math.sin(Math.PI * (i + .5) / BARS);
+    const k = () => .15 + Math.random() * env;
+    return { frames: [k(), k(), k(), k(), k()], dur: 1.1 + Math.random() * .9, env };
+  }), []);
+  return (
+    <div className="flex items-center justify-center gap-[6px] h-[72px]">
+      {bars.map((b, i) => (
+        <motion.span key={i} className="block w-[4px] h-[72px] rounded-full origin-center" style={{ background: `rgba(255,255,255,${.35 + .6 * b.env})` }}
+          animate={playing ? { scaleY: [...b.frames, b.frames[0]] } : { scaleY: .07 }}
+          transition={playing ? { duration: b.dur, repeat: Infinity, ease: 'easeInOut' } : { duration: .5, ease: 'easeOut' }} />
+      ))}
+    </div>
+  );
+}
+
+function Subtitle({ text }) {
+  const words = text.split(' ');
+  return (
+    <motion.p key={text} className="text-[23px] leading-[1.32] font-semibold tracking-[-0.02em] text-white text-center" exit={{ opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: .25 } }}>
+      {words.map((w, i) => (
+        <motion.span key={i} className="inline-block mr-[.28em]" initial={{ opacity: 0, y: 6, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * .055, duration: .4 }}>{w}</motion.span>
+      ))}
+    </motion.p>
+  );
+}
+
+function RoundButton({ onClick, label, tone, children, ripple }) {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative grid place-items-center">
+        {ripple && [0, 1, 2].map((i) => (
+          <motion.span key={i} className="absolute w-[76px] h-[76px] rounded-full border border-emerald-400/60" animate={{ scale: [1, 1.9], opacity: [.6, 0] }} transition={{ duration: 2.4, repeat: Infinity, delay: i * .8, ease: 'easeOut' }} />
+        ))}
+        <motion.button onClick={onClick} whileTap={{ scale: .92 }} aria-label={label}
+          className={'relative grid place-items-center w-[76px] h-[76px] rounded-full ' + (tone === 'go' ? 'bg-[#10B981] text-white shadow-[0_10px_40px_-6px_rgba(16,185,129,.6)]' : tone === 'stop' ? 'bg-[#EF4444] text-white' : 'bg-white/[.08] text-white backdrop-blur border border-white/10')}>
+          {children}
+        </motion.button>
+      </div>
+      <span className="text-[13px] text-[#94A3B8]">{label}</span>
+    </div>
+  );
+}
+
+function Connecting({ onCancel }) {
+  const [sec, setSec] = useState(1);
+  useEffect(() => {
+    const t = setInterval(() => setSec((s) => s + 1), 1000);
+    // on a phone, hand over to the dialer right away; on a computer the number stays on screen
+    const go = setTimeout(() => { if (matchMedia('(pointer: coarse)').matches) location.href = TEL; }, 900);
+    return () => { clearInterval(t); clearTimeout(go); };
+  }, []);
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+  return (
+    <motion.div className="absolute inset-0 z-30 flex flex-col items-center justify-between px-8 pt-24 pb-14 bg-[#0B0E14]/80 backdrop-blur-xl"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .45 }}>
+      <div className="flex flex-col items-center text-center">
+        <div className="relative grid place-items-center">
+          {[0, 1].map((i) => <motion.span key={i} className="absolute w-36 h-36 rounded-full border border-white/20" animate={{ scale: [1, 1.6], opacity: [.5, 0] }} transition={{ duration: 2, repeat: Infinity, delay: i, ease: 'easeOut' }} />)}
+          <img src={PHOTO} alt="" className="relative w-36 h-36 rounded-full object-cover" />
+        </div>
+        <b className="mt-8 text-[28px] font-semibold tracking-tight text-white">Анна</b>
+        <span className="mt-2 text-[15px] text-[#94A3B8]">Соединение…</span>
+        <span className="mono mt-4 text-[15px] text-white/80 tabular-nums">{mm}:{ss}</span>
+      </div>
+      <div className="flex flex-col items-center gap-8 w-full">
+        <a href={TEL} className="mono text-[17px] text-white/90 underline decoration-white/20 underline-offset-4">{TEL_TEXT}</a>
+        <RoundButton onClick={onCancel} label="Вернуться" tone="stop"><PhoneOff size={28} /></RoundButton>
+      </div>
+    </motion.div>
+  );
+}
+
+function App() {
+  const [playing, setPlaying] = useState(true);
+  const [line, setLine] = useState(0);
+  const [calling, setCalling] = useState(false);
+  const scroller = useRef(null), about = useRef(null);
+  const shake = useAnimationControls();
+  useEffect(() => {
+    if (!playing || calling) return;
+    const t = setTimeout(() => setLine((l) => (l + 1) % LINES.length), 4600);
+    return () => clearTimeout(t);
+  }, [line, playing, calling]);
+  const call = () => {
+    setCalling(true);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    shake.start({ x: [0, -4, 4, -3, 3, -1, 0], transition: { duration: .45 } });
+  };
+  const read = () => scroller.current.scrollTo({ top: about.current.offsetTop - 24, behavior: 'smooth' });
+  return (
+    <div className="stand min-h-screen flex flex-col items-center justify-center gap-5 py-10">
+      <motion.div animate={shake} className="phone relative overflow-hidden bg-[#0B0E14] text-white">
+        <Backdrop />
+        <div ref={scroller} className="screen relative h-full overflow-y-auto overflow-x-hidden">
+          <section className="relative h-full flex flex-col items-center justify-between px-7 pt-14 pb-12">
+            <div className="flex flex-col items-center">
+              <span className="mono flex items-center gap-2 text-[11px] tracking-[.16em] text-[#94A3B8]"><LiveDot />ВИЗОВЫЙ ЭКСПЕРТ • НА ЛИНИИ</span>
+              <motion.div className="mt-8 rounded-full p-[3px]" animate={{ boxShadow: ['0 0 0 1px rgba(255,255,255,.25), 0 0 24px rgba(245,158,11,.25)', '0 0 0 1px rgba(255,255,255,.45), 0 0 44px rgba(245,158,11,.45)', '0 0 0 1px rgba(255,255,255,.25), 0 0 24px rgba(245,158,11,.25)'] }} transition={{ duration: 3.2, repeat: Infinity }}>
+                <img src={PHOTO} alt="" className="w-[88px] h-[88px] rounded-full object-cover" />
+              </motion.div>
+              <b className="mt-5 text-[22px] font-semibold tracking-tight">Анна</b>
+              <span className="mt-1 text-[14px] text-[#94A3B8]">визовый куратор</span>
+            </div>
+
+            <div className="w-full flex flex-col items-center">
+              <button onClick={() => setPlaying((p) => !p)} className="relative w-full" aria-label={playing ? 'Пауза' : 'Продолжить'}>
+                <Wave playing={playing} />
+                <span className="mono mt-3 flex items-center justify-center gap-1.5 text-[10.5px] tracking-[.14em] text-white/35">
+                  {playing ? <Pause size={11} /> : <Play size={11} />}{playing ? 'ГОЛОСОВОЕ · КОСНИТЕСЬ ДЛЯ ПАУЗЫ' : 'ПАУЗА · КОСНИТЕСЬ, ЧТОБЫ ПРОДОЛЖИТЬ'}
+                </span>
+              </button>
+              <button onClick={() => setLine((l) => (l + 1) % LINES.length)} className="mt-7 w-full min-h-[124px] flex items-start justify-center" aria-label="Следующая фраза">
+                <AnimatePresence mode="wait"><Subtitle key={line} text={LINES[line]} /></AnimatePresence>
+              </button>
+              <div className="mt-4 flex gap-1.5">
+                {LINES.map((_, i) => <motion.span key={i} className="h-1 rounded-full bg-white" animate={{ width: i === line ? 18 : 6, opacity: i === line ? .9 : .25 }} />)}
+              </div>
+            </div>
+
+            <div className="w-full flex items-start justify-between px-4">
+              <RoundButton onClick={read} label="Почитать сайт"><ChevronDown size={28} /></RoundButton>
+              <RoundButton onClick={call} label="Позвонить сейчас" tone="go" ripple><Phone size={28} /></RoundButton>
+            </div>
+          </section>
+
+          <section ref={about} className="relative px-5 pb-16">
+            <div className="rounded-[28px] bg-white/[.04] border border-white/[.08] backdrop-blur p-6">
+              <span className="mono text-[11px] tracking-[.16em] text-[#94A3B8]">О НАС</span>
+              <h2 className="mt-3 text-[26px] leading-[1.15] font-semibold tracking-[-0.02em]">BestVisa — визы и загранпаспорта с 2013 года</h2>
+              <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+                <div><dt className="text-[12px] text-[#94A3B8]">клиентов</dt><dd className="mt-1 text-[22px] font-semibold">21 623</dd></div>
+                <div><dt className="text-[12px] text-[#94A3B8]">Яндекс Карты</dt><dd className="mt-1 text-[22px] font-semibold">5,0 ★</dd></div>
+                <div className="col-span-2"><dt className="text-[12px] text-[#94A3B8]">офис</dt><dd className="mt-1 text-[17px] font-medium">Москва, Тверская, 20/1</dd></div>
+              </dl>
+              <button onClick={() => scroller.current.scrollTo({ top: 0, behavior: 'smooth' })} className="mt-7 w-full h-12 rounded-2xl border border-white/10 text-[14px] font-medium flex items-center justify-center gap-2 active:scale-[.98] transition">
+                <ChevronUp size={16} />Вернуться к звонку
+              </button>
+            </div>
+          </section>
+        </div>
+        <AnimatePresence>{calling && <Connecting onCancel={() => setCalling(false)} />}</AnimatePresence>
+      </motion.div>
+      <p className="stand-note max-w-[390px] text-center text-[12px] leading-relaxed text-zinc-500">Концепт по промпту. «Анна», фото со стока и обещания во фразах («за три минуты», «без скриптов») — заглушки. Данные в карточке «О нас» — настоящие.</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
