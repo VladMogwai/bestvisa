@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Макет · Виза в Париж · BestVisa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Mockup of the mobile Paris visa page: photo, air, one accent colour, no decoration. */
+  :root { --ink: #0e0f13; --muted: #6b6e78; --line: #e7e7ea; --soft: #f5f5f7; --accent: #3a36e0; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.5 'Inter Tight', system-ui, -apple-system, sans-serif; letter-spacing: -0.005em; padding-bottom: 96px; }
+  a { color: inherit; }
+  .wrap { padding: 0 22px; }
+  .label { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  h2 { font-weight: 600; font-size: 32px; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 28px; }
+  section { padding: 80px 0 0; }
+  section.wrap { padding: 80px 22px 0; }
+
+  /* first screen */
+  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: #fff; padding: 0; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); animation: settle 2.4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 48%, rgba(0,0,0,.72) 100%); }
+  .brand { position: absolute; z-index: 1; top: calc(18px + env(safe-area-inset-top)); left: 22px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+  .hero__text { position: absolute; z-index: 1; left: 22px; right: 22px; bottom: calc(44px + env(safe-area-inset-bottom)); }
+  .hero .label { color: rgba(255,255,255,.75); }
+  .hero h1 { margin: 0 0 14px; font-weight: 600; font-size: 60px; line-height: .95; letter-spacing: -0.045em; }
+  .hero__facts { display: flex; gap: 22px; font-size: 17px; color: rgba(255,255,255,.9); }
+  .hero__facts b { display: block; font-size: 22px; font-weight: 600; color: #fff; letter-spacing: -0.02em; }
+  .hero__lead, .hero h1, .hero .label, .hero__facts { opacity: 0; transform: translateY(14px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  .hero .label { animation-delay: .5s; } .hero h1 { animation-delay: .65s; } .hero__facts { animation-delay: .85s; }
+  @keyframes settle { to { transform: scale(1); } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .intro { font-size: 22px; line-height: 1.35; letter-spacing: -0.015em; font-weight: 500; margin: 0; }
+  .intro span { color: var(--muted); }
+
+  /* what we need from you */
+  .need { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .need li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .need i { font-style: normal; color: var(--muted); font-size: 15px; width: 22px; flex: none; padding-top: 2px; }
+  .need small { display: block; color: var(--muted); font-size: 15px; margin-top: 2px; }
+
+  /* prices: swipe cards */
+  .cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 22px 8px; scrollbar-width: none; }
+  .cards::-webkit-scrollbar { display: none; }
+  .card { flex: 0 0 82%; scroll-snap-align: start; background: var(--soft); border-radius: 22px; padding: 24px 22px; display: flex; flex-direction: column; min-height: 330px; }
+  .card--main { background: var(--ink); color: #fff; }
+  .card h3 { margin: 0; font-size: 17px; font-weight: 500; }
+  .card .price { font-size: 40px; font-weight: 600; letter-spacing: -0.035em; margin: 6px 0 18px; }
+  .card ul { list-style: none; margin: 0 0 22px; padding: 0; font-size: 15px; display: grid; gap: 8px; }
+  .card li { padding-left: 18px; position: relative; } .card li::before { content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .45; }
+  .card .pick { margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; border: 1px solid currentColor; text-decoration: none; font-weight: 500; opacity: .9; }
+  .card--main .pick { background: #fff; color: var(--ink); border-color: #fff; opacity: 1; }
+  .note { color: var(--muted); font-size: 15px; margin: 16px 0 0; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 14px; } .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); } .dots span.on { background: var(--ink); }
+
+  /* steps */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { position: relative; padding: 0 0 30px 46px; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 500; }
+  .steps li::after { content: ''; position: absolute; left: 15px; top: 34px; bottom: 4px; width: 1px; background: var(--line); }
+  .steps li:last-child::after { display: none; }
+  .steps b { display: block; font-weight: 600; font-size: 19px; letter-spacing: -0.015em; }
+  .steps span { color: var(--muted); font-size: 16px; }
+
+  /* refusal */
+  .honest { background: var(--soft); border-radius: 22px; padding: 26px 22px; }
+  .honest p { margin: 0 0 14px; } .honest p:last-child { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* review */
+  blockquote { margin: 0; font-size: 22px; line-height: 1.35; letter-spacing: -0.015em; font-weight: 500; }
+  .who { color: var(--muted); font-size: 15px; margin-top: 16px; }
+
+  /* where */
+  .where img { width: 100%; height: 320px; object-fit: cover; border-radius: 22px; display: block; margin-bottom: 18px; }
+  .where p { margin: 0 0 4px; } .where .muted { color: var(--muted); font-size: 15px; }
+  .route { display: inline-block; margin-top: 16px; font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; }
+
+  footer { padding: 72px 22px 24px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  /* bottom bar: one main action */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: 10px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid rgba(0,0,0,.06); transform: translateY(110%); transition: transform .4s ease; }
+  .bar.on { transform: none; }
+  .bar a { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 17px; }
+  .bar .call { flex: 1; background: var(--accent); color: #fff; }
+  .bar .write { width: 56px; flex: none; background: var(--soft); }
+  .hero-call { position: absolute; z-index: 1; right: 22px; top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .hero img, .hero h1, .hero .label, .hero__facts { animation: none; opacity: 1; transform: none; } .reveal { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=1200&q=70&auto=format&fit=crop" alt="Эйфелева башня, Париж" />
+  <div class="brand">BestVisa</div>
+  <a class="hero-call" href="tel:+74950859997">Позвонить</a>
+  <div class="hero__text">
+    <p class="label">Шенгенская виза · Франция</p>
+    <h1>Виза<br />в Париж</h1>
+    <div class="hero__facts">
+      <div><b>от 9 900 ₽</b>наша работа</div>
+      <div><b>4–5 недель</b>срок</div>
+    </div>
+  </div>
+</header>
+
+<section class="wrap reveal">
+  <p class="intro">Соберём документы, запишем в визовый центр и подадим за вас. <span>Вы занимаетесь поездкой — бумаги на нас.</span></p>
+</section>
+
+<section class="wrap reveal">
+  <p class="label">От вас</p>
+  <h2>Четыре вещи —<br />остальное делаем мы</h2>
+  <ul class="need">
+    <li><i>01</i><div>Загранпаспорт<small>Действует 3 месяца после поездки, выдан не более 10 лет назад</small></div></li>
+    <li><i>02</i><div>Две фотографии<small>Цветные, на светлом фоне</small></div></li>
+    <li><i>03</i><div>Справка из банка<small>Подскажем, какая сумма нужна</small></div></li>
+    <li><i>04</i><div>Справка с работы<small>Если не работаете — скажем, чем заменить</small></div></li>
+  </ul>
+</section>
+
+<section class="reveal">
+  <div class="wrap"><p class="label">Стоимость</p><h2>Выберите, сколько<br />сделать за вас</h2></div>
+  <div class="cards" id="cards">
+    <article class="card"><h3>Подготовка документов</h3><p class="price">9 900 ₽</p>
+      <ul><li>Консультации на всех этапах</li><li>Анкета и формуляры</li><li>Бронь отеля и билетов</li><li>Страховка</li><li>Проверка финансовых документов</li></ul>
+      <a class="pick" href="#">Выбрать</a></article>
+    <article class="card"><h3>Запись на подачу</h3><p class="price">15 000 ₽</p>
+      <ul><li>Запишем на выбранные вами даты</li></ul>
+      <a class="pick" href="#">Выбрать</a></article>
+    <article class="card"><h3>Личная подача</h3><p class="price">24 900 ₽</p>
+      <ul><li>Всё из подготовки документов</li><li>Запись на ваши даты</li></ul>
+      <a class="pick" href="#">Выбрать</a></article>
+    <article class="card card--main"><h3>Подача без вас</h3><p class="price">55 000 ₽</p>
+      <ul><li>Всё из подготовки документов</li><li>Подаём документы сами</li><li>Вы только сдаёте отпечатки пальцев</li></ul>
+      <a class="pick" href="#">Выбрать</a></article>
+  </div>
+  <div class="dots" id="dots"><span class="on"></span><span></span><span></span><span></span></div>
+  <p class="note wrap">Консульский и сервисный сборы оплачиваются отдельно. Цены на 19.11.2026, оплата вперёд по договору.</p>
+</section>
+
+<section class="wrap reveal">
+  <p class="label">Как это проходит</p>
+  <h2>Три шага до визы</h2>
+  <ol class="steps">
+    <li><b>Консультация</b><span>В офисе на Тверской или по телефону. Скажем, какие документы нужны именно вам.</span></li>
+    <li><b>Документы и подача</b><span>Заполняем анкету, записываем в визовый центр, сопровождаем на подаче.</span></li>
+    <li><b>Виза у вас</b><span>Следим за готовностью. Паспорт с визой — в офисе или курьером.</span></li>
+  </ol>
+</section>
+
+<section class="wrap reveal">
+  <p class="label">Честно</p>
+  <div class="honest">
+    <p>Решение о визе принимает консульство — отказы бывают. Мы проверяем документы до подачи, чтобы снизить этот риск.</p>
+    <p>Если отказ случился из-за нашей ошибки — вернём деньги полностью.</p>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <p class="label">Отзыв</p>
+  <blockquote>«Оформляла здесь визу во Францию. Всё быстро и в срок. Записал на приём и сопровождал подачу документов в визовом центре. Огромная благодарность за спокойствие на каждом этапе.»</blockquote>
+  <p class="who">Елена М. · Яндекс Карты · 5,0 по 132 отзывам</p>
+</section>
+
+<section class="wrap reveal where">
+  <p class="label">Где мы</p>
+  <h2>Офис на Тверской</h2>
+  <img src="/shared/assets/images/office-facade.jpg" alt="Вход в бизнес-центр на Тверской" loading="lazy" />
+  <p>Москва, ул. Тверская, 20/1, офис 427</p>
+  <p class="muted">м. Тверская, Пушкинская, Чеховская · с 10:00 до 18:00</p>
+  <a class="route" href="https://yandex.ru/maps/org/42347843733" target="_blank" rel="noopener">Построить маршрут</a>
+</section>
+
+<footer>ИП Ковалевич В.Н., ИНН 741514422991, ОГРНИП 319745600207562. BestVisa — частное агентство, не государственный орган и не консульство.<br /><br />Макет для обсуждения. Фото Эйфелевой башни — Unsplash.</footer>
+
+<nav class="bar" id="bar">
+  <a class="call" href="tel:+74950859997">Позвонить</a>
+  <a class="write" href="https://t.me/bestvisasbot" aria-label="Написать в Телеграм">✉︎</a>
+</nav>
+
+<script>
+  // reveal on scroll, bottom bar after the first screen, dots under the price cards
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  const bar = document.getElementById('bar');
+  new IntersectionObserver(([e]) => bar.classList.toggle('on', !e.isIntersecting), { threshold: 0.2 }).observe(document.querySelector('.hero'));
+  const cards = document.getElementById('cards'), dots = [...document.querySelectorAll('#dots span')];
+  cards.addEventListener('scroll', () => {
+    const i = Math.round(cards.scrollLeft / (cards.firstElementChild.offsetWidth + 12));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  }, { passive: true });
+</script>
+</body>
+</html>
