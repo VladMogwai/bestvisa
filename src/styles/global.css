@@ -3112,9 +3112,4 @@ details.pp > summary.pp__title { cursor: pointer; }
   body:has(.mhome) .mbar__more summary { background: rgba(255, 255, 255, 0.1); color: #fff; }
   body:has(.mhome) .mbar__sheet { background: #161b26; border-color: rgba(255, 255, 255, 0.1); }
   body:has(.mhome) .mbar .mbar__sheet a { color: #fff; }
-  /* «Где мы» closes the dark phone home */
-  body:has(.mhome) .where { background: #0b0e14; color: #fff; padding-bottom: 120px; }
-  body:has(.mhome) .where h2 { color: #fff; font-size: 30px; letter-spacing: -0.03em; }
-  body:has(.mhome) .where__addr { color: #94a3b8; }
-  body:has(.mhome) .where__route { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: transparent; }
 }

@@ -51,7 +51,7 @@ const quoted = reviews.slice(0, 3);
     </details>
   </section>
 
-  <section class="mhome__screen">
+  <section class="mhome__screen mhome__screen--dusk">
     <p class="mhome__label">02 · Как это работает</p>
     <h2 class="mhome__title">Вы звоните, остальное на нас</h2>
     <ol class="mhome__steps">
@@ -59,7 +59,7 @@ const quoted = reviews.slice(0, 3);
     </ol>
   </section>
 
-  <section class="mhome__screen">
+  <section class="mhome__screen mhome__screen--dawn">
     <p class="mhome__label">03 · Если откажут</p>
     <h2 class="mhome__title">Честно о рисках</h2>
     <div class="mhome__risks">
@@ -67,7 +67,7 @@ const quoted = reviews.slice(0, 3);
     </div>
   </section>
 
-  <section class="mhome__screen">
+  <section class="mhome__screen mhome__screen--light">
     <p class="mhome__label">04 · Отзывы</p>
     <h2 class="mhome__title"><span class="mhome__stars">★★★★★</span> {company.rating.value} на Яндекс Картах</h2>
     <p class="mhome__sub">{company.rating.count} отзывов · данные на {company.rating.asOf}</p>
@@ -82,7 +82,7 @@ const quoted = reviews.slice(0, 3);
     <a class="mhome__link" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на Яндекс Картах →</a>
   </section>
 
-  <section class="mhome__screen mhome__screen--more">
+  <section class="mhome__screen mhome__screen--light mhome__screen--more">
     <button class="mhome__more" type="button" aria-expanded="false" data-more>Подробнее об услугах и компании</button>
   </section>
 </div>
@@ -105,7 +105,22 @@ const quoted = reviews.slice(0, 3);
 </script>
 
 <style>
+  /* the further down, the lighter: dark call screen -> dark navy -> a dawn into light grey -> white (the regular site) */
   .mhome { display: none; background: #0b0e14; color: #fff; }
+  .mhome__screen { background: linear-gradient(#0b0e14, #121723); }
+  .mhome__screen--dusk { background: linear-gradient(#121723, #1c2232); }
+  .mhome__screen--dawn { padding-top: 150px; background: linear-gradient(#1c2232 0, #5b6479 60px, #c9ced8 110px, #e9ecf1 150px, #eef0f4 100%); }
+  .mhome__screen--light { background: #f4f5f8; }
+  .mhome__screen--more { background: linear-gradient(#f4f5f8, #fff); }
+  .mhome__screen--dawn, .mhome__screen--light { color: #111827; }
+  .mhome__screen--dawn .mhome__title, .mhome__screen--light .mhome__title { color: #111827; }
+  .mhome__screen--dawn .mhome__label, .mhome__screen--light .mhome__label, .mhome__screen--light .mhome__sub { color: #64748b; }
+  .mhome__screen--dawn .mhome__risk, .mhome__screen--light .mhome__review { background: #fff; border-color: rgba(17, 24, 39, 0.06); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04); }
+  .mhome__screen--dawn .mhome__risk p { color: #4b5563; }
+  .mhome__screen--light .mhome__review p { color: #1f2937; }
+  .mhome__screen--light .mhome__review footer { color: #6b7280; }
+  .mhome__screen--light .mhome__link { color: #111827; text-decoration-color: rgba(17, 24, 39, 0.3); }
+  .mhome__screen--light .mhome__more { border-color: rgba(17, 24, 39, 0.16); color: #111827; }
   @media (max-width: 860px) { .mhome { display: block; } }
   .mhome__screen { padding: 64px 22px 8px; }
   .mhome__screen--more { padding: 48px 22px 56px; }
