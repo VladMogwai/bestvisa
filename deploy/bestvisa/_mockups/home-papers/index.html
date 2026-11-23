@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Макет · Главная · BestVisa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Mockup: three variants of the animated home message. ?v=1|2|3 */
+  :root { --ink: #0e0f13; --muted: #6b6e78; --line: #e7e7ea; --soft: #f5f5f7; --accent: #3a36e0; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.5 'Inter Tight', system-ui, -apple-system, sans-serif; }
+  a { color: inherit; }
+
+  .switch { position: fixed; z-index: 20; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .switch a { min-width: 36px; height: 30px; display: grid; place-items: center; border-radius: 999px; text-decoration: none; color: rgba(255,255,255,.7); font-size: 14px; font-weight: 600; }
+  .switch a.on { background: #fff; color: var(--ink); }
+
+  /* first screen */
+  .first { position: sticky; top: 0; height: 100svh; background: var(--ink); color: #fff; overflow: hidden; z-index: 0; }
+  .first__msg { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-58%); }
+  .brand { position: absolute; left: 24px; top: calc(16px + env(safe-area-inset-top)); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+  .big { margin: 0; font-weight: 700; font-size: clamp(40px, 11.6vw, 72px); line-height: .98; letter-spacing: -0.045em; }
+  .sub { margin: 22px 0 0; font-size: 19px; line-height: 1.4; color: rgba(255,255,255,.72); }
+  .after { position: absolute; left: 20px; right: 20px; bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; gap: 18px; justify-items: center; }
+  .call { width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; }
+  .hint { display: grid; justify-items: center; gap: 6px; color: rgba(255,255,255,.6); font-size: 14px; text-decoration: none; }
+  .hint i { width: 14px; height: 14px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(6px) rotate(45deg); } }
+  .after > * { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .after.on > * { opacity: 1; transform: none; }
+  .after.on > *:nth-child(2) { transition-delay: .35s; }
+
+  /* variant 1 — words come out of a blur, one line at a time */
+  .v1 .ln { display: block; }
+  .v1 .w { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(.25em); transition: opacity .7s ease, filter .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .v1 .w.on { opacity: 1; filter: none; transform: none; }
+  .v1 .accent { color: #9e9bff; }
+
+  /* variant 2 — one word changes in place, then settles */
+  .v2 .slot { display: inline-grid; vertical-align: top; overflow: hidden; height: 1.02em; }
+  .v2 .slot span { grid-area: 1 / 1; transform: translateY(110%); transition: transform .6s cubic-bezier(.7,0,.2,1); color: #9e9bff; white-space: nowrap; }
+  .v2 .slot span.on { transform: none; }
+  .v2 .slot span.out { transform: translateY(-110%); }
+  .v2 .tail { opacity: 0; transition: opacity .6s ease .1s; }
+  .v2 .tail.on { opacity: 1; }
+
+  /* variant 4 — quick Melt-like reveal */
+  .v4 .big { font-size: clamp(54px, 16vw, 96px); line-height: .92; letter-spacing: -0.05em; }
+  .v4 .w4 { display: inline-block; white-space: nowrap; }
+  .v4 .c4 { display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(.3em) scale(1.15); transition: opacity .45s ease, filter .5s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .v4.go .c4 { opacity: 1; filter: none; transform: none; }
+
+  /* variant 5 — the logo plane flies from the viewer into the depth, turns and lands where the call button opens */
+  .plane { position: absolute; left: 0; top: 0; width: 48px; height: 48px; z-index: 3; pointer-events: none; will-change: transform, filter; }
+  .v5after .call { transform: none !important; color: transparent; }
+  .v5after .call.lit { color: #fff; transition: color .35s ease !important; }
+  .v5after .hint { transition-delay: .2s !important; }
+
+  /* variant 6 — a heap of papers falls first; a tap sweeps them away and the plane takes off */
+  .sheetp { position: absolute; left: 0; top: 0; width: 64px; height: 86px; border-radius: 3px; background: #f3f2ee repeating-linear-gradient(transparent 0 9px, #d9d8d3 9px 10px) 0 22px / 100% calc(100% - 30px) no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,.45); z-index: 2; pointer-events: none; }
+  .sheetp::before { content: ''; position: absolute; left: 8px; top: 8px; width: 40%; height: 6px; border-radius: 2px; background: #3a36e0; opacity: .8; }
+  .tap { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; padding: 14px 22px; border-radius: 999px; background: rgba(14,15,19,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .tap.on { opacity: 1; animation: tap 1.6s ease-in-out infinite; }
+  @keyframes tap { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
+
+  /* variant 3 — chores appear and get crossed out, then the answer */
+  .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .v3 .chores li { position: relative; width: max-content; max-width: 100%; opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease, color .4s ease .5s; }
+  .v3 .chores li.on { opacity: 1; transform: none; }
+  .v3 .chores li::after { content: ''; position: absolute; left: -2px; right: -2px; top: 54%; height: 4px; border-radius: 2px; background: #9e9bff; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.7,0,.2,1); }
+  .v3 .chores li.cut::after { transform: scaleX(1); }
+  .v3 .chores li.cut { color: rgba(255,255,255,.35); }
+  .v3 .answer { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; margin-top: 18px; }
+  .v3 .answer.on { opacity: 1; transform: none; }
+
+  /* details: a lighter transition — the first screen dims and recedes as the sheet slides over it */
+  .sheet { position: relative; z-index: 1; background: #fff; border-radius: 26px 26px 0 0; margin-top: 0; padding: 34px 24px 120px; box-shadow: 0 -12px 40px rgba(0,0,0,.25); }
+  .label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h2 { margin: 0 0 22px; font-weight: 600; font-size: 30px; line-height: 1.08; letter-spacing: -0.03em; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 56px; }
+  .tile { background: var(--soft); border-radius: 20px; padding: 18px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
+  .tile b { font-weight: 600; font-size: 18px; letter-spacing: -0.02em; } .tile span { color: var(--muted); font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 56px; }
+  .facts div { border-top: 1px solid var(--line); padding-top: 12px; } .facts b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.03em; } .facts span { color: var(--muted); font-size: 13px; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal, .after > *, .v1 .w, .v3 li, .v3 .answer, .v2 .tail { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="first" id="first">
+  <div class="brand">BestVisa</div>
+  <div class="first__msg" id="msg"></div>
+  <div class="after" id="after">
+    <a class="call" href="tel:+74950859997">Позвонить</a>
+    <a class="hint" href="#details">Листайте, если хотите подробнее<i></i></a>
+  </div>
+</header>
+
+<main class="sheet" id="details">
+  <p class="label reveal">Что делаем</p>
+  <h2 class="reveal">Выберите, с чем помочь</h2>
+  <div class="tiles">
+    <a class="tile reveal" href="#"><b>Шенген</b><span>от 9 900 ₽</span></a>
+    <a class="tile reveal" href="#"><b>Япония</b><span>от 5 900 ₽</span></a>
+    <a class="tile reveal" href="#"><b>США</b><span>запись и анкета</span></a>
+    <a class="tile reveal" href="#"><b>Загранпаспорт</b><span>срочно и обычный</span></a>
+  </div>
+  <p class="label reveal">О нас</p>
+  <div class="facts reveal">
+    <div><b>2013</b><span>работаем с</span></div>
+    <div><b>21 623</b><span>клиента</span></div>
+    <div><b>5,0</b><span>Яндекс Карты</span></div>
+  </div>
+  <p class="label reveal">Дальше на странице</p>
+  <h2 class="reveal">Цены, шаги, отзывы, где мы</h2>
+</main>
+
+<script>
+  const v = Math.min(6, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 6)) && 6;
+  const msg = document.getElementById('msg'), after = document.getElementById('after');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const showAfter = () => after.classList.add('on');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  async function variant1() {
+    msg.className = 'first__msg v1';
+    const lines = ['Визы и', 'загранпаспорта', '<span class="accent">без нервов</span>'];
+    msg.innerHTML = '<p class="big">' + lines.map((l) => '<span class="ln">' + l.replace(/(<[^>]+>)|([^\s<]+)/g, (m, tag, word) => tag || '<span class="w">' + word + '</span>') + '</span>').join('') + '</p><p class="sub">Документы, запись, подача — делаем за вас.</p>';
+    const sub = msg.querySelector('.sub'); sub.style.opacity = 0; sub.style.transition = 'opacity .8s ease';
+    for (const w of msg.querySelectorAll('.w')) { await wait(260); w.classList.add('on'); }
+    await wait(600); sub.style.opacity = 1;
+    await wait(900); showAfter();
+  }
+
+  async function variant2() {
+    msg.className = 'first__msg v2';
+    const words = ['в Японию', 'в Италию', 'в США', 'во Францию', 'в Таиланд'];
+    msg.innerHTML = '<p class="big">Визу<br><span class="slot">' + words.map((w) => '<span>' + w + '</span>').join('') + '</span><br><span class="tail">сделаем за вас</span></p><p class="sub" style="opacity:0;transition:opacity .8s ease">С 2013 года. 21 623 клиента.</p>';
+    const items = [...msg.querySelectorAll('.slot span')];
+    for (let i = 0; i < items.length; i++) {
+      if (i) items[i - 1].classList.replace('on', 'out');
+      items[i].classList.add('on');
+      if (i === 1) msg.querySelector('.tail').classList.add('on');
+      await wait(1100);
+    }
+    msg.querySelector('.sub').style.opacity = 1;
+    await wait(700); showAfter();
+    // keep the words turning slowly after the button is shown
+    let i = items.length - 1;
+    setInterval(() => { items.forEach((s) => s.classList.remove('out')); items[i].classList.replace('on', 'out'); i = (i + 1) % items.length; items[i].classList.remove('out'); items[i].classList.add('on'); }, 2200);
+  }
+
+  async function variant3() {
+    msg.className = 'first__msg v3';
+    msg.innerHTML = '<ul class="chores big"><li>Анкеты</li><li>Справки</li><li>Запись</li><li>Очереди</li></ul><p class="big answer">Это всё на нас</p>';
+    const li = [...msg.querySelectorAll('li')];
+    for (const l of li) { await wait(380); l.classList.add('on'); }
+    for (const l of li) { await wait(420); l.classList.add('cut'); }
+    await wait(600); msg.querySelector('.answer').classList.add('on');
+    await wait(1000); showAfter();
+  }
+
+  // variant 4 — Melt-style: the whole phrase comes out of a blur letter by letter in about a second
+  async function variant4(noAfter) {
+    msg.className = 'first__msg v4';
+    msg.innerHTML = '<p class="big">' + 'Визы и паспорта без нервов'.split(' ').map((w) => '<span class="w4">' + [...w].map((c) => '<span class="c4">' + c + '</span>').join('') + '</span>').join(' ') + '</p>';
+    const cs = [...msg.querySelectorAll('.c4')];
+    cs.forEach((c, i) => (c.style.transitionDelay = i * 28 + 'ms'));
+    requestAnimationFrame(() => msg.classList.add('go'));
+    await wait(cs.length * 28 + 500);
+    if (!noAfter) showAfter();
+  }
+
+  // variant 5 — the plane leaves from the viewer (big, close), shrinks into the depth, turns and dives into the call button
+  async function variant5() {
+    const first = document.getElementById('first'), call = after.querySelector('.call');
+    after.classList.add('v5after');
+    const plane = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    plane.setAttribute('viewBox', '0 0 80 80');
+    plane.setAttribute('class', 'plane');
+    plane.innerHTML = '<path d="M4 36L76 4 54 74 36 50z" fill="#3a36e0"/><path d="M36 50L76 4 26 42z" fill="#ff7a55"/><path d="M36 50l-4 22 12-14z" fill="#3a36e0"/>';
+    first.append(plane);
+    const W = first.clientWidth, H = first.clientHeight;
+    const bx = after.offsetLeft + call.offsetLeft + call.offsetWidth / 2, by = after.offsetTop + call.offsetTop + call.offsetHeight / 2;
+    // [x, y, scale]: from the viewer -> away up-right -> turn over the top -> down the left -> into the button
+    const P = [[W * .5, H * 1.15, 9], [W * .6, H * .62, 3], [W * .8, H * .22, .8], [W * .62, H * .07, .45], [W * .25, H * .16, .5], [W * .16, H * .52, .65], [W * .2, by, .8], [bx, by, .9]];
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    const at = (u) => {
+      const n = P.length - 1, f = Math.min(n - 1e-6, u * n), i = Math.floor(f), t = f - i;
+      const q = (k) => P[Math.max(0, Math.min(n, k))];
+      return [0, 1, 2].map((j) => cr(q(i - 1)[j], q(i)[j], q(i + 1)[j], q(i + 2)[j], t));
+    };
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const DUR = 2300;
+    setTimeout(() => variant4(true), 700);
+    await new Promise((done) => {
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / DUR), u = ease(k);
+        const [x, y, s] = at(u), [x2, y2] = at(Math.min(1, u + 0.01));
+        const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 45;
+        plane.style.transform = `translate(${x - 24}px, ${y - 24}px) rotate(${ang}deg) scale(${s})`;
+        plane.style.filter = s > 2 ? `blur(${(s - 2) * 0.8}px)` : '';
+        if (k < 1) return requestAnimationFrame(step);
+        done();
+      };
+      requestAnimationFrame(step);
+    });
+    // the plane becomes the button: its silhouette turns into the clip of the button, which unfolds to the full pill
+    const [, , s] = at(1), [xa, ya] = at(0.99);
+    const ang = (Math.atan2(by - ya, bx - xa) * 180 / Math.PI + 45) * Math.PI / 180;
+    const w = call.offsetWidth, h = call.offsetHeight, k = 48 / 80 * s;
+    const pts = [[4, 36], [76, 4], [54, 74], [36, 50]].map(([px, py]) => {
+      const dx = (px - 40) * k, dy = (py - 40) * k;
+      return [w / 2 + dx * Math.cos(ang) - dy * Math.sin(ang), h / 2 + dx * Math.sin(ang) + dy * Math.cos(ang)];
+    });
+    const corners = [[0, 0], [w, 0], [w, h], [0, h]];
+    // pair each plane point with a corner so the shape opens without twisting
+    let best = 0, bestD = Infinity;
+    for (let o = 0; o < 4; o++) { const d = pts.reduce((a, q, i) => a + Math.hypot(q[0] - corners[(i + o) % 4][0], q[1] - corners[(i + o) % 4][1]), 0); if (d < bestD) { bestD = d; best = o; } }
+    const poly = (a) => 'polygon(' + a.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
+    call.style.transition = 'none';
+    call.style.clipPath = poly(pts);
+    call.style.opacity = 1;
+    plane.remove();
+    call.offsetWidth;
+    call.style.transition = 'clip-path .5s cubic-bezier(.6,0,.2,1)';
+    call.style.clipPath = poly(pts.map((_, i) => corners[(i + best) % 4]));
+    await wait(420);
+    call.classList.add('lit');
+    showAfter();
+    await wait(400);
+    call.style.clipPath = '';
+  }
+
+  // variant 6 — the chores: lots of papers fall and pile up; a tap sweeps them to the viewer and the plane takes off from there
+  async function variant6() {
+    const first = document.getElementById('first');
+    const W = first.clientWidth, H = first.clientHeight, N = 28, rnd = (a, b) => a + Math.random() * (b - a);
+    const sheets = [];
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement('div');
+      el.className = 'sheetp';
+      const sc = rnd(.75, 1.2), x = rnd(-20, W - 44), y = rnd(H * .3, H * .9), r0 = rnd(-60, 60), r1 = rnd(-35, 35);
+      el.style.transform = `translate(${x}px, -140px) rotate(${r0}deg) scale(${sc})`;
+      first.append(el);
+      el.animate([
+        { transform: `translate(${x + rnd(-40, 40)}px, -140px) rotate(${r0}deg) scale(${sc})` },
+        { transform: `translate(${x + rnd(-25, 25)}px, ${y * .6}px) rotate(${(r0 + r1) / 2}deg) scale(${sc})`, offset: .6 },
+        { transform: `translate(${x}px, ${y}px) rotate(${r1}deg) scale(${sc})` },
+      ], { duration: rnd(1000, 1500), delay: i * 55, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+      sheets.push({ el, x, y, r1, sc });
+    }
+    const tap = document.createElement('div');
+    tap.className = 'tap';
+    tap.textContent = 'Знакомо? Нажмите — разберёмся';
+    first.append(tap);
+    await wait(N * 55 + 1200);
+    tap.classList.add('on');
+    await new Promise((go) => first.addEventListener('click', function h(e) { if (e.target.closest('.switch')) return; first.removeEventListener('click', h); go(); }));
+    tap.remove();
+    // the whole pile is swept down to the viewer, where the plane will come from
+    sheets.forEach((s, i) => s.el.animate([
+      { transform: `translate(${s.x}px, ${s.y}px) rotate(${s.r1}deg) scale(${s.sc})` },
+      { transform: `translate(${W / 2 - 32}px, ${H * 1.15}px) rotate(${s.r1 + rnd(-200, 200)}deg) scale(.2)`, opacity: 0 },
+    ], { duration: 520, delay: i * 12, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }));
+    await wait(450);
+    setTimeout(() => sheets.forEach((s) => s.el.remove()), 600);
+    await variant5();
+  }
+
+  (async () => {
+    await wait(350);
+    if (reduce) { /* no motion: show the final state */ }
+    await [variant1, variant2, variant3, variant4, variant5, variant6][v - 1]();
+  })();
+
+  // lighter scroll transition: the first screen dims and shrinks a little as the sheet comes over it
+  const first = document.getElementById('first');
+  addEventListener('scroll', () => {
+    const k = Math.min(1, scrollY / innerHeight);
+    first.style.transform = `scale(${1 - k * 0.06})`;
+    first.style.opacity = String(1 - k * 0.5);
+  }, { passive: true });
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.2 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
