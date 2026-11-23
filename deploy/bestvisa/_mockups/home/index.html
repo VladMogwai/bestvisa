@@ -55,6 +55,12 @@
   .v4 .c4 { display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(.3em) scale(1.15); transition: opacity .45s ease, filter .5s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
   .v4.go .c4 { opacity: 1; filter: none; transform: none; }
 
+  /* variant 5 — the logo plane flies from the viewer into the depth, turns and lands where the call button opens */
+  .plane { position: absolute; left: 0; top: 0; width: 48px; height: 48px; z-index: 3; pointer-events: none; will-change: transform, filter; }
+  .v5after .call { transform: scale(.1); opacity: 0; transition: transform .55s cubic-bezier(.2,1.3,.3,1), opacity .25s ease; }
+  .v5after.on .call { transform: none; opacity: 1; }
+  .v5after .hint { transition-delay: .45s !important; }
+
   /* variant 3 — chores appear and get crossed out, then the answer */
   .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .v3 .chores li { position: relative; width: max-content; max-width: 100%; opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease, color .4s ease .5s; }
@@ -81,7 +87,7 @@
 </head>
 <body>
 
-<nav class="switch" aria-label="Варианты"><a href="?v=4">4</a><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
+<nav class="switch" aria-label="Варианты"><a href="?v=5">5</a><a href="?v=4">4</a><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
 
 <header class="first" id="first">
   <div class="brand">BestVisa</div>
@@ -112,7 +118,7 @@
 </main>
 
 <script>
-  const v = Math.min(4, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 4));
+  const v = Math.min(5, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 5));
   document.querySelector(`.switch a[href="?v=${v}"]`).classList.add('on');
   const msg = document.getElementById('msg'), after = document.getElementById('after');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -158,20 +164,61 @@
   }
 
   // variant 4 — Melt-style: the whole phrase comes out of a blur letter by letter in about a second
-  async function variant4() {
+  async function variant4(noAfter) {
     msg.className = 'first__msg v4';
     msg.innerHTML = '<p class="big">' + 'Визы и паспорта без нервов'.split(' ').map((w) => '<span class="w4">' + [...w].map((c) => '<span class="c4">' + c + '</span>').join('') + '</span>').join(' ') + '</p>';
     const cs = [...msg.querySelectorAll('.c4')];
     cs.forEach((c, i) => (c.style.transitionDelay = i * 28 + 'ms'));
     requestAnimationFrame(() => msg.classList.add('go'));
     await wait(cs.length * 28 + 500);
+    if (!noAfter) showAfter();
+  }
+
+  // variant 5 — the plane leaves from the viewer (big, close), shrinks into the depth, turns and dives into the call button
+  async function variant5() {
+    const first = document.getElementById('first'), call = after.querySelector('.call');
+    after.classList.add('v5after');
+    const plane = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    plane.setAttribute('viewBox', '0 0 80 80');
+    plane.setAttribute('class', 'plane');
+    plane.innerHTML = '<path d="M4 36L76 4 54 74 36 50z" fill="#fff"/><path d="M36 50L76 4 26 42z" fill="#ff7a55"/><path d="M36 50l-4 22 12-14z" fill="#fff"/>';
+    first.append(plane);
+    const W = first.clientWidth, H = first.clientHeight;
+    const bx = after.offsetLeft + call.offsetLeft + call.offsetWidth / 2, by = after.offsetTop + call.offsetTop + call.offsetHeight / 2;
+    // [x, y, scale]: from the viewer -> away up-right -> turn over the top -> down the left -> into the button
+    const P = [[W * .5, H * 1.15, 9], [W * .6, H * .62, 3], [W * .8, H * .22, .8], [W * .62, H * .07, .45], [W * .25, H * .16, .5], [W * .16, H * .5, .65], [bx, by, .9]];
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    const at = (u) => {
+      const n = P.length - 1, f = Math.min(n - 1e-6, u * n), i = Math.floor(f), t = f - i;
+      const q = (k) => P[Math.max(0, Math.min(n, k))];
+      return [0, 1, 2].map((j) => cr(q(i - 1)[j], q(i)[j], q(i + 1)[j], q(i + 2)[j], t));
+    };
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const DUR = 2300;
+    setTimeout(() => variant4(true), 700);
+    await new Promise((done) => {
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / DUR), u = ease(k);
+        const [x, y, s] = at(u), [x2, y2] = at(Math.min(1, u + 0.01));
+        const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 45;
+        plane.style.transform = `translate(${x - 24}px, ${y - 24}px) rotate(${ang}deg) scale(${s})`;
+        plane.style.filter = s > 2 ? `blur(${(s - 2) * 0.8}px)` : '';
+        if (k < 1) return requestAnimationFrame(step);
+        done();
+      };
+      requestAnimationFrame(step);
+    });
     showAfter();
+    plane.style.transition = 'opacity .2s ease, transform .3s ease';
+    plane.style.opacity = 0;
+    await wait(300); plane.remove();
   }
 
   (async () => {
     await wait(350);
     if (reduce) { /* no motion: show the final state */ }
-    await [variant1, variant2, variant3, variant4][v - 1]();
+    await [variant1, variant2, variant3, variant4, variant5][v - 1]();
   })();
 
   // lighter scroll transition: the first screen dims and shrinks a little as the sheet comes over it
