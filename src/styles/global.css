@@ -2926,7 +2926,9 @@ details.pp > summary.pp__title { cursor: pointer; }
   [data-site="bestvisa"] details > summary { min-height: 52px; display: flex; align-items: center; }
   [data-site="bestvisa"] .pp__rows a { min-height: 48px; }
   [data-site="bestvisa"] .chip { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 14px; }
-  [data-site="bestvisa"] body { padding-bottom: 84px; }
+  /* room for the contact bar lives inside the dark footer, not as a white strip below it */
+  [data-site="bestvisa"] body { padding-bottom: 0; }
+  [data-site="bestvisa"] .footer { padding-bottom: 84px; }
 }
 @media (max-width: 860px) {
   [data-site="bestvisa"] .burger { width: 48px; height: 48px; }
@@ -3107,6 +3109,8 @@ details.pp > summary.pp__title { cursor: pointer; }
   .hero--desktop .strip, .hero--desktop .hero__photo, .hero--desktop .hero__panel > :not(h1) { display: none !important; }
   /* phones: the regular home blocks open from the "Подробнее" button of MobileHome */
   .home-rest:not(.is-open) { display: none; }
+  /* the page canvas (overscroll, edges around the page) is dark on the phone home, not white */
+  html:has(.mhome) { background: #0b0e14; }
   /* the contact bar follows the dark phone home */
   body:has(.mhome) .mbar { background: rgba(11, 14, 20, 0.86); border-top-color: rgba(255, 255, 255, 0.08); }
   body:has(.mhome) .mbar__more summary { background: rgba(255, 255, 255, 0.1); color: #fff; }
