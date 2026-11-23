@@ -2856,8 +2856,10 @@ html:not(.js) .header__nav a,
   /* phone and messengers are already in the sticky bar */
   .lean #zayavka .cta__contacts { display: none; }
 }
-[data-site="bestvisa"] .mbar { transition: transform 0.25s ease; }
-[data-site="bestvisa"] .mbar.is-waiting { transform: translateY(110%); }
+[data-site="bestvisa"] .mbar { transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s; }
+/* in-app browsers (Telegram on iOS) draw the page under their translucent toolbar: a bar only slid down still
+   shows through it, so the waiting bar is also made invisible and untappable */
+[data-site="bestvisa"] .mbar.is-waiting { transform: translateY(110%); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s 0.25s; }
 
 /* ---------- bestvisa: mobile rules — one main action, short first screen, each block about one screen ---------- */
 [data-site="bestvisa"] .mbar.is-over-form { transform: translateY(110%); }
