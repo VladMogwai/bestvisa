@@ -61,6 +61,13 @@
   .v5after .call.label { color: #fff; transition: color .35s ease !important; }
   .v5after .hint { transition-delay: .2s !important; }
 
+  /* variant 6 — a heap of papers falls first; a tap sweeps them away and the plane takes off */
+  .sheetp { position: absolute; left: 0; top: 0; width: 64px; height: 86px; border-radius: 3px; background: #f3f2ee repeating-linear-gradient(transparent 0 9px, #d9d8d3 9px 10px) 0 22px / 100% calc(100% - 30px) no-repeat; box-shadow: 0 6px 18px rgba(0,0,0,.45); z-index: 2; pointer-events: none; }
+  .sheetp::before { content: ''; position: absolute; left: 8px; top: 8px; width: 40%; height: 6px; border-radius: 2px; background: #3a36e0; opacity: .8; }
+  .tap { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4; padding: 14px 22px; border-radius: 999px; background: rgba(14,15,19,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .tap.on { opacity: 1; animation: tap 1.6s ease-in-out infinite; }
+  @keyframes tap { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
+
   /* variant 3 — chores appear and get crossed out, then the answer */
   .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .v3 .chores li { position: relative; width: max-content; max-width: 100%; opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease, color .4s ease .5s; }
@@ -87,7 +94,7 @@
 </head>
 <body>
 
-<nav class="switch" aria-label="Варианты"><a href="?v=5">5</a><a href="?v=4">4</a><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
+<nav class="switch" aria-label="Варианты"><a href="?v=6">6</a><a href="?v=5">5</a><a href="?v=4">4</a><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
 
 <header class="first" id="first">
   <div class="brand">BestVisa</div>
@@ -118,7 +125,7 @@
 </main>
 
 <script>
-  const v = Math.min(5, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 5));
+  const v = Math.min(6, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 6));
   document.querySelector(`.switch a[href="?v=${v}"]`).classList.add('on');
   const msg = document.getElementById('msg'), after = document.getElementById('after');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -236,10 +243,46 @@
     call.style.clipPath = '';
   }
 
+  // variant 6 — the chores: lots of papers fall and pile up; a tap sweeps them to the viewer and the plane takes off from there
+  async function variant6() {
+    const first = document.getElementById('first');
+    const W = first.clientWidth, H = first.clientHeight, N = 28, rnd = (a, b) => a + Math.random() * (b - a);
+    const sheets = [];
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement('div');
+      el.className = 'sheetp';
+      const sc = rnd(.75, 1.2), x = rnd(-20, W - 44), y = rnd(H * .3, H * .9), r0 = rnd(-60, 60), r1 = rnd(-35, 35);
+      el.style.transform = `translate(${x}px, -140px) rotate(${r0}deg) scale(${sc})`;
+      first.append(el);
+      el.animate([
+        { transform: `translate(${x + rnd(-40, 40)}px, -140px) rotate(${r0}deg) scale(${sc})` },
+        { transform: `translate(${x + rnd(-25, 25)}px, ${y * .6}px) rotate(${(r0 + r1) / 2}deg) scale(${sc})`, offset: .6 },
+        { transform: `translate(${x}px, ${y}px) rotate(${r1}deg) scale(${sc})` },
+      ], { duration: rnd(1000, 1500), delay: i * 55, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+      sheets.push({ el, x, y, r1, sc });
+    }
+    const tap = document.createElement('div');
+    tap.className = 'tap';
+    tap.textContent = 'Знакомо? Нажмите — разберёмся';
+    first.append(tap);
+    await wait(N * 55 + 1200);
+    tap.classList.add('on');
+    await new Promise((go) => first.addEventListener('click', function h(e) { if (e.target.closest('.switch')) return; first.removeEventListener('click', h); go(); }));
+    tap.remove();
+    // the whole pile is swept down to the viewer, where the plane will come from
+    sheets.forEach((s, i) => s.el.animate([
+      { transform: `translate(${s.x}px, ${s.y}px) rotate(${s.r1}deg) scale(${s.sc})` },
+      { transform: `translate(${W / 2 - 32}px, ${H * 1.15}px) rotate(${s.r1 + rnd(-200, 200)}deg) scale(.2)`, opacity: 0 },
+    ], { duration: 520, delay: i * 12, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }));
+    await wait(450);
+    setTimeout(() => sheets.forEach((s) => s.el.remove()), 600);
+    await variant5();
+  }
+
   (async () => {
     await wait(350);
     if (reduce) { /* no motion: show the final state */ }
-    await [variant1, variant2, variant3, variant4, variant5][v - 1]();
+    await [variant1, variant2, variant3, variant4, variant5, variant6][v - 1]();
   })();
 
   // lighter scroll transition: the first screen dims and shrinks a little as the sheet comes over it
