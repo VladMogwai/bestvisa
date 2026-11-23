@@ -302,15 +302,31 @@ test('rating pill always shows the Yandex mark, never a country flag', () => {
   assert.equal($('.hero .trust .hero__flag').length, 0);
 });
 
-test('home first screen: black, soft shapes, one huge word, one line, one call button', () => {
+test('home first screen on desktop: the regular hero as on visabest.pro (form, photo badge, features strip), the only h1', () => {
   const $ = load('/');
-  const n = $('.neon');
-  assert.equal(n.length, 1);
-  assert.equal(n.find('.neon__blob').length, 3);
-  assert.ok(n.find('h1').hasClass('sr-only'));
-  assert.equal(n.find('.neon__word').text().replace(/\u00a0/g, ' ').trim(), 'Визыи загран');
-  assert.equal(n.find('.neon__line').text().trim(), 'Позвоните — остальное сделаем мы');
-  assert.equal(n.find('a[href^="tel:"].btn').length, 1);
-  assert.equal(n.find('.btn').length, 1);
+  const h = $('.hero.hero--desktop');
+  assert.equal(h.length, 1);
   assert.equal($('h1').length, 1);
+  assert.equal(h.find('h1').length, 1);
+  assert.equal(h.find('.hero__form form').length, 1);
+  assert.equal(h.find('.hero__badge').length, 1);
+  assert.ok(h.find('.strip__list li').length >= 4);
+  assert.match(h.find('.trust').text(), /5,0 по \d+ отзывам на Яндекс Картах/);
+  assert.equal($('.neon').length, 0);
+});
+
+test('home first screen on phones: an incoming call with real facts only, a tel: call and a read-on button', () => {
+  const $ = load('/');
+  const c = $('.callhero');
+  assert.equal(c.length, 1);
+  assert.equal(c.find('.callhero__bars span').length, 16);
+  const lines = c.find('.callhero__line').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
+  assert.equal(lines.length, 3);
+  assert.match(lines[2], /с 2013 года\. 21 623 клиента/);
+  assert.equal(c.find('.callhero__line.is-on').length, 1);
+  assert.equal(c.find('.callhero__actions a[href="tel:+74950859997"][data-goal="click_phone"]').length, 1);
+  assert.equal(c.find('[data-read]').length, 1);
+  // no made-up person: the expert is shown as BestVisa, not as a named stranger
+  assert.doesNotMatch(c.text(), /Анна/);
+  assert.equal(c.find('img').length, 0);
 });
