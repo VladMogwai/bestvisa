@@ -1,7 +1,8 @@
 ---
-// bestvisa «Где мы»: the address, the satellite flight to the building and a route link.
+// bestvisa «Где мы»: the address, our facade photo with the entrance mark and a route link (opens Yandex Maps).
+// The satellite flight to the building runs on staging only: production needs no map keys, limits or licences.
 import MapBackground from './MapBackground.astro';
-import { company } from '../data/site.js';
+import { company, IS_PREVIEW } from '../data/site.js';
 ---
 
 <section class="section where" id="where">
@@ -9,7 +10,7 @@ import { company } from '../data/site.js';
     <h2>Где мы</h2>
     <p class="where__addr">{company.address}<br />м. {company.metro.join(', ')}</p>
   </div>
-  <div class="where__map"><MapBackground /></div>
+  <div class="where__map"><MapBackground flight={IS_PREVIEW} /></div>
   <div class="wrap">
     <a class="btn btn--light where__route" href={`https://yandex.ru/maps/org/${company.yandexOrgId}`} target="_blank" rel="noopener">Построить маршрут</a>
   </div>

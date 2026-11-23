@@ -2,6 +2,11 @@
 // bestvisa «Где мы»: a satellite flight from Moscow to the office building, played when the block comes into view.
 // MapLibre GL + satellite imagery (Esri World Imagery; production use needs a free Esri key or another imagery source). If they fail to load, the brand-blue background stays.
 import { existsSync } from 'node:fs';
+interface Props {
+  /** false: no map at all, just the facade photo with the entrance mark (production) */
+  flight?: boolean;
+}
+const { flight = true } = Astro.props;
 const OFFICE = { lat: '55.76655', lon: '37.60300' };
 // Final frames (our own photos, not a map provider's panorama):
 //   office-facade.jpg   — the building front with the entrance, portrait
@@ -13,17 +18,40 @@ const facade = has('office-facade.jpg') ? IMG + 'office-facade.jpg' : import.met
 const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.jpg' : null;
 ---
 
-<div class="mapbg" data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
-  <div class="mapbg__map"></div>
-  {facade && <img class="mapbg__photo" data-shot="facade" data-src={facade} alt="" />}
+<div class:list={['mapbg', { 'mapbg--static is-ready': !flight }]} data-lat={OFFICE.lat} data-lon={OFFICE.lon} aria-hidden="true">
+  {flight && <div class="mapbg__map"></div>}
+  {facade && (flight ? <img class="mapbg__photo" data-shot="facade" data-src={facade} alt="" /> : <img class="mapbg__photo" data-shot="facade" src={facade} alt="" loading="lazy" decoding="async" />)}
   {entrance && <img class="mapbg__photo" data-shot="entrance" data-src={entrance} alt="" />}
   {facade && <div class="mapbg__door" data-x="0.545" data-y="0.745"><b></b><span>Вход здесь<small>бизнес-центр, офис 427</small></span></div>}
   <div class="mapbg__tint"></div>
 </div>
 
+{!flight && (
+  <script is:inline>
+    // static «Где мы»: the entrance mark sits on the door in the photo, which is cropped to cover the box
+    (() => {
+      const box = document.querySelector('.mapbg--static');
+      const photo = box && box.querySelector('.mapbg__photo');
+      const mark = box && box.querySelector('.mapbg__door');
+      if (!photo || !mark) return;
+      const place = () => {
+        const r = box.getBoundingClientRect();
+        const nw = photo.naturalWidth || 853, nh = photo.naturalHeight || 1280;
+        const sc = Math.max(r.width / nw, r.height / nh);
+        const ox = (r.width - nw * sc) * 0.56, oy = r.height - nh * sc;
+        mark.style.left = ox + nw * sc * Number(mark.dataset.x) + 'px';
+        mark.style.top = oy + nh * sc * Number(mark.dataset.y) + 'px';
+      };
+      if (photo.complete) place(); else photo.addEventListener('load', place);
+      addEventListener('resize', place);
+    })();
+  </script>
+)}
+
+{flight && (
 <script is:inline>
   (() => {
-    const box = document.querySelector('.mapbg');
+    const box = document.querySelector('.mapbg:not(.mapbg--static)');
     const zone = box && box.closest('#where');
     // ?cam — camera tuning mode: only the map and the scroll transition, plus a readout of the camera.
     const cam = new URLSearchParams(location.search).has('cam');
@@ -192,3 +220,4 @@ const entrance = facade && has('office-entrance.jpg') ? IMG + 'office-entrance.j
     document.head.append(js);
   })();
 </script>
+)}

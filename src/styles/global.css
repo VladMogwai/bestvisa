@@ -3024,6 +3024,9 @@ details.pp > summary.pp__title { cursor: pointer; }
 .where__map { position: relative; height: 72svh; max-height: 640px; margin: 0 16px 16px; border-radius: 24px; overflow: hidden; background: #0b0d1c; }
 .where .mapbg { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
 .where .mapbg.is-ready { opacity: 1; }
+/* production «Где мы»: just the facade photo with the entrance mark, no map */
+.mapbg--static .mapbg__photo { opacity: 1; }
+.mapbg--static .mapbg__door { opacity: 1; }
 .mapbg__map, .mapbg__tint { position: absolute; inset: 0; }
 .mapbg .mapbg__map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .where .mapbg__tint { display: none; }
