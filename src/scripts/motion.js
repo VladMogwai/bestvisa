@@ -100,12 +100,22 @@ document.querySelectorAll('[data-odometer]').forEach((el) => {
 // bestvisa: the bottom contact bar appears once the first-screen buttons are scrolled away (no duplicate buttons).
 const bar = document.querySelector('.mbar[data-after-hero]');
 // the bar stays away while the first-screen buttons are on screen
-// bestvisa home has two first screens (call screen on phones, regular hero on desktop): watch the one that is shown
-const heroActions = [...document.querySelectorAll('.callhero__actions, .hero-actions')].find((el) => el.offsetParent !== null);
+// bestvisa home has two first screens (call screen on phones, regular hero on desktop). Which one is shown can change
+// with the window width, so the check runs on every scroll and resize, not once at load.
 // The bar is rendered hidden (no flash on load); pages without first-screen buttons show it at once.
-if (bar && !heroActions) bar.classList.remove('is-waiting');
-if (bar && heroActions && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([e]) => bar.classList.toggle('is-waiting', e.isIntersecting || e.boundingClientRect.top > 0), { threshold: [0, 0.01] }).observe(heroActions);
+const heroCandidates = [...document.querySelectorAll('.callhero__actions, .hero-actions')];
+if (bar) {
+  let queued = false;
+  const syncBar = () => {
+    queued = false;
+    const shown = heroCandidates.find((el) => el.offsetParent !== null);
+    // waiting while the first-screen buttons are still on screen (or below it)
+    bar.classList.toggle('is-waiting', !!shown && shown.getBoundingClientRect().bottom > 0);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(syncBar); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  syncBar();
 }
 
 // The bar also steps aside while the request form is on screen (it must not cover the fields).
