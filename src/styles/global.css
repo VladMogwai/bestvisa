@@ -3105,4 +3105,16 @@ details.pp > summary.pp__title { cursor: pointer; }
 @media (max-width: 860px) {
   .hero--desktop { position: absolute !important; width: 1px; height: 1px; min-height: 0 !important; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hero--desktop .strip, .hero--desktop .hero__photo, .hero--desktop .hero__panel > :not(h1) { display: none !important; }
+  /* phones: the regular home blocks open from the "Подробнее" button of MobileHome */
+  .home-rest:not(.is-open) { display: none; }
+  /* the contact bar follows the dark phone home */
+  body:has(.mhome) .mbar { background: rgba(11, 14, 20, 0.86); border-top-color: rgba(255, 255, 255, 0.08); }
+  body:has(.mhome) .mbar__more summary { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  body:has(.mhome) .mbar__sheet { background: #161b26; border-color: rgba(255, 255, 255, 0.1); }
+  body:has(.mhome) .mbar .mbar__sheet a { color: #fff; }
+  /* «Где мы» closes the dark phone home */
+  body:has(.mhome) .where { background: #0b0e14; color: #fff; padding-bottom: 120px; }
+  body:has(.mhome) .where h2 { color: #fff; font-size: 30px; letter-spacing: -0.03em; }
+  body:has(.mhome) .where__addr { color: #94a3b8; }
+  body:has(.mhome) .where__route { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: transparent; }
 }

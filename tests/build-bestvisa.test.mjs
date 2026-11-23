@@ -57,7 +57,7 @@ test('home', () => {
 test('no unconfirmed claims', () => {
   for (const p of PAGES) {
     const $ = load(p);
-    $('.refusal').remove(); // the home refusal table names Japan's 98% by design
+    $('.refusal, .mhome__risks').remove(); // the home refusal table (and its phone version) names Japan's 98% by design
     const t = $('body').text();
     assert.doesNotMatch(t, /24\/7|15 минут|гарантией результата/, p);
     if (p !== '/uslugi/viza-v-yaponiyu/') assert.doesNotMatch(t, /98%/, p);
@@ -328,4 +328,18 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   assert.equal(c.find('[data-read]').length, 1);
   // no made-up name next to the placeholder photo
   assert.doesNotMatch(c.text(), /Анна/);
+});
+
+test('home on phones below the call screen: tiles with real prices, steps, refusal policy, verbatim reviews, the rest behind "Подробнее"', () => {
+  const $ = load('/');
+  const m = $('.mhome');
+  assert.equal(m.length, 1);
+  const tiles = m.find('.mhome__tile').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
+  assert.deepEqual(tiles, ['Шенген от 9 900 ₽ 4–5 недель', 'Япония от 5 900 ₽ 5–6 рабочих дней', 'США от 10 900 ₽ от 2–4 недель', 'Загранпаспорт от 16 000 ₽ + госпошлина']);
+  assert.equal(m.find('.mhome__steps li').length, 4);
+  assert.equal(m.find('.mhome__risk').length, 4);
+  assert.equal(m.find('.mhome__review').length, 3);
+  assert.equal(m.find('[data-more]').length, 1);
+  assert.equal($('.home-rest').length, 1);
+  assert.doesNotMatch(m.text(), / — /);
 });

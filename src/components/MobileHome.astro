@@ -1,0 +1,152 @@
+---
+// bestvisa home on phones, below the call screen: four short dark screens (what we do, how it goes,
+// if refused, reviews), then "Подробнее" opens the regular home blocks (kept once in the HTML for search engines).
+// Desktop never shows this (CSS, max-width: 860px). Prices and terms are the service pages' own figures.
+import { company } from '../data/site.js';
+import { refusalRows } from '../data/bestvisa/refusal.js';
+import { reviews } from '../data/bestvisa/reviews.js';
+
+const tiles = [
+  { title: 'Шенген', price: 'от 9 900 ₽', term: '4–5 недель', href: '/uslugi/shengenskaya-zona/' },
+  { title: 'Япония', price: 'от 5 900 ₽', term: '5–6 рабочих дней', href: '/uslugi/viza-v-yaponiyu/' },
+  { title: 'США', price: 'от 10 900 ₽', term: 'от 2–4 недель', href: '/uslugi/viza-v-ssha/' },
+  { title: 'Загранпаспорт', price: 'от 16 000 ₽', term: '+ госпошлина', href: '/uslugi/poluchit-zagranpasport-v-moskve/' },
+];
+const countries = [
+  ['Франция', 'viza-vo-francziyu'], ['Испания', 'viza-v-ispaniyu'], ['Италия', 'viza-v-italiyu'], ['Германия', 'viza-v-germaniyu'],
+  ['Великобритания', 'viza-v-britaniyu'], ['Канада', 'viza-v-kanadu'], ['Греция', 'viza-v-greciyu'], ['Португалия', 'viza-v-portugaliyu'],
+  ['Швейцария', 'viza-v-shveytsariyu'], ['Венгрия', 'viza-v-vengriyu'], ['Словения', 'viza-v-sloveniyu'], ['Болгария', 'viza-v-bolgariyu'],
+  ['Польша', 'viza-v-polshe'], ['Латвия', 'viza-v-latviyu'], ['Литва', 'viza-v-litvu'], ['Эстония', 'viza-v-estoniyu'],
+];
+const steps = [
+  ['Звонок', 'Расскажите, куда и когда летите. Скажем, какие документы нужны именно вам.'],
+  ['Документы и запись', 'Заполняем анкету, проверяем справки, записываем в визовый центр.'],
+  ['Подача', 'Вас ведёт менеджер: от заявки до получения визы.'],
+  ['Готово', 'Сообщаем, когда виза готова.'],
+];
+// no long dashes on the phone home (owner's request); the policy wording itself stays the same
+const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ — /g, ', ') }));
+const quoted = reviews.slice(0, 3);
+---
+
+<div class="mhome" data-mhome>
+  <section class="mhome__screen">
+    <p class="mhome__label">01 · Что делаем</p>
+    <h2 class="mhome__title">Визы и загранпаспорта под ключ</h2>
+    <div class="mhome__tiles">
+      {tiles.map((t) => (
+        <a class="mhome__tile" href={t.href}>
+          <b>{t.title}</b>
+          <span class="mhome__price">{t.price}</span>
+          <span class="mhome__term">{t.term}</span>
+        </a>
+      ))}
+    </div>
+    <details class="mhome__all">
+      <summary>Другие страны</summary>
+      <div class="mhome__chips">
+        {countries.map(([n, slug]) => <a href={`/uslugi/${slug}/`}>{n}</a>)}
+        <a href="/uslugi/oformlenie-viz/">Все страны →</a>
+      </div>
+    </details>
+  </section>
+
+  <section class="mhome__screen">
+    <p class="mhome__label">02 · Как это работает</p>
+    <h2 class="mhome__title">Вы звоните, остальное на нас</h2>
+    <ol class="mhome__steps">
+      {steps.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
+    </ol>
+  </section>
+
+  <section class="mhome__screen">
+    <p class="mhome__label">03 · Если откажут</p>
+    <h2 class="mhome__title">Честно о рисках</h2>
+    <div class="mhome__risks">
+      {refusal.map((r) => <div class="mhome__risk"><b>{r.title}</b><p>{r.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="mhome__screen">
+    <p class="mhome__label">04 · Отзывы</p>
+    <h2 class="mhome__title"><span class="mhome__stars">★★★★★</span> {company.rating.value} на Яндекс Картах</h2>
+    <p class="mhome__sub">{company.rating.count} отзывов · данные на {company.rating.asOf}</p>
+    <div class="mhome__reviews">
+      {quoted.map((r) => (
+        <blockquote class="mhome__review">
+          <p>{r.text}</p>
+          <footer>{r.author} · {r.date}</footer>
+        </blockquote>
+      ))}
+    </div>
+    <a class="mhome__link" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на Яндекс Картах →</a>
+  </section>
+
+  <section class="mhome__screen mhome__screen--more">
+    <button class="mhome__more" type="button" aria-expanded="false" data-more>Подробнее об услугах и компании</button>
+  </section>
+</div>
+
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('[data-more]');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      // the regular blocks come later in the page than this script: look them up on tap
+      const rest = document.querySelector('.home-rest');
+      if (!rest) return;
+      const open = !rest.classList.contains('is-open');
+      rest.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Свернуть' : 'Подробнее об услугах и компании';
+      if (open) rest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+</script>
+
+<style>
+  .mhome { display: none; background: #0b0e14; color: #fff; }
+  @media (max-width: 860px) { .mhome { display: block; } }
+  .mhome__screen { padding: 64px 22px 8px; }
+  .mhome__screen--more { padding: 48px 22px 56px; }
+  .mhome__label { margin: 0; font: 500 11px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; }
+  .mhome__title { margin: 14px 0 0; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; color: #fff; }
+  .mhome__sub { margin: 8px 0 0; font-size: 14px; color: #94a3b8; }
+  .mhome__stars { color: #ffc531; letter-spacing: 0.04em; }
+
+  .mhome__tiles { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mhome__tile { min-height: 128px; padding: 18px 16px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s ease; }
+  .mhome__tile:active { transform: scale(0.97); }
+  .mhome__tile b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .mhome__price { margin-top: auto; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .mhome__term { margin-top: 2px; font-size: 13px; color: #94a3b8; }
+
+  .mhome__all { margin-top: 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .mhome__all summary { list-style: none; cursor: pointer; padding: 16px 18px; font-size: 16px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+  .mhome__all summary::-webkit-details-marker { display: none; }
+  .mhome__all summary::after { content: '+'; font-size: 22px; color: #94a3b8; line-height: 1; }
+  .mhome__all[open] summary::after { content: '−'; }
+  .mhome__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 16px; }
+  .mhome__chips a { padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; text-decoration: none; font-size: 14px; }
+
+  .mhome__steps { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: s; }
+  .mhome__steps li { counter-increment: s; position: relative; padding: 0 0 26px 52px; }
+  .mhome__steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); font-size: 15px; font-weight: 600; }
+  .mhome__steps li:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: 38px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.12); }
+  .mhome__steps b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .mhome__steps span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: #b6bfcc; }
+
+  .mhome__risks { margin-top: 24px; display: grid; gap: 10px; }
+  .mhome__risk { padding: 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .mhome__risk b { display: block; font-size: 16px; font-weight: 600; }
+  .mhome__risk p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #b6bfcc; }
+
+  .mhome__reviews { margin-top: 22px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -22px; padding: 0 22px 4px; scrollbar-width: none; }
+  .mhome__reviews::-webkit-scrollbar { display: none; }
+  .mhome__review { flex: 0 0 86%; scroll-snap-align: start; margin: 0; padding: 20px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .mhome__review p { margin: 0; font-size: 15px; line-height: 1.55; color: #e5e9f0; }
+  .mhome__review footer { margin-top: 14px; font-size: 13px; color: #94a3b8; }
+  .mhome__link { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; color: #fff; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 4px; }
+
+  .mhome__more { all: unset; box-sizing: border-box; width: 100%; min-height: 56px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; font-weight: 500; text-align: center; cursor: pointer; }
+</style>
