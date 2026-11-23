@@ -49,6 +49,12 @@
   .v2 .tail { opacity: 0; transition: opacity .6s ease .1s; }
   .v2 .tail.on { opacity: 1; }
 
+  /* variant 4 — quick Melt-like reveal */
+  .v4 .big { font-size: clamp(54px, 16vw, 96px); line-height: .92; letter-spacing: -0.05em; }
+  .v4 .w4 { display: inline-block; white-space: nowrap; }
+  .v4 .c4 { display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(.3em) scale(1.15); transition: opacity .45s ease, filter .5s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .v4.go .c4 { opacity: 1; filter: none; transform: none; }
+
   /* variant 3 — chores appear and get crossed out, then the answer */
   .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .v3 .chores li { position: relative; width: max-content; max-width: 100%; opacity: 0; transform: translateX(-12px); transition: opacity .5s ease, transform .5s ease, color .4s ease .5s; }
@@ -75,7 +81,7 @@
 </head>
 <body>
 
-<nav class="switch" aria-label="Варианты"><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
+<nav class="switch" aria-label="Варианты"><a href="?v=4">4</a><a href="?v=1">1</a><a href="?v=2">2</a><a href="?v=3">3</a></nav>
 
 <header class="first" id="first">
   <div class="brand">BestVisa</div>
@@ -106,8 +112,8 @@
 </main>
 
 <script>
-  const v = Math.min(3, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 1));
-  document.querySelectorAll('.switch a')[v - 1].classList.add('on');
+  const v = Math.min(4, Math.max(1, Number(new URLSearchParams(location.search).get('v')) || 4));
+  document.querySelector(`.switch a[href="?v=${v}"]`).classList.add('on');
   const msg = document.getElementById('msg'), after = document.getElementById('after');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const showAfter = () => after.classList.add('on');
@@ -151,10 +157,21 @@
     await wait(1000); showAfter();
   }
 
+  // variant 4 — Melt-style: the whole phrase comes out of a blur letter by letter in about a second
+  async function variant4() {
+    msg.className = 'first__msg v4';
+    msg.innerHTML = '<p class="big">' + 'Визы и паспорта без нервов'.split(' ').map((w) => '<span class="w4">' + [...w].map((c) => '<span class="c4">' + c + '</span>').join('') + '</span>').join(' ') + '</p>';
+    const cs = [...msg.querySelectorAll('.c4')];
+    cs.forEach((c, i) => (c.style.transitionDelay = i * 28 + 'ms'));
+    requestAnimationFrame(() => msg.classList.add('go'));
+    await wait(cs.length * 28 + 500);
+    showAfter();
+  }
+
   (async () => {
     await wait(350);
     if (reduce) { /* no motion: show the final state */ }
-    await [variant1, variant2, variant3][v - 1]();
+    await [variant1, variant2, variant3, variant4][v - 1]();
   })();
 
   // lighter scroll transition: the first screen dims and shrinks a little as the sheet comes over it
