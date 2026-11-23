@@ -11,6 +11,8 @@ const lines = [
   `Визы и загранпаспорта с ${company.since} года. ${company.clients} клиента, офис на Тверской.`,
 ];
 const BARS = 16;
+// staging voice: neural synthesis (Piper, voice ru_RU-irina-medium, dataset licence unknown) — replace with a real manager's recording before production
+const AUDIO = lines.map((_, i) => `/audio/callhero-${i + 1}.m4a`);
 // placeholder portrait (stock photo) until there is a real manager's photo with their consent
 const PHOTO = 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&q=80&auto=format&fit=crop&crop=faces';
 // centre-weighted bars; fixed pseudo-random timings so the build is stable
@@ -32,11 +34,11 @@ const bars = Array.from({ length: BARS }, (_, i) => {
   </div>
 
   <div class="callhero__voice">
-    <button class="callhero__wave" type="button" aria-label="Пауза" data-wave>
+    <button class="callhero__wave" type="button" aria-label="Послушать голосовое" data-wave data-audio={AUDIO.join(' ')}>
       <span class="callhero__bars" aria-hidden="true">
         {bars.map((b) => <span style={`--env:${b.env};--dur:${b.dur}s;--delay:${b.delay}s`}></span>)}
       </span>
-      <span class="callhero__hint" aria-hidden="true"><span class="on-play">Голосовое · коснитесь для паузы</span><span class="on-pause">Пауза · коснитесь, чтобы продолжить</span></span>
+      <span class="callhero__hint" aria-hidden="true"><i class="callhero__icon" data-icon></i><span data-hint>Послушать голосовое</span></span>
     </button>
     <button class="callhero__subs" type="button" aria-label="Следующая фраза" data-subs>
       {lines.map((l, i) => (
@@ -87,20 +89,44 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     const lines = [...root.querySelectorAll('.callhero__line')];
     const dots = [...root.querySelectorAll('.callhero__dots i')];
     const wave = root.querySelector('[data-wave]');
-    let cur = 0, timer = 0, playing = true;
+    let cur = 0, timer = 0;
     const show = (n) => {
       lines[cur].classList.remove('is-on'); lines[cur].setAttribute('aria-hidden', 'true'); dots[cur].classList.remove('is-on');
       cur = n % lines.length;
       lines[cur].classList.add('is-on'); lines[cur].removeAttribute('aria-hidden'); dots[cur].classList.add('is-on');
     };
-    const tick = () => { clearTimeout(timer); if (playing) timer = setTimeout(() => { show(cur + 1); tick(); }, 4600); };
+    // silent mode: the lines turn by themselves; voice mode: each line plays its clip and the next follows
+    const clips = wave.dataset.audio.split(' ');
+    const hint = root.querySelector('[data-hint]');
+    let audio = null, state = 'idle'; // idle | speaking | paused
+    const setState = (s) => {
+      state = s;
+      root.dataset.voice = s;
+      hint.textContent = s === 'speaking' ? 'Пауза' : s === 'paused' ? 'Продолжить' : 'Послушать голосовое';
+      wave.setAttribute('aria-label', hint.textContent);
+    };
+    const tick = () => { clearTimeout(timer); if (state === 'idle') timer = setTimeout(() => { show(cur + 1); tick(); }, 4600); };
+    const say = (n) => {
+      show(n);
+      audio.src = clips[cur];
+      audio.play().catch(() => setState('idle'));
+    };
     tick();
-    root.querySelector('[data-subs]').addEventListener('click', () => { show(cur + 1); tick(); });
+    root.querySelector('[data-subs]').addEventListener('click', () => {
+      if (state === 'speaking') return say(cur + 1 < clips.length ? cur + 1 : 0);
+      show(cur + 1); tick();
+    });
     wave.addEventListener('click', () => {
-      playing = !playing;
-      root.classList.toggle('is-paused', !playing);
-      wave.setAttribute('aria-label', playing ? 'Пауза' : 'Продолжить');
-      tick();
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = 'auto';
+        audio.addEventListener('ended', () => (cur + 1 < clips.length ? say(cur + 1) : (setState('idle'), tick())));
+      }
+      if (state === 'speaking') { audio.pause(); setState('paused'); return; }
+      if (state === 'paused') { audio.play(); setState('speaking'); return; }
+      clearTimeout(timer);
+      setState('speaking');
+      say(0);
     });
     root.querySelector('[data-read]').addEventListener('click', () => {
       let next = root.nextElementSibling;
@@ -169,10 +195,12 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     70% { transform: scaleY(calc(0.1 + 0.45 * var(--env))); }
     100% { transform: scaleY(calc(0.2 + 0.95 * var(--env))); }
   }
-  .is-paused .callhero__bars span { animation-play-state: paused; opacity: 0.3; transition: opacity 0.4s ease; }
-  .callhero__hint { display: block; margin-top: 12px; font: 500 10.5px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.35); }
-  .callhero__hint .on-pause, .is-paused .callhero__hint .on-play { display: none; }
-  .is-paused .callhero__hint .on-pause { display: inline; }
+  /* voice: livelier bars while speaking, frozen and dim while paused */
+  [data-voice='speaking'] .callhero__bars span { animation-duration: calc(var(--dur) * 0.45); opacity: calc(0.55 + 0.45 * var(--env)); }
+  [data-voice='paused'] .callhero__bars span { animation-play-state: paused; opacity: 0.3; transition: opacity 0.4s ease; }
+  .callhero__hint { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; font: 500 10.5px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+  .callhero__icon { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+  [data-voice='speaking'] .callhero__icon { width: 8px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
 
   .callhero__subs { margin-top: 26px; min-height: 124px; display: grid; }
   .callhero__line { grid-area: 1 / 1; font-size: 23px; line-height: 1.32; font-weight: 600; letter-spacing: -0.02em; }

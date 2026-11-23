@@ -343,3 +343,11 @@ test('home on phones below the call screen: tiles with real prices, steps, refus
   assert.equal($('.home-rest').length, 1);
   assert.doesNotMatch(m.text(), / — /);
 });
+
+test('call screen voice: one clip per subtitle line, all clips are in the build', async () => {
+  const { existsSync } = await import('node:fs');
+  const $ = load('/');
+  const clips = ($('.callhero [data-wave]').attr('data-audio') || '').split(' ').filter(Boolean);
+  assert.equal(clips.length, $('.callhero__line').length);
+  for (const c of clips) assert.ok(existsSync('dist' + c), c);
+});
