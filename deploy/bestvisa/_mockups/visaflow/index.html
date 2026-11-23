@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Концепт · VisaFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.15"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@11.11.17/dist/framer-motion.js"></script>
+<script>window.react = React;</script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.2/babel.min.js"></script>
+<style>
+  /* Design concept built from a prompt: copy, numbers, the expert and the cases are placeholders, not facts. */
+  body { margin: 0; background: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .phone { width: 390px; height: 844px; border-radius: 44px; border: 10px solid #0F172A; box-shadow: 0 40px 80px -20px rgba(15,23,42,.35), 0 0 0 1px rgba(15,23,42,.08); }
+  .screen { scrollbar-width: none; } .screen::-webkit-scrollbar { display: none; }
+  .noscroll { scrollbar-width: none; } .noscroll::-webkit-scrollbar { display: none; }
+  @keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+  .eq span { display: block; width: 3px; height: 16px; border-radius: 2px; background: rgba(255,255,255,.9); transform-origin: center; animation: eq 1s ease-in-out infinite; }
+  @keyframes shine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(320%) skewX(-20deg); } }
+  .shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: shine 2.6s ease-in-out infinite; }
+  /* on a real phone the frame goes away and the design fills the screen */
+  @media (max-width: 480px) {
+    .stand { padding: 0 !important; }
+    .phone { width: 100vw; height: 100svh; border: 0; border-radius: 0; box-shadow: none; }
+    .stand-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+const { motion, AnimatePresence } = Motion;
+const { Plane, Phone, RotateCcw, MessageCircle, X, BadgeCheck, CalendarCheck, FileText, Files, Clock, ArrowRight } = LucideReact;
+
+const TEL = 'tel:+74950859997';
+const PHOTO = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80&auto=format&fit=crop&crop=faces';
+const COUNTRIES = [
+  { id: 'schengen', flag: '🇪🇺', name: 'Шенген', term: 'от 10 дней', slot: 4, chance: 98 },
+  { id: 'usa', flag: '🇺🇸', name: 'США', term: 'от 3 недель', slot: 12, chance: 96 },
+  { id: 'uk', flag: '🇬🇧', name: 'Великобритания', term: 'от 15 дней', slot: 6, chance: 97 },
+  { id: 'japan', flag: '🇯🇵', name: 'Япония', term: 'от 7 дней', slot: 3, chance: 99 },
+];
+const CASES = [
+  { flag: '🇮🇹', country: 'Италия', visa: 'Мультивиза на 1 год', who: 'Ирина К.', when: '2 дня назад' },
+  { flag: '🇯🇵', country: 'Япония', visa: 'Туристическая, 90 дней', who: 'Дмитрий С.', when: '3 дня назад' },
+  { flag: '🇫🇷', country: 'Франция', visa: 'Мультивиза на 6 месяцев', who: 'Ольга М.', when: '5 дней назад' },
+];
+const spring = { type: 'spring', stiffness: 260, damping: 24 };
+
+function Equalizer() {
+  return <span className="eq flex items-center gap-[3px] h-4">{[0, .2, .4, .1, .3].map((d, i) => <span key={i} style={{ animationDelay: d + 's' }} />)}</span>;
+}
+
+function Header({ onCall }) {
+  return (
+    <header className="sticky top-0 z-30 flex items-center justify-between px-5 pt-4 pb-3 bg-[#F8FAFC]/85 backdrop-blur-xl">
+      <div className="flex items-center gap-2">
+        <span className="grid place-items-center w-9 h-9 rounded-xl bg-[#059669] text-white shadow-sm shadow-emerald-600/30"><Plane size={18} strokeWidth={2.2} /></span>
+        <span className="font-bold text-[17px] tracking-tight text-[#0F172A]">VisaFlow</span>
+      </div>
+      <button onClick={onCall} className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm active:scale-95 transition">
+        <span className="relative">
+          <img src={PHOTO} alt="" className="w-7 h-7 rounded-full object-cover" />
+          <span className="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full bg-[#10B981] border-2 border-white" />
+          <motion.span className="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full bg-[#10B981]" animate={{ scale: [1, 2.2], opacity: [.6, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />
+        </span>
+        <span className="text-[13px] font-semibold text-[#0F172A]">На линии</span>
+      </button>
+    </header>
+  );
+}
+
+// hero metaphor: three chore cards gather into a passport, then a stamp lands on it
+function HeroVisual() {
+  const [run, setRun] = useState(0);
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    setPhase(0);
+    const a = setTimeout(() => setPhase(1), 1100), b = setTimeout(() => setPhase(2), 1900);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [run]);
+  const cards = [
+    { label: 'Анкета', Icon: FileText, x: -92, y: -70, r: -10 },
+    { label: 'Справки', Icon: Files, x: 88, y: -18, r: 8 },
+    { label: 'Запись', Icon: CalendarCheck, x: -36, y: 78, r: -4 },
+  ];
+  return (
+    <div className="relative h-[330px] flex items-center justify-center">
+      <button onClick={() => setRun((n) => n + 1)} aria-label="Повторить анимацию" className="absolute right-1 top-0 z-20 grid place-items-center w-8 h-8 rounded-full bg-white/80 border border-slate-200 text-slate-400 hover:text-slate-600 active:rotate-[-90deg] transition">
+        <RotateCcw size={14} />
+      </button>
+      <div className="absolute w-64 h-64 rounded-full bg-emerald-200/40 blur-3xl" />
+      {cards.map((c, i) => (
+        <motion.div key={c.label + run} className="absolute flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white/70 backdrop-blur border border-white shadow-lg shadow-slate-900/5 text-[13px] font-semibold text-slate-700"
+          initial={{ opacity: 0, x: c.x * 1.4, y: c.y * 1.4, rotate: c.r * 2, scale: .9 }}
+          animate={phase === 0 ? { opacity: 1, x: c.x, y: c.y, rotate: c.r, scale: 1 } : { opacity: 0, x: 0, y: 0, rotate: 0, scale: .6 }}
+          transition={phase === 0 ? { ...spring, delay: i * .12 } : { duration: .45, ease: [.6, 0, .3, 1], delay: i * .05 }}>
+          <span className="grid place-items-center w-7 h-7 rounded-lg bg-emerald-50 text-[#059669]"><c.Icon size={15} /></span>{c.label}
+        </motion.div>
+      ))}
+      <AnimatePresence>
+        {phase >= 1 && (
+          <motion.div key={'pass' + run} className="relative w-[164px] h-[224px] rounded-[16px] bg-gradient-to-br from-[#064E3B] to-[#022C22] shadow-2xl shadow-emerald-900/30 flex flex-col items-center justify-between py-5 text-[#D1FAE5]"
+            initial={{ opacity: 0, scale: .7, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0 }} transition={spring}>
+            <span className="text-[9px] tracking-[.25em] font-semibold opacity-80">ПАСПОРТ</span>
+            <span className="grid place-items-center w-14 h-14 rounded-full border border-emerald-200/40"><Plane size={22} strokeWidth={1.6} /></span>
+            <span className="text-[8px] tracking-[.3em] opacity-60">PASSPORT</span>
+            <span className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-emerald-200/15" />
+            {phase >= 2 && (
+              <motion.div className="absolute -right-8 top-[58%] px-3 py-1.5 rounded-lg border-[3px] border-[#10B981] text-[#10B981] font-extrabold text-[17px] tracking-[.12em] bg-white/90 shadow-lg"
+                initial={{ opacity: 0, scale: 2.4, rotate: -30 }} animate={{ opacity: 1, scale: 1, rotate: -14 }} transition={{ type: 'spring', stiffness: 420, damping: 14 }}>
+                APPROVED
+              </motion.div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function CallButton({ onClick, children, className = '' }) {
+  return (
+    <motion.button onClick={onClick} whileTap={{ scale: .97 }} className={'relative w-full h-[60px] rounded-2xl bg-gradient-to-b from-[#10B981] to-[#059669] text-white font-semibold text-[17px] flex items-center justify-center gap-3 shadow-lg shadow-emerald-600/30 ' + className}>
+      <Equalizer />{children}
+    </motion.button>
+  );
+}
+
+function Countries({ onCall }) {
+  const [active, setActive] = useState(COUNTRIES[0]);
+  return (
+    <section className="pt-10">
+      <h2 className="px-5 text-[22px] font-bold tracking-tight text-[#0F172A]">Куда летим?</h2>
+      <div className="noscroll flex gap-3 overflow-x-auto px-5 pt-4 pb-2 snap-x">
+        {COUNTRIES.map((c) => {
+          const on = c.id === active.id;
+          return (
+            <motion.button key={c.id} onClick={() => setActive(c)} whileTap={{ scale: .96 }}
+              className={'snap-start shrink-0 w-[156px] text-left p-4 rounded-[20px] border transition-colors ' + (on ? 'bg-emerald-50 border-[#10B981] shadow-md shadow-emerald-600/10' : 'bg-white border-slate-200/80 shadow-sm')}>
+              <span className="text-[28px] leading-none">{c.flag}</span>
+              <span className="block mt-3 font-semibold text-[15px] text-[#0F172A]">{c.name}</span>
+              <span className="block mt-0.5 text-[12px] text-slate-500">{c.term}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+      <div className="mx-5 mt-3 p-5 rounded-[20px] bg-white border border-slate-200/80 shadow-sm">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <span className="flex items-center gap-1.5 text-[12px] text-slate-500"><Clock size={13} />Ближайший слот</span>
+            <AnimatePresence mode="wait">
+              <motion.b key={active.id + 's'} className="block mt-1 text-[22px] font-bold text-[#0F172A]" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: .22 }}>через {active.slot} дн.</motion.b>
+            </AnimatePresence>
+          </div>
+          <div>
+            <span className="flex items-center gap-1.5 text-[12px] text-slate-500"><BadgeCheck size={13} />Шанс одобрения</span>
+            <AnimatePresence mode="wait">
+              <motion.b key={active.id + 'c'} className="block mt-1 text-[22px] font-bold text-[#059669]" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} transition={{ duration: .22 }}>{active.chance}%</motion.b>
+            </AnimatePresence>
+          </div>
+        </div>
+        <button onClick={onCall} className="mt-4 w-full h-12 rounded-xl bg-[#0F172A] text-white text-[14px] font-semibold flex items-center justify-center gap-2 active:scale-[.98] transition">
+          Забронировать слот по телефону <ArrowRight size={16} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Cases() {
+  return (
+    <section className="px-5 pt-10 pb-40">
+      <h2 className="text-[22px] font-bold tracking-tight text-[#0F172A]">Одобрено на этой неделе</h2>
+      <div className="mt-4 grid grid-cols-1 gap-3">
+        {CASES.map((c, i) => (
+          <motion.div key={i} className="flex items-center gap-3 p-4 rounded-[20px] bg-white border border-slate-200/80 shadow-sm"
+            initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .6 }} transition={{ duration: .45, delay: i * .08 }}>
+            <span className="grid place-items-center w-11 h-11 rounded-xl bg-slate-50 text-[22px]">{c.flag}</span>
+            <span className="flex-1 min-w-0">
+              <b className="block text-[15px] font-semibold text-[#0F172A]">{c.country}</b>
+              <span className="block text-[12px] text-slate-500 truncate">{c.visa} · {c.who}, {c.when}</span>
+            </span>
+            <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] text-[11px] font-semibold"><BadgeCheck size={12} />Одобрено</span>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BottomBar({ show, onCall }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div className="absolute left-3 right-3 bottom-3 z-30 flex items-center justify-between gap-3 pl-4 pr-2 py-2 rounded-[22px] bg-white/70 backdrop-blur-xl border border-white shadow-xl shadow-slate-900/10"
+          initial={{ y: 110, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 110, opacity: 0 }} transition={spring}>
+          <span className="flex items-center gap-2 text-[13px] font-medium text-slate-700">
+            <span className="relative w-2.5 h-2.5"><span className="absolute inset-0 rounded-full bg-[#10B981]" /><motion.span className="absolute inset-0 rounded-full bg-[#10B981]" animate={{ scale: [1, 2.4], opacity: [.6, 0] }} transition={{ duration: 1.6, repeat: Infinity }} /></span>
+            Свободен 1 эксперт
+          </span>
+          <motion.button onClick={onCall} whileTap={{ scale: .95 }} className="flex items-center gap-2 h-12 px-5 rounded-2xl bg-[#059669] text-white font-semibold text-[15px] shadow-md shadow-emerald-600/30">
+            <motion.span animate={{ rotate: [0, -16, 16, -12, 12, -6, 0] }} transition={{ duration: .7, repeat: Infinity, repeatDelay: 2.2 }}><Phone size={17} /></motion.span>
+            Позвонить
+          </motion.button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function CallSheet({ open, onClose }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div key="dim" className="absolute inset-0 z-40 bg-slate-900/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div key="sheet" className="absolute left-0 right-0 bottom-0 z-50 rounded-t-[28px] bg-white px-6 pt-3 pb-8"
+            initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(e, i) => i.offset.y > 90 && onClose()}>
+            <div className="mx-auto w-10 h-1.5 rounded-full bg-slate-200" />
+            <button onClick={onClose} aria-label="Закрыть" className="absolute right-4 top-4 grid place-items-center w-8 h-8 rounded-full bg-slate-100 text-slate-500"><X size={16} /></button>
+            <div className="flex flex-col items-center text-center pt-5">
+              <div className="relative">
+                <img src={PHOTO} alt="" className="w-28 h-28 rounded-[28px] object-cover shadow-lg" />
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#059669] text-white text-[11px] font-semibold shadow">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />Сейчас на линии
+                </span>
+              </div>
+              <b className="mt-6 text-[22px] font-bold tracking-tight text-[#0F172A]">Анна</b>
+              <span className="text-[14px] text-slate-500">руководитель визового отдела</span>
+              <p className="mt-3 text-[14px] leading-relaxed text-slate-600 max-w-[280px]">Расскажите, куда и когда летите, — за пару минут скажу, какие документы нужны и какие шансы.</p>
+            </div>
+            <a href={TEL} className="shine relative overflow-hidden mt-6 w-full h-[60px] rounded-2xl bg-gradient-to-b from-[#10B981] to-[#059669] text-white font-semibold text-[17px] flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[.98] transition">
+              <Phone size={19} />Позвонить Анне
+            </a>
+            <a href="#" onClick={(e) => e.preventDefault()} className="mt-3 w-full h-[52px] rounded-2xl border border-slate-200 text-[#0F172A] font-semibold text-[15px] flex items-center justify-center gap-2 active:scale-[.98] transition">
+              <MessageCircle size={18} />Написать в мессенджер
+            </a>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  const [sheet, setSheet] = useState(false);
+  const [bar, setBar] = useState(false);
+  const scroller = useRef(null);
+  const open = () => setSheet(true);
+  return (
+    <div className="stand min-h-screen flex flex-col items-center justify-center gap-5 py-10">
+      <div className="phone relative overflow-hidden bg-[#F8FAFC]">
+        <div ref={scroller} className="screen h-full overflow-y-auto overflow-x-hidden" onScroll={(e) => setBar(e.currentTarget.scrollTop > 320)}>
+          <Header onCall={open} />
+          <section className="px-5 flex flex-col" style={{ minHeight: 'calc(100% - 68px)' }}>
+            <HeroVisual />
+            <motion.h1 className="mt-2 text-[33px] leading-[1.06] font-extrabold tracking-[-0.035em] text-[#0F172A]" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .6 }}>
+              Одобряем визы даже в&nbsp;сложных случаях
+            </motion.h1>
+            <motion.p className="mt-3 text-[16px] leading-relaxed text-slate-500" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4, duration: .6 }}>
+              Соберём документы и запишем на подачу без вашего участия.
+            </motion.p>
+            <div className="mt-auto pt-6 pb-6">
+              <CallButton onClick={open}>Позвонить и узнать шансы</CallButton>
+              <p className="mt-3 text-center text-[13px] text-slate-500">Бесплатно <span className="mx-1 text-slate-300">•</span> Ответим за 7 секунд</p>
+            </div>
+          </section>
+          <Countries onCall={open} />
+          <Cases />
+        </div>
+        <BottomBar show={bar && !sheet} onCall={open} />
+        <CallSheet open={sheet} onClose={() => setSheet(false)} />
+      </div>
+      <p className="stand-note max-w-[390px] text-center text-[12px] leading-relaxed text-slate-500">Концепт по промпту. Тексты, проценты, сроки, «Анна» и кейсы — заглушки для оценки дизайна, не факты.</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
