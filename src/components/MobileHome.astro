@@ -59,6 +59,7 @@ const quoted = reviews.slice(0, 3);
     </ol>
   </section>
 
+  <div class="mhome__dawn" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <section class="mhome__screen mhome__screen--dawn">
     <p class="mhome__label">03 · Если откажут</p>
     <h2 class="mhome__title">Честно о рисках</h2>
@@ -109,7 +110,22 @@ const quoted = reviews.slice(0, 3);
   .mhome { display: none; background: #0b0e14; color: #fff; }
   .mhome__screen { background: linear-gradient(#0b0e14, #121723); }
   .mhome__screen--dusk { background: linear-gradient(#121723, #1c2232); }
-  .mhome__screen--dawn { padding-top: 150px; background: linear-gradient(#1c2232 0, #5b6479 60px, #c9ced8 110px, #e9ecf1 150px, #eef0f4 100%); }
+  .mhome__screen--dawn { background: #eef0f4; }
+  /* dawn: the night melts into the light side of the site — drifting warm glows and slow rays from below */
+  .mhome__dawn { position: relative; height: 420px; overflow: hidden; background: linear-gradient(#1c2232 0%, #262b42 22%, #4a4766 42%, #8f86a3 60%, #d6d1dd 80%, #eef0f4 100%); }
+  .mhome__dawn span { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+  .mhome__dawn span:nth-child(1) { width: 340px; height: 340px; left: -90px; top: 120px; background: radial-gradient(circle, rgba(255, 178, 102, 0.55), transparent 65%); animation: mh-drift-a 11s ease-in-out infinite alternate; }
+  .mhome__dawn span:nth-child(2) { width: 300px; height: 300px; right: -80px; top: 170px; background: radial-gradient(circle, rgba(255, 140, 150, 0.45), transparent 65%); animation: mh-drift-b 13s ease-in-out infinite alternate; }
+  .mhome__dawn span:nth-child(3) { width: 260px; height: 260px; left: 30%; top: 230px; background: radial-gradient(circle, rgba(255, 244, 214, 0.7), transparent 65%); animation: mh-glow 7s ease-in-out infinite alternate; }
+  .mhome__dawn span:nth-child(4) { inset: auto -40% -60% -40%; height: 120%; border-radius: 0; opacity: 0.5;
+    background: repeating-conic-gradient(from 0deg at 50% 100%, rgba(255, 236, 200, 0.22) 0deg 4deg, transparent 4deg 14deg);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%);
+    animation: mh-rays 40s linear infinite; transform-origin: 50% 100%; }
+  @keyframes mh-drift-a { to { transform: translate(70px, -40px) scale(1.15); } }
+  @keyframes mh-drift-b { to { transform: translate(-60px, -60px) scale(0.9); } }
+  @keyframes mh-glow { from { opacity: 0.55; transform: scale(0.9); } to { opacity: 1; transform: scale(1.2); } }
+  @keyframes mh-rays { to { transform: rotate(14deg); } }
+  @media (prefers-reduced-motion: reduce) { .mhome__dawn span { animation: none !important; } }
   .mhome__screen--light { background: #f4f5f8; }
   .mhome__screen--more { background: linear-gradient(#f4f5f8, #fff); }
   .mhome__screen--dawn, .mhome__screen--light { color: #111827; }
