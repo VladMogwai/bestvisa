@@ -57,9 +57,9 @@
 
   /* variant 5 — the logo plane flies from the viewer into the depth, turns and lands where the call button opens */
   .plane { position: absolute; left: 0; top: 0; width: 48px; height: 48px; z-index: 3; pointer-events: none; will-change: transform, filter; }
-  .v5after .call { transform: scale(.1); opacity: 0; transition: transform .55s cubic-bezier(.2,1.3,.3,1), opacity .25s ease; }
-  .v5after.on .call { transform: none; opacity: 1; }
-  .v5after .hint { transition-delay: .45s !important; }
+  .v5after .call { transform: none !important; color: transparent; }
+  .v5after .call.label { color: #fff; transition: color .35s ease !important; }
+  .v5after .hint { transition-delay: .2s !important; }
 
   /* variant 3 — chores appear and get crossed out, then the answer */
   .v3 .chores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -186,7 +186,7 @@
     const W = first.clientWidth, H = first.clientHeight;
     const bx = after.offsetLeft + call.offsetLeft + call.offsetWidth / 2, by = after.offsetTop + call.offsetTop + call.offsetHeight / 2;
     // [x, y, scale]: from the viewer -> away up-right -> turn over the top -> down the left -> into the button
-    const P = [[W * .5, H * 1.15, 9], [W * .6, H * .62, 3], [W * .8, H * .22, .8], [W * .62, H * .07, .45], [W * .25, H * .16, .5], [W * .16, H * .5, .65], [bx, by, .9]];
+    const P = [[W * .5, H * 1.15, 9], [W * .6, H * .62, 3], [W * .8, H * .22, .8], [W * .62, H * .07, .45], [W * .25, H * .16, .5], [W * .16, H * .52, .65], [W * .2, by, .8], [bx, by, .9]];
     const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
     const at = (u) => {
       const n = P.length - 1, f = Math.min(n - 1e-6, u * n), i = Math.floor(f), t = f - i;
@@ -209,10 +209,31 @@
       };
       requestAnimationFrame(step);
     });
+    // the plane becomes the button: its silhouette turns into the clip of the button, which unfolds to the full pill
+    const [, , s] = at(1), [xa, ya] = at(0.99);
+    const ang = (Math.atan2(by - ya, bx - xa) * 180 / Math.PI + 45) * Math.PI / 180;
+    const w = call.offsetWidth, h = call.offsetHeight, k = 48 / 80 * s;
+    const pts = [[4, 36], [76, 4], [54, 74], [36, 50]].map(([px, py]) => {
+      const dx = (px - 40) * k, dy = (py - 40) * k;
+      return [w / 2 + dx * Math.cos(ang) - dy * Math.sin(ang), h / 2 + dx * Math.sin(ang) + dy * Math.cos(ang)];
+    });
+    const corners = [[0, 0], [w, 0], [w, h], [0, h]];
+    // pair each plane point with a corner so the shape opens without twisting
+    let best = 0, bestD = Infinity;
+    for (let o = 0; o < 4; o++) { const d = pts.reduce((a, q, i) => a + Math.hypot(q[0] - corners[(i + o) % 4][0], q[1] - corners[(i + o) % 4][1]), 0); if (d < bestD) { bestD = d; best = o; } }
+    const poly = (a) => 'polygon(' + a.map(([x, y]) => x.toFixed(1) + 'px ' + y.toFixed(1) + 'px').join(',') + ')';
+    call.style.transition = 'none';
+    call.style.clipPath = poly(pts);
+    call.style.opacity = 1;
+    plane.remove();
+    call.offsetWidth;
+    call.style.transition = 'clip-path .5s cubic-bezier(.6,0,.2,1)';
+    call.style.clipPath = poly(pts.map((_, i) => corners[(i + best) % 4]));
+    await wait(420);
+    call.classList.add('label');
     showAfter();
-    plane.style.transition = 'opacity .2s ease, transform .3s ease';
-    plane.style.opacity = 0;
-    await wait(300); plane.remove();
+    await wait(400);
+    call.style.clipPath = '';
   }
 
   (async () => {
