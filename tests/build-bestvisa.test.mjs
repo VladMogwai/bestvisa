@@ -351,3 +351,14 @@ test('call screen voice: one clip per subtitle line, all clips are in the build'
   assert.equal(clips.length, $('.callhero__line').length);
   for (const c of clips) assert.ok(existsSync('dist' + c), c);
 });
+
+test('phone home dawn: the background video and its poster are in the build, the video loads lazily', async () => {
+  const { existsSync } = await import('node:fs');
+  const $ = load('/');
+  const v = $('.mhome__dawn video');
+  assert.equal(v.length, 1);
+  assert.equal(v.attr('src'), undefined);
+  assert.equal(v.attr('preload'), 'none');
+  for (const f of [v.attr('data-src'), v.attr('poster')]) assert.ok(existsSync('dist' + f), f);
+  assert.equal($('.mhome__dawn .mhome__plane').length, 1);
+});
