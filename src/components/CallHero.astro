@@ -12,7 +12,8 @@ const lines = [
 ];
 const BARS = 16;
 // Voice: ElevenLabs, «Anna — Premium Lifestyle Ads» (voice ID 0XJ7mts7SfzZk5uEHl4e, saved in the owner's My Voices),
-// model Eleven v4, stability 50%, similarity 75%, language auto. All lines are generated in one take, separated by «...»,
+// model Eleven v4, stability 30%, similarity 75%, language auto; tone tags [cheerfully] (lines 1, 3) and [warmly, smiling] (line 2),
+// lines 1 and 3 end with «!». All lines are generated in one take, separated by «...»,
 // with numbers written as words; the take is then cut at the pauses into callhero-N.m4a (AAC 64 kbps mono).
 // Free plan = non-commercial: before production, a paid plan (commercial licence) or a real manager's recording.
 const AUDIO = lines.map((_, i) => `/audio/callhero-${i + 1}.m4a`);
