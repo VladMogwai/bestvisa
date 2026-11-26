@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Две главные · схема · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* The desktop home and the phone home side by side, row by row by what each screen is for. Every picture is a live
+     frame of the real page opened at that point: the desktop concept (/_mockups/home-desktop/) and the phone home on
+     staging (/). Rows marked «предложение» do not exist on the phone yet. */
+  :root { --night:#121216; --paper:#f5f2ea; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:#0b0b0d; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 28px 80px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  .lead { margin-top:10px; color:var(--mute); font-size:16px; line-height:1.45; max-width:50em; }
+  .sum { margin-top:22px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .sum div { padding:16px 18px; border-radius:18px; background:#1b1b21; font-size:14.5px; line-height:1.45; color:#c9c6be; }
+  .sum b { display:block; margin-bottom:6px; color:var(--paper); font-size:15px; }
+  .head, .row { display:grid; grid-template-columns:170px minmax(0,1fr) 230px; gap:24px; align-items:start; }
+  .head { margin-top:36px; padding-bottom:12px; border-bottom:1px solid rgba(245,242,234,.1); font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .row { padding:26px 0; border-bottom:1px solid rgba(245,242,234,.07); }
+  .what b { display:block; font-size:18px; font-weight:800; letter-spacing:-.02em; }
+  .what span { display:block; margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--mute); }
+  .cell p { margin-top:10px; font-size:13.5px; line-height:1.4; color:#a9a9b3; }
+  .cell p b { color:var(--paper); }
+  .frame { position:relative; overflow:hidden; border-radius:14px; background:var(--night); box-shadow:0 0 0 1px rgba(245,242,234,.08); }
+  .frame iframe { position:absolute; left:0; top:0; border:0; transform-origin:0 0; pointer-events:none; }
+  .frame a { position:absolute; inset:0; }
+  .phone .frame { border-radius:22px; }
+  .tag { display:inline-block; margin-bottom:8px; padding:4px 9px; border-radius:8px; background:var(--sun); color:#121216; font:600 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; }
+  .none { display:grid; place-items:center; height:100%; padding:16px; text-align:center; color:var(--mute); font-size:13px; }
+  @media (max-width:900px) {
+    .sum { grid-template-columns:1fr; }
+    .head { display:none; }
+    .row { grid-template-columns:1fr; gap:14px; }
+  }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Две главные: десктоп и телефон</h1>
+  <p class="lead">Одна и та же история, но рассказанная по-разному: строки — что должен сделать экран, слева как это на десктопе, справа на телефоне. Каждая картинка — живая страница, открытая в этом месте; нажмите, чтобы открыть целиком. Жёлтая метка «предложение» — это есть в макете, но ещё не перенесено на телефонную главную staging.</p>
+  <div class="sum">
+    <div><b>Общее</b>Manrope, палитра колец, тёмные экраны, одни и те же цены и сроки, кольца как образ бренда, шторка с ценами.</div>
+    <div><b>Десктоп</b>Сцены по скроллу: кольца, сетка с нырянием камеры, отзывы, контакты. Курсор-самолётик, наведение, много места на «вау». Человек изучает.</div>
+    <div><b>Телефон</b>Звонок первым экраном, дальше короткие карточки под палец: цены, отзывы, отказы, услуги. Без длинных сцен. Человек решает и звонит.</div>
+  </div>
+  <div class="head"><span>Задача экрана</span><span>Десктоп</span><span>Телефон</span></div>
+  <div data-rows></div>
+</div>
+<script>
+  const D = '/_mockups/home-desktop/';
+  // [task, why, desktop: [url, caption], phone: [url, caption, scroll, proposal?]]; scroll: a y, or {sel, i, plus}
+  const ROWS = [
+    ['Первый экран', 'Что человек видит сразу', [D + '?at=scene:0.05', '<b>Кольца и «BestVisa».</b> Образ бренда во весь экран, листаете — сцены идут дальше.'],
+      ['/', '<b>Звонок «Визовый эксперт».</b> Фото, голосовое, «Позвонить сейчас». С телефона чаще всего звонят.', 0]],
+    ['Кто мы', 'Коротко и с характером', [D + '?at=scene:0.9', '<b>Манифест и номер.</b> «Виза перестаёт быть квестом», три фразы до него.'],
+      ['/', '<b>Кольца «BestVisa».</b> Те же кольца, но короче, сразу после звонка.', { sel: '.rscene', plus: 1400 }]],
+    ['Услуги и цены', 'Что делаем и сколько стоит', [D + '?at=mosaic:0.41', '<b>Сетка из 41 услуги.</b> Популярные в центре, камера ныряет в ячейку, нажатие открывает услугу.'],
+      ['/', '<b>Карточки с ценами конвейером.</b> Загранпаспорт, Шенген, Япония… с фото, ценой и сроком.', { sel: '[data-card]', i: 0 }]],
+    ['Доверие', 'Почему нам можно доверять', [D + '?at=trust:0.75', '<b>Отзывы и отказы на одном экране.</b> 5,0 и 132 отзыва, лента отзывов, четыре карточки «если откажут».'],
+      ['/', '<b>Отзывы, потом отказы.</b> Две карточки подряд: виджет Яндекс Карт, затем «А если откажут?».', { sel: '[data-card]', i: 1 }]],
+    ['Все цены', 'Найти свою страну и цену', [D + '?at=trust:0.75&sheet=1', '<b>Ярлык «Цены» → стопка папок.</b> Ярлык торчит снизу с конца сетки до контактов.'],
+      [D + '?at=trust:0.75&sheet=1', '<b>Ярлык «Цены» снизу → экран папок.</b> Стопка папок с ярлыками-волнами, фото страны в кольце, поиск. Собрано в макете главной; на телефонной главной staging пока нет.', 0, true]],
+    ['Все услуги', 'Остальное, кроме виз', [D + '?at=mosaic:0.9', '<b>Кнопка «Все услуги» → панель ячеек.</b> Выезжает поверх страницы.'],
+      ['/', '<b>«Остальные услуги» чипсами.</b> Группами, каждая ведёт на свою страницу.', { sel: '[data-card]', i: 3 }]],
+    ['Контакты', 'Позвонить или оставить заявку', [D + '?at=contact:1', '<b>Контакты и форма заявки.</b> Адрес, часы «с 10:00 до ∞».'],
+      ['/', '<b>Финал страницы.</b> Звонок всегда под рукой с первого экрана; внизу «Подробнее об услугах и компании».', { sel: '.mhome__end', plus: -300 }]],
+  ];
+  const Dw = 1440, Dh = 900, Pw = 375, Ph = 812;
+  const frame = (url, w, h, k, scroll) => {
+    const id = Math.random().toString(36).slice(2);
+    setTimeout(() => {
+      const f = document.getElementById(id);
+      if (!f || scroll === undefined || scroll === 0) return;
+      f.addEventListener('load', () => setTimeout(() => {
+        try {
+          const win = f.contentWindow, doc = f.contentDocument;
+          let y = typeof scroll === 'number' ? scroll : 0;
+          if (typeof scroll === 'object') {
+            const el = doc.querySelectorAll(scroll.sel)[scroll.i || 0];
+            if (el) y = el.getBoundingClientRect().top + win.scrollY + (scroll.plus || 0);
+          }
+          doc.documentElement.style.scrollBehavior = 'auto';
+          win.scrollTo(0, y);
+        } catch (e) {}
+      }, 900));
+    });
+    return `<div class="frame" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"><iframe id="${id}" loading="lazy" src="${url}" width="${w}" height="${h}" style="transform:scale(${k})"></iframe><a href="${url}" target="_blank" rel="noopener" aria-label="Открыть"></a></div>`;
+  };
+  const kD = Math.min(0.42, (Math.min(innerWidth - 56, 1240) - 170 - 230 - 48) / Dw), kP = 0.6;
+  document.querySelector('[data-rows]').innerHTML = ROWS.map(([task, why, [du, dc], [pu, pc, ps, prop]]) => `
+    <div class="row"><div class="what"><b>${task}</b><span>${why}</span></div>
+      <div class="cell">${frame(du, Dw, Dh, innerWidth < 900 ? (innerWidth - 56) / Dw : kD)}<p>${dc}</p></div>
+      <div class="cell phone">${prop ? '<span class="tag">предложение</span>' : ''}${frame(pu, Pw, Ph, kP, ps)}<p>${pc}</p></div>
+    </div>`).join('');
+</script>
+</body>
+</html>

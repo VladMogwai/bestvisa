@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Макеты · Переход от звонка к сайту</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  /* Mockup: three ways to carry the call screen's language into the light site. Static long "scroll shots". */
+  :root { --night: #0b0e14; --night2: #161b26; --green: #10b981; --green-ink: #04120c; --coral: #ff7a55; --brand: #3a36e0; --ink: #111827; --muted: #64748b; --light: #f4f5f8; --line: rgba(17,24,39,.08); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9dde5; font-family: 'Inter', system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .stand { display: flex; gap: 40px; justify-content: center; align-items: flex-start; padding: 40px 24px 80px; flex-wrap: wrap; }
+  .col { width: 390px; }
+  .col h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.02em; }
+  .col p.lead { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #3f4756; min-height: 63px; }
+  .phone { position: relative; width: 390px; border-radius: 36px; overflow: hidden; background: var(--light); box-shadow: 0 30px 60px -20px rgba(15,23,42,.35), 0 0 0 8px #0f1115; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+
+  /* shared pieces */
+  .callend { background: radial-gradient(120% 80% at 80% 100%, rgba(79,70,229,.35), transparent 60%), var(--night); color: #fff; padding: 26px 26px 34px; text-align: center; }
+  .callend .line { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+  .callend .btns { display: flex; justify-content: space-between; margin-top: 26px; padding: 0 14px; }
+  .rb { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; color: #94a3b8; }
+  .rb i { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; }
+  .rb i.dim { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
+  .rb i.go { background: var(--green); box-shadow: 0 0 0 10px rgba(16,185,129,.12), 0 0 0 22px rgba(16,185,129,.06); }
+  svg.ph { width: 24px; height: 24px; fill: #fff; }
+  svg.ph.dark { fill: var(--green-ink); }
+  svg.chev { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+  .sec { padding: 40px 22px 10px; }
+  .sec h2 { margin: 12px 0 0; font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+  .label { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile b { font-size: 16px; } .tile span { font-size: 17px; font-weight: 600; } .tile small { color: var(--muted); font-size: 12px; }
+  .country { padding: 34px 22px 26px; }
+  .country h1 { margin: 10px 0 0; font-size: 34px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; }
+  .facts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .facts span { padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 500; }
+  .pill { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 999px; font-weight: 600; font-size: 16px; }
+  .pill.green { background: var(--green); color: var(--green-ink); }
+  .pill.coral { background: var(--coral); color: #fff; }
+  .pill.ghost { background: transparent; border: 1.5px solid rgba(17,24,39,.15); color: var(--ink); }
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-top: 14px; }
+  .card b { display: block; font-size: 15px; } .card p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #4b5563; }
+  .gap { height: 18px; }
+  .divider { height: 120px; background: linear-gradient(var(--night) 0%, #2a2f45 30%, #8f86a3 62%, var(--light) 100%); }
+  .pagebreak { padding: 10px 22px; background: #e3e6ec; color: #6b7280; font-size: 12px; text-align: center; letter-spacing: .04em; }
+  .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 10px 18px; background: rgba(11,14,20,.92); }
+  .bar .pill { height: 52px; font-size: 15px; }
+  .bar .pill.ghost { color: #fff; border-color: rgba(255,255,255,.2); }
+
+  /* B: night band on every page */
+  .band { background: radial-gradient(120% 90% at 85% 0%, rgba(245,158,11,.18), transparent 55%), var(--night); color: #fff; padding: 22px 22px 26px; }
+  .band .who { display: flex; align-items: center; gap: 12px; }
+  .band .ava { width: 42px; height: 42px; border-radius: 50%; background: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&h=120&q=70&auto=format&fit=crop&crop=faces') center/cover; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+  .band .who b { display: block; font-size: 15px; } .band .who span { font-size: 12px; color: #94a3b8; }
+  .band .who .go { margin-left: auto; width: 46px; height: 46px; border-radius: 50%; background: var(--green); display: grid; place-items: center; box-shadow: 0 0 0 8px rgba(16,185,129,.14); }
+  .band h1 { margin: 22px 0 0; font-size: 34px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; }
+  .band .facts span { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.12); color: #fff; }
+  .dawnline { height: 28px; background: linear-gradient(var(--night), #8f86a3 55%, var(--light)); }
+
+  /* C: the call keeps going — a green call capsule floats at the thumb */
+  .capsule { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; border-radius: 999px; background: var(--green); color: var(--green-ink); box-shadow: 0 12px 30px -8px rgba(16,185,129,.6); white-space: nowrap; }
+  .capsule .ava { width: 36px; height: 36px; border-radius: 50%; background: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&h=120&q=70&auto=format&fit=crop&crop=faces') center/cover; }
+  .capsule .t { font-size: 13px; line-height: 1.15; font-weight: 600; } .capsule .t small { display: block; font-weight: 500; opacity: .75; font-size: 11px; }
+  .capsule .call { width: 40px; height: 40px; border-radius: 50%; background: var(--green-ink); display: grid; place-items: center; margin-left: 6px; }
+  .capsule .call svg { width: 18px; height: 18px; fill: var(--green); }
+  .wave { display: inline-flex; gap: 2px; align-items: center; height: 14px; margin-right: 2px; }
+  .wave i { width: 2px; background: var(--green-ink); border-radius: 2px; animation: w 1s ease-in-out infinite alternate; }
+  .wave i:nth-child(1){height:6px}.wave i:nth-child(2){height:12px;animation-delay:-.3s}.wave i:nth-child(3){height:8px;animation-delay:-.6s}.wave i:nth-child(4){height:13px;animation-delay:-.2s}
+  @keyframes w { to { transform: scaleY(.4); } }
+  .note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: #3f4756; }
+  .note b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="stand">
+
+  <!-- A -->
+  <div class="col">
+    <h3>А. «Зелёная трубка везде»</h3>
+    <p class="lead">Экран звонка как есть. Ниже светлый сайт, но всё, что звонит, — та же зелёная кнопка с трубкой. Подписи разделов моноширинные, как на экране звонка.</p>
+    <div class="phone">
+      <div class="callend">
+        <div class="line">Позвоните, разберём ваш случай и честно скажем, какие шансы.</div>
+        <div class="btns">
+          <div class="rb"><i class="dim"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>Почитать сайт</div>
+          <div class="rb"><i class="go"><svg class="ph" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></i>Позвонить сейчас</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="mono label">01 · Что делаем</div>
+        <h2>Визы и загранпаспорта под ключ</h2>
+        <div class="tiles">
+          <div class="tile"><b>Шенген</b><div><span>от 9 900 ₽</span><br><small>4–5 недель</small></div></div>
+          <div class="tile"><b>Япония</b><div><span>от 5 900 ₽</span><br><small>5–6 рабочих дней</small></div></div>
+        </div>
+      </div>
+      <div class="gap"></div>
+      <div class="pagebreak">страница «Виза во Францию»</div>
+      <div class="country">
+        <div class="mono label">Шенген · Франция</div>
+        <h1>Виза во Францию</h1>
+        <div class="facts"><span>от 9 900 ₽</span><span>4–5 недель</span><span>5,0 на Яндекс Картах</span></div>
+        <div class="row2">
+          <div class="pill green"><svg class="ph dark" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Позвонить</div>
+          <div class="pill ghost">Написать</div>
+        </div>
+        <div class="card"><b>Если откажут</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+      </div>
+      <div class="bar"><div class="pill green">Позвонить</div><div class="pill ghost">Написать</div></div>
+    </div>
+    <p class="note"><b>Плюс:</b> самый простой и последовательный, зелёный цвет = звонок на любой странице. <b>Минус:</b> светлый сайт остаётся «другим миром», мост держится только на кнопке и подписях.</p>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <h3>Б. «Ночная шапка»</h3>
+    <p class="lead">Каждая страница начинается с тёмной полосы из экрана звонка: аватар, «на линии», зелёная трубка, заголовок страницы. Ниже — светлая часть через короткий «рассвет».</p>
+    <div class="phone">
+      <div class="callend">
+        <div class="line">Позвоните, разберём ваш случай и честно скажем, какие шансы.</div>
+        <div class="btns">
+          <div class="rb"><i class="dim"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>Почитать сайт</div>
+          <div class="rb"><i class="go"><svg class="ph" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></i>Позвонить сейчас</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">
+        <div class="mono label">01 · Что делаем</div>
+        <h2>Визы и загранпаспорта под ключ</h2>
+        <div class="tiles">
+          <div class="tile"><b>Шенген</b><div><span>от 9 900 ₽</span><br><small>4–5 недель</small></div></div>
+          <div class="tile"><b>Япония</b><div><span>от 5 900 ₽</span><br><small>5–6 рабочих дней</small></div></div>
+        </div>
+      </div>
+      <div class="gap"></div>
+      <div class="pagebreak">страница «Виза во Францию»</div>
+      <div class="band">
+        <div class="who"><span class="ava"></span><div><b>Визовый эксперт</b><span>BestVisa · на линии</span></div><span class="go"><svg class="ph" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span></div>
+        <h1>Виза во Францию</h1>
+        <div class="facts"><span>от 9 900 ₽</span><span>4–5 недель</span><span>5,0 на Яндекс Картах</span></div>
+      </div>
+      <div class="dawnline"></div>
+      <div class="country" style="padding-top:22px">
+        <div class="mono label">01 · Что входит</div>
+        <div class="card"><b>Анкета, запись, проверка справок</b><p>Готовим пакет документов и записываем в визовый центр.</p></div>
+      </div>
+      <div class="bar"><div class="pill green">Позвонить</div><div class="pill ghost">Написать</div></div>
+    </div>
+    <p class="note"><b>Плюс:</b> каждая страница начинается «со звонка», бренд узнаётся сразу, переход ночь → день повторяется везде. <b>Минус:</b> больше всего переделки — новая шапка у всех 120+ страниц.</p>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <h3>В. «Звонок продолжается»</h3>
+    <p class="lead">Когда экран звонка уезжает, звонок «сворачивается» в зелёную капсулу у большого пальца — как идущий вызов на iPhone. Она живёт на всех страницах вместо нижней панели.</p>
+    <div class="phone">
+      <div class="callend">
+        <div class="line">Позвоните, разберём ваш случай и честно скажем, какие шансы.</div>
+        <div class="btns">
+          <div class="rb"><i class="dim"><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>Почитать сайт</div>
+          <div class="rb"><i class="go"><svg class="ph" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></i>Позвонить сейчас</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec" style="position:relative">
+        <div class="mono label">01 · Что делаем</div>
+        <h2>Визы и загранпаспорта под ключ</h2>
+        <div class="tiles">
+          <div class="tile"><b>Шенген</b><div><span>от 9 900 ₽</span><br><small>4–5 недель</small></div></div>
+          <div class="tile"><b>Япония</b><div><span>от 5 900 ₽</span><br><small>5–6 рабочих дней</small></div></div>
+        </div>
+      </div>
+      <div class="gap"></div>
+      <div class="pagebreak">страница «Виза во Францию»</div>
+      <div class="country" style="position:relative;padding-bottom:110px">
+        <div class="mono label">Шенген · Франция</div>
+        <h1>Виза во Францию</h1>
+        <div class="facts"><span>от 9 900 ₽</span><span>4–5 недель</span><span>5,0 на Яндекс Картах</span></div>
+        <div class="card"><b>Если откажут</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+        <div class="capsule" style="bottom:22px">
+          <span class="ava"></span>
+          <span class="t"><span class="wave"><i></i><i></i><i></i><i></i></span> Визовый эксперт<small>на линии · позвонить</small></span>
+          <span class="call"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Плюс:</b> самый «живой» мост — метафора звонка не обрывается, а сопровождает человека по всему сайту; капсула в зоне большого пальца. <b>Минус:</b> «Написать» уходит из постоянной панели (остаётся в шторке по тапу на капсулу или внизу страниц).</p>
+  </div>
+
+</div>
+</body>
+</html>

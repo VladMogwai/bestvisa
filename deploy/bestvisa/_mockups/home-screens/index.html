@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Главная на телефоне · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121216; --muted:#6b6b75; --paper:#f5f2ea; --paper-2:#ebe6da; --card:#fff;
+  --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--paper-2);color:var(--ink);-webkit-font-smoothing:antialiased}
+.phone{max-width:430px;margin:0 auto;padding:10px 0 120px;background:var(--paper-2)}
+.note{margin:12px 10px;padding:14px 18px;border-radius:20px;border:1.5px dashed #b9b2a3;color:var(--muted);font-size:14px;line-height:1.4}
+.note b{color:var(--ink)}
+.card{position:sticky;top:10px;margin:0 10px 14px;padding:30px 22px 28px;border-radius:34px;background:var(--card);box-shadow:0 -6px 30px rgba(0,0,0,.06)}
+.tag{display:inline-block;margin-bottom:14px;padding:5px 11px;border-radius:999px;background:var(--paper);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h2{font-size:clamp(32px,9.2vw,44px);line-height:.95;font-weight:800;font-stretch:151%;letter-spacing:-.045em}
+.sub{margin-top:12px;font-size:17px;line-height:1.35;font-weight:600;color:var(--muted)}
+
+/* trust */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.fact{padding:16px 16px 14px;border-radius:24px;background:var(--paper)}
+.fact--wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;background:linear-gradient(110deg,var(--plane),var(--sky));color:#fff}
+.fact b{display:block;font-size:34px;line-height:1;font-weight:800;font-stretch:151%;letter-spacing:-.04em}
+.fact span{display:block;margin-top:6px;font-size:13px;line-height:1.3;font-weight:600;color:var(--muted)}
+.fact--wide b{font-size:44px}
+.fact--wide span{color:rgba(255,255,255,.85);margin:0;font-size:15px}
+.fact--wide em{font-style:normal;color:var(--sun);letter-spacing:.06em}
+.rows{display:grid;gap:10px;margin:18px -22px 0;overflow:hidden}
+.row{display:flex;gap:10px;width:max-content;animation:ride 40s linear infinite}
+.row:nth-child(2){animation-direction:reverse;animation-duration:46s}
+@keyframes ride{to{transform:translateX(-50%)}}
+.q{flex:none;width:260px;padding:14px 16px;border-radius:26px;color:#fff;font-size:14px;line-height:1.35}
+.q b{display:block;margin-bottom:6px;font-size:13px}
+.q b i{font-style:normal;color:var(--sun);margin-left:6px}
+.t0{background:linear-gradient(120deg,var(--plane),var(--sky))}
+.t1{background:linear-gradient(120deg,#b06cff,var(--sky))}
+.t2{background:linear-gradient(120deg,#e0619a,var(--fold))}
+.t3{background:linear-gradient(120deg,var(--fold),var(--sun));color:#1a1206}
+.t3 b i{color:#1a1206}
+.office{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#ccc}
+.office img{width:100%;height:100%;object-fit:cover;display:block}
+.office__door{position:absolute;left:54.5%;top:74.5%;translate:-50% -100%;padding:8px 12px;border-radius:14px;background:#fff;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.office__door::after{content:'';position:absolute;left:50%;bottom:-6px;translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.office__door small{display:block;font-weight:600;color:var(--muted)}
+.office__info{position:absolute;inset:auto 10px 10px;padding:16px 18px;border-radius:22px;background:rgba(245,242,234,.9);backdrop-filter:blur(12px)}
+.office__info b{display:block;font-size:17px;font-weight:800}
+.office__info p{margin-top:4px;font-size:14px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:12px;border-radius:999px;font-size:17px;font-weight:700;text-decoration:none}
+.btn--ink{background:var(--ink);color:#fff}
+.btn--call{min-height:64px;background:var(--call);color:#fff;font-size:20px}
+.btn--soft{background:var(--paper);color:var(--ink)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* services */
+.pills{display:grid;gap:8px;margin-top:22px}
+.pill{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;color:#fff;text-decoration:none}
+.pill img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+.pill b{display:block;font-size:clamp(16px,5vw,20px);font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1.05}
+.pill small{display:block;margin-top:3px;font-size:13px;opacity:.85}
+.pill strong{font-size:15px;font-weight:800;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips a{padding:9px 14px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+.all{display:inline-block;margin-top:16px;font-weight:800;color:var(--plane);text-decoration:none}
+
+/* contacts */
+.card--contact{background:var(--ink);color:#fff}
+.card--contact .tag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.card--contact .sub{color:rgba(255,255,255,.65)}
+.phone-num{display:block;margin-top:22px;white-space:nowrap;font-size:clamp(24px,7.6vw,34px);font-weight:800;font-stretch:112%;letter-spacing:-.03em;color:#fff;text-decoration:none}
+.msg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.msg a{display:grid;place-items:center;min-height:54px;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.hours{margin-top:18px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.65)}
+.hours a{color:#fff}
+</style>
+</head><body>
+<div class="phone">
+
+  <p class="note"><b>Экраны 1–3 без изменений:</b> звонок → кольца с&nbsp;«BestVisa» → кольца приближаются, 2–3&nbsp;сообщения сами. <b>Экран манифеста убран.</b> Дальше три карточки под три причины прийти на&nbsp;главную; они наползают друг на&nbsp;друга, как сейчас.</p>
+
+  <!-- 1. Проверить, что мы настоящие -->
+  <section class="card">
+    <span class="tag">Проверить нас</span>
+    <h2>Мы&nbsp;настоящие. Вот&nbsp;как это&nbsp;проверить</h2>
+    <div class="facts">
+      <a class="fact fact--wide" href="https://yandex.ru/maps/org/42347843733/reviews" target="_blank" rel="noopener">
+        <b>5,0</b><span><em>★★★★★</em><br>132 отзыва на&nbsp;Яндекс Картах →</span>
+      </a>
+      <div class="fact"><b>2013</b><span>работаем с&nbsp;этого года</span></div>
+      <div class="fact"><b>21&nbsp;623</b><span>клиента уже получили визу или паспорт</span></div>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="q t0"><b>Александр<i>★★★★★</i></b>Виза в&nbsp;Новую Зеландию одобрена! … Однозначно рекомендую Владимира и&nbsp;агентство!</div>
+        <div class="q t2"><b>Анастасия Г.<i>★★★★★</i></b>Срочно нужен был загран. Сделали все быстро, точно в&nbsp;срок.</div>
+        <div class="q t1"><b>Александр Осипов<i>★★★★★</i></b>Визу для Тайланда помогли оформить во&nbsp;время. Всегда на&nbsp;связи.</div>
+        <div class="q t0"><b>Александр<i>★★★★★</i></b>Виза в&nbsp;Новую Зеландию одобрена! … Однозначно рекомендую Владимира и&nbsp;агентство!</div>
+        <div class="q t2"><b>Анастасия Г.<i>★★★★★</i></b>Срочно нужен был загран. Сделали все быстро, точно в&nbsp;срок.</div>
+        <div class="q t1"><b>Александр Осипов<i>★★★★★</i></b>Визу для Тайланда помогли оформить во&nbsp;время. Всегда на&nbsp;связи.</div>
+      </div>
+      <div class="row">
+        <div class="q t3"><b>Advocate Moscow<i>★★★★★</i></b>Через 11&nbsp;дней у&nbsp;меня в&nbsp;руках паспорт! Быстро, четко и&nbsp;по&nbsp;делу.</div>
+        <div class="q t1"><b>Ирина Кремлева<i>★★★★★</i></b>Компания помогла нам сделать второй паспорт для визы в&nbsp;Китай. Все очень четко, быстро, удобно.</div>
+        <div class="q t2"><b>Татьяна Калетина<i>★★★★★</i></b>Сделали все очень быстро! … через 5&nbsp;раб дней паспорт на&nbsp;руках.</div>
+        <div class="q t3"><b>Advocate Moscow<i>★★★★★</i></b>Через 11&nbsp;дней у&nbsp;меня в&nbsp;руках паспорт! Быстро, четко и&nbsp;по&nbsp;делу.</div>
+        <div class="q t1"><b>Ирина Кремлева<i>★★★★★</i></b>Компания помогла нам сделать второй паспорт для визы в&nbsp;Китай. Все очень четко, быстро, удобно.</div>
+        <div class="q t2"><b>Татьяна Калетина<i>★★★★★</i></b>Сделали все очень быстро! … через 5&nbsp;раб дней паспорт на&nbsp;руках.</div>
+      </div>
+    </div>
+    <div class="office">
+      <img src="/shared/assets/images/office-facade.jpg" alt="Вход в бизнес-центр на Тверской, 20/1">
+      <div class="office__door">Вход здесь<small>бизнес-центр, офис 427</small></div>
+      <div class="office__info">
+        <b>Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</b>
+        <p>м. Тверская, Пушкинская, Чеховская</p>
+        <a class="btn btn--ink" href="https://yandex.ru/maps/org/42347843733" target="_blank" rel="noopener">Построить маршрут</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Перейти к своей услуге -->
+  <section class="card">
+    <span class="tag">Цены и сроки</span>
+    <h2>Что нужно оформить?</h2>
+    <div class="pills">
+      <a class="pill t0" href="/uslugi/shengenskaya-zona/"><img src="/media/cities/paris.jpg" alt=""><span><b>Шенген</b><small>4–5 недель</small></span><strong>от 9&nbsp;900&nbsp;₽</strong></a>
+      <a class="pill t1" href="/uslugi/viza-v-yaponiyu/"><img src="/media/cities/tokyo.jpg" alt=""><span><b>Япония</b><small>5–6 рабочих дней</small></span><strong>от 5&nbsp;900&nbsp;₽</strong></a>
+      <a class="pill t2" href="/uslugi/viza-v-ssha/"><img src="/media/cities/new-york.jpg" alt=""><span><b>США</b><small>от 2–4 недель</small></span><strong>от 10&nbsp;900&nbsp;₽</strong></a>
+      <a class="pill t3" href="/uslugi/poluchit-zagranpasport-v-moskve/"><img src="/media/cities/passport.jpg" alt=""><span><b>Загран&shy;паспорт</b><small>+ госпошлина</small></span><strong>от 16&nbsp;000&nbsp;₽</strong></a>
+    </div>
+    <div class="chips">
+      <a href="/uslugi/viza-vo-francziyu/">Франция</a><a href="/uslugi/viza-v-ispaniyu/">Испания</a><a href="/uslugi/viza-v-italiyu/">Италия</a><a href="/uslugi/viza-v-greciyu/">Греция</a><a href="/uslugi/viza-v-britaniyu/">Великобритания</a><a href="/uslugi/viza-v-kitay/">Китай</a><a href="/uslugi/viza-v-kanadu/">Канада</a><a href="/uslugi/ekspress-zagranpasport/">Срочный загранпаспорт</a>
+    </div>
+    <a class="all" href="/uslugi/oformlenie-viz/">Все страны и&nbsp;услуги →</a>
+  </section>
+
+  <!-- 3. Быстро связаться -->
+  <section class="card card--contact">
+    <span class="tag">Связаться</span>
+    <h2>Позвоните или напишите</h2>
+    <a class="phone-num" href="tel:+74950859997">+7 (495) 085-99-97</a>
+    <a class="btn btn--call" href="tel:+74950859997"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</a>
+    <div class="msg">
+      <a href="https://wa.me/79060122950">Ватсап</a>
+      <a href="https://t.me/bestvisasbot">Телеграм</a>
+      <a href="https://max.ru/id741514422991_bot">Макс</a>
+    </div>
+    <p class="hours">С&nbsp;10:00 до&nbsp;18:00 по&nbsp;Москве.<br>Неудобно говорить? <a href="#zayavka">Оставьте телефон, позвоним сами</a></p>
+  </section>
+
+</div>
+<script>
+  // a card taller than the screen sticks only once its bottom is in view (as CardStack.astro on the site)
+  const place = () => document.querySelectorAll('.card').forEach((c, i) => { c.style.top = Math.min(10 + i * 8, innerHeight - c.offsetHeight - 10) + 'px'; });
+  addEventListener('load', place); addEventListener('resize', place); place();
+</script>
+</body></html>

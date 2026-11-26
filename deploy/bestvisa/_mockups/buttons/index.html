@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Кнопки · 3 варианта</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --paper: #f5f2ea; --sand: #ebe6da; --ink: #121216; --muted: #6b6b75; --line: rgba(18, 18, 22, 0.14); --white: #fff;
+    /* the six gradients of the home spiral (Rings.astro), accents only */
+    --g-call:  linear-gradient(90deg, #10b981, #22c3a0, #3ec9d6);
+    --g-blue:  linear-gradient(90deg, #3a36e0, #4f7cec, #3ec9d6);
+    --g-lilac: linear-gradient(90deg, #b06cff, #9672ff, #7b78ff);
+    --g-rose:  linear-gradient(90deg, #b06cff, #e0619a, #ff5a5f);
+    --g-sun:   linear-gradient(90deg, #ffc145, #ff9a4d, #ff6a4d);
+    --g-lime:  linear-gradient(90deg, #10b981, #8fcf5a, #ffc145);
+    --r-btn: 4px; --r-card: 34px;
+    --h-btn: 44px;
+    --sh-card: 0 -14px 40px rgba(18, 18, 22, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 60px; background: #77777f; font-family: 'Manrope', system-ui, sans-serif; color: var(--ink); }
+  h1.top { margin: 0 auto 6px; max-width: 1220px; color: #fff; font-size: 28px; font-weight: 800; font-stretch: 151%; letter-spacing: -0.04em; }
+  p.top { margin: 0 auto 22px; max-width: 1220px; color: #fff; opacity: 0.88; font-size: 15px; line-height: 1.4; }
+
+  .tokens { max-width: 1220px; margin: 0 auto 28px; padding: 22px; border-radius: 20px; background: var(--paper); display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .tokens h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .grads { display: grid; gap: 8px; }
+  .grads div { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 10px; font-size: 12px; }
+  .grads i { display: block; height: 10px; border-radius: 5px; }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 11px; line-height: 1.25; }
+  .sw i { display: block; height: 32px; border-radius: 6px; margin-bottom: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+  .tokens p.n { font-size: 12px; color: var(--muted); margin: 10px 0 0; line-height: 1.4; }
+
+  .g { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .g > div { width: min(375px, 100%); }
+  .lbl { margin: 0 0 10px; font: 700 17px/1.3 'Manrope', system-ui; font-stretch: 120%; color: #fff; }
+  .lbl span { display: block; font-weight: 400; font-stretch: 100%; font-size: 13px; opacity: 0.9; margin-top: 3px; }
+  .phone { width: 100%; border-radius: 28px; background: var(--paper); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); overflow: hidden; }
+  .scene { padding: 22px 18px; }
+  .scene + .scene { border-top: 1px dashed rgba(18, 18, 22, 0.12); }
+  .cap { margin: 0 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .card { padding: 22px 18px; border-radius: var(--r-card); background: #fff; box-shadow: var(--sh-card); }
+  .dark { background: #111; color: var(--paper); --line: rgba(245, 242, 234, 0.22); }
+  .dark .cap { color: #8a8a96; }
+  .sunbg { background: #ffc145; }
+  .sunbg .cap { color: rgba(18, 18, 22, 0.55); }
+  .big { margin: 0 0 6px; font-size: 32px; line-height: 0.98; font-weight: 800; font-stretch: 151%; letter-spacing: -0.045em; }
+  .sub { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+  .sunbg .sub { color: rgba(18, 18, 22, 0.7); }
+  .row { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: center; }
+  .col { display: grid; gap: 6px; justify-items: start; }
+  .bar { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); background: rgba(245, 242, 234, 0.96); padding: 6px 10px 12px; gap: 8px; }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .states figure { margin: 0; display: grid; gap: 4px; justify-items: start; font-size: 11px; color: var(--muted); }
+  .note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+  /* ---------- shared markup ---------- */
+  .b { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: var(--h-btn); cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit; font-size: 16px; font-weight: 700; font-stretch: 125%; letter-spacing: -0.015em; line-height: 1.1; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .b svg.i { width: 18px; height: 18px; flex: none; }
+  .b.is-focus { outline: 2px solid #7b78ff; outline-offset: 4px; border-radius: var(--r-btn); }
+  .b[disabled] { opacity: 0.35; pointer-events: none; }
+  .b--call { --g: var(--g-call); --c: #10b981; }
+  .b--main { --g: var(--g-blue); --c: #3a36e0; }
+  .b--sec, .b--link { --g: none; --c: currentColor; }
+  .b--tg, .b--wa, .b--max { --g: var(--g-lilac); --c: #7b78ff; }
+  .b--call svg.i { color: #10b981; }
+
+  /* ===== 1 · «Строка»: no fill, no frame; label + icon, a 3 px spiral gradient line under it ===== */
+  .v1 .b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; border-radius: 2px; background: var(--g); transform-origin: 0 50%; transition: transform 0.25s ease; }
+  .v1 .b--sec::after, .v1 .b--link::after { height: 1.5px; background: currentColor; opacity: 0.35; }
+  .v1 .b:hover::after, .v1 .b.is-press::after { transform: scaleY(1.7); }
+  .v1 .b.is-press { opacity: 0.7; }
+  .v1 .b--link .arr { transition: transform 0.2s ease; }
+  .v1 .bar .b { justify-content: center; }
+  .v1 .bar .b + .b { box-shadow: -1px 0 0 var(--line); }
+  .v1 .bar .b::after { left: 22%; right: 22%; }
+  .v1 .msgs { display: grid; border-top: 1px solid var(--line); }
+  .v1 .msgs .b { min-height: 52px; border-bottom: 1px solid var(--line); width: 100%; }
+  .v1 .msgs .b::after { display: none; }
+  .v1 .msgs .b svg.i { color: #7b78ff; }
+  .v1 .msgs .b .arr { margin-left: auto; color: var(--muted); }
+
+  /* ===== 2 · «Рамка»: compact 40 px rectangle, 1.5 px ink frame, a short spiral gradient bar on the left ===== */
+  .v2 .b { min-height: 40px; padding: 0 14px 0 18px; border-radius: var(--r-btn); box-shadow: inset 0 0 0 1.5px currentColor; font-size: 15px; }
+  .v2 .b::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 4px; border-radius: 2px; background: linear-gradient(180deg, var(--c), var(--c)); background-image: var(--g); background-size: 100% 100%; }
+  .v2 .b--call::before { background: linear-gradient(180deg, #10b981, #22c3a0, #3ec9d6); }
+  .v2 .b--main::before { background: linear-gradient(180deg, #3a36e0, #4f7cec, #3ec9d6); }
+  .v2 .b--tg::before, .v2 .b--wa::before, .v2 .b--max::before { background: linear-gradient(180deg, #b06cff, #9672ff, #7b78ff); }
+  .v2 .b--sec, .v2 .b--link { padding-left: 14px; }
+  .v2 .b--sec::before, .v2 .b--link::before { display: none; }
+  .v2 .b--link { box-shadow: none; padding: 0; min-height: 44px; }
+  .v2 .b--link .arr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-btn); box-shadow: inset 0 0 0 1.5px currentColor; font-size: 13px; }
+  .v2 .b:hover, .v2 .b.is-press { background: rgba(18, 18, 22, 0.06); }
+  .v2 .dark .b:hover, .v2 .dark .b.is-press { background: rgba(245, 242, 234, 0.1); }
+  .v2 .msgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .v2 .msgs .b { flex-direction: column; gap: 6px; min-height: 64px; padding: 10px 6px; justify-content: center; font-size: 13px; }
+  .v2 .msgs .b::before { left: 10px; right: 10px; top: auto; bottom: 6px; width: auto; height: 3px; background: linear-gradient(90deg, #b06cff, #9672ff, #7b78ff); }
+  .v2 .msgs .b svg.i { width: 22px; height: 22px; }
+  .v2 .bar .b { justify-content: center; }
+
+  /* ===== 3 · «Дуга»: label + a 34 px ring drawn by a spiral gradient arc (open), it closes on press ===== */
+  .v3 .b { gap: 12px; }
+  .v3 .ring { position: relative; display: grid; place-items: center; width: 34px; height: 34px; flex: none; }
+  .v3 .ring svg.arc { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .v3 .ring svg.arc circle { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .v3 .ring svg.arc .tr { stroke: var(--line); }
+  .v3 .ring svg.arc .ar { stroke-dasharray: 72 100; transition: stroke-dasharray 0.45s cubic-bezier(.305, 0, 0, 1); }
+  .v3 .b:hover .ring svg.arc .ar, .v3 .b.is-press .ring svg.arc .ar { stroke-dasharray: 100 100; }
+  .v3 .ring svg.i { width: 15px; height: 15px; }
+  .v3 .b--sec .ar, .v3 .b--link .ar { stroke: currentColor; stroke-dasharray: 100 100; opacity: 0.4; }
+  .v3 .b--link .ring { width: 26px; height: 26px; }
+  .v3 .msgs { display: grid; gap: 2px; }
+  .v3 .bar .b { justify-content: center; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gCall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset=".5" stop-color="#22c3a0"/><stop offset="1" stop-color="#3ec9d6"/></linearGradient>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a36e0"/><stop offset=".5" stop-color="#4f7cec"/><stop offset="1" stop-color="#3ec9d6"/></linearGradient>
+    <linearGradient id="gLilac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b06cff"/><stop offset=".5" stop-color="#9672ff"/><stop offset="1" stop-color="#7b78ff"/></linearGradient>
+  </defs>
+</svg>
+
+<h1 class="top">Кнопки BestVisa · 3 варианта</h1>
+<p class="top">Без пилюль и без крупных плашек. Цвета берём из спирали главной и тратим только на акцент: тонкая линия, полоска или дуга. Сама кнопка остаётся чернильной (белой на тёмном). Звонок узнаётся по зелёному градиенту спирали. Зона нажатия у всех 44 px, даже если кнопка выглядит меньше.</p>
+
+<section class="tokens">
+  <div>
+    <h3>Акценты: 6 градиентов спирали</h3>
+    <div class="grads">
+      <div><i style="background:var(--g-call)"></i>звонок</div>
+      <div><i style="background:var(--g-blue)"></i>заявка, тариф</div>
+      <div><i style="background:var(--g-lilac)"></i>мессенджеры</div>
+      <div><i style="background:var(--g-rose)"></i>запас</div>
+      <div><i style="background:var(--g-sun)"></i>запас</div>
+      <div><i style="background:var(--g-lime)"></i>запас</div>
+    </div>
+  </div>
+  <div>
+    <h3>Основа</h3>
+    <div class="sw">
+      <div><i style="background:#f5f2ea"></i>бумага<br>#f5f2ea</div>
+      <div><i style="background:#ebe6da"></i>песок<br>#ebe6da</div>
+      <div><i style="background:#121216"></i>чернила<br>#121216</div>
+      <div><i style="background:#6b6b75"></i>серый<br>#6b6b75</div>
+    </div>
+    <p class="n">Цвет никогда не заливает кнопку целиком. Скругление кнопок 4 px, карточек 34 px.</p>
+  </div>
+  <div>
+    <h3>Шрифт и размеры</h3>
+    <p style="margin:0 0 6px;font-size:28px;font-weight:800;font-stretch:151%;letter-spacing:-0.045em;line-height:1">Заголовок 151%</p>
+    <p style="margin:0 0 6px;font-size:16px;font-weight:700;font-stretch:125%">Подпись кнопки 125%, 15–16 px</p>
+    <p class="n">Зона нажатия 44 px. Отступы 4, 8, 12, 16, 24, 32, 48.</p>
+  </div>
+</section>
+
+<div class="g" id="out"></div>
+
+<template id="phone">
+  <div class="phone">
+    <div class="scene">
+      <p class="cap">Страница на бумаге</p>
+      <div class="row">{{call}}{{write}}</div>
+      <div class="row" style="margin-top:6px">{{back}}{{link}}</div>
+    </div>
+    <div class="scene">
+      <p class="cap">Белая карточка: цена</p>
+      <div class="card">
+        <p class="big">55 900 ₽</p>
+        <p class="sub">Анкета, документы, запись на подачу: всё сделаем за вас.</p>
+        <div class="row">{{order}}{{pick}}</div>
+      </div>
+    </div>
+    <div class="scene">
+      <p class="cap">Мессенджеры</p>
+      <div class="msgs">{{msgs}}</div>
+    </div>
+    <div class="scene dark">
+      <p class="cap">Тёмная сцена главной</p>
+      <div class="row">{{call}}{{tg}}</div>
+      <div class="row" style="margin-top:6px">{{reviews}}</div>
+    </div>
+    <div class="scene sunbg">
+      <p class="cap">Жёлтый финал</p>
+      <p class="big">Париж ближе, чем кажется.</p>
+      <p class="sub">Один звонок, и станет понятно, что делать.</p>
+      {{call}}
+    </div>
+    <div class="scene">
+      <p class="cap">Состояния</p>
+      <div class="states">
+        <figure>{{call}}обычная</figure>
+        <figure>{{callPress}}нажата / наведена</figure>
+        <figure>{{writeFocus}}фокус с клавиатуры</figure>
+        <figure>{{writeOff}}неактивна</figure>
+      </div>
+    </div>
+    <div class="bar">{{call}}{{write}}</div>
+  </div>
+</template>
+
+<script>
+  const S = (d, extra = '') => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+  const I = {
+    phone: S('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
+    chat: S('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),
+    arrow: S('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    back: S('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+    tg: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.015 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.14.121.099.155.232.171.326.016.094.037.308.021.475z"/></svg>',
+    wa: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+    max: '<svg class="i" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24zM7 16V8h2l3 4.5L15 8h2v8h-2v-5.5l-2 3h-2l-2-3V16H7z"/></svg>',
+  };
+  const GR = { call: 'gCall', main: 'gBlue', tg: 'gLilac', wa: 'gLilac', max: 'gLilac' };
+  const ring = (kind, ico) => `<span class="ring"><svg class="arc" viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="16.5" pathLength="100"/><circle class="ar" cx="18" cy="18" r="16.5" pathLength="100" ${GR[kind] ? `stroke="url(#${GR[kind]})"` : ''}/></svg>${I[ico]}</span>`;
+
+  // b(variant, kind, label, icon, extra class)
+  const b = (v, kind, label, ico, cls = '', tag = 'a') => {
+    const open = tag === 'a' ? `<a class="b b--${kind} ${cls}" href="#">` : `<button class="b b--${kind} ${cls}" disabled>`;
+    const close = tag === 'a' ? '</a>' : '</button>';
+    let inner;
+    if (v === 'v3') inner = kind === 'link' ? `${label}${ring(kind, ico)}` : `${ring(kind, ico)}${label}`;
+    else if (kind === 'link') inner = v === 'v2' ? `${label}<span class="arr">→</span>` : `${label} <span class="arr">→</span>`;
+    else if (v === 'v1' && ['tg', 'wa', 'max'].includes(kind) && cls.includes('in-list')) inner = `${I[ico]}${label}<span class="arr">→</span>`;
+    else inner = ico ? `${I[ico]}${label}` : label;
+    return open + inner + close;
+  };
+
+  const V = {
+    v1: { name: '1 · «Строка»', note: 'Ни заливки, ни рамки: подпись и иконка, под ними линия в 3 px из градиента спирали. Звонок зелёно-бирюзовый, заявка сине-бирюзовая, остальное тонкая чернильная черта. Мессенджеры списком через тонкие линии. Самый тихий вариант.' },
+    v2: { name: '2 · «Рамка»', note: 'Компактный прямоугольник 40 px, углы 4 px, рамка 1,5 px чернилами. Слева короткая вертикальная полоска из градиента спирали. Мессенджеры тремя маленькими квадратами в ряд. Выглядит как кнопка, но не плашка.' },
+    v3: { name: '3 · «Дуга»', note: 'Подпись и кружок 34 px, обведённый дугой спирали. При нажатии дуга замыкается в кольцо, тем же движением, что на главной. Цвет только в тонкой дуге, остальное чернила. Прямая связь со спиралью.' },
+  };
+  const tpl = document.getElementById('phone').innerHTML;
+  const out = document.getElementById('out');
+  for (const [v, meta] of Object.entries(V)) {
+    const map = {
+      call: b(v, 'call', 'Позвонить', 'phone'),
+      callPress: b(v, 'call', 'Позвонить', 'phone', 'is-press'),
+      write: b(v, 'sec', 'Написать', 'chat'),
+      writeFocus: b(v, 'sec', 'Написать', 'chat', 'is-focus'),
+      writeOff: b(v, 'sec', 'Написать', 'chat', '', 'button'),
+      back: b(v, 'sec', 'Перезвоните мне', 'back'),
+      link: b(v, 'link', 'Все страны', 'arrow'),
+      order: b(v, 'main', 'Оставить заявку', 'arrow'),
+      pick: b(v, 'sec', 'Другой тариф', v === 'v1' ? '' : 'arrow'),
+      tg: b(v, 'tg', 'Телеграм', 'tg'),
+      reviews: b(v, 'link', 'Отзывы на Яндекс Картах', 'arrow'),
+      msgs: ['tg', 'wa', 'max'].map((k, i) => b(v, k, ['Телеграм', 'Ватсап', 'Макс'][i], k, 'in-list')).join(''),
+    };
+    const col = document.createElement('div');
+    col.className = v;
+    col.innerHTML = `<p class="lbl">${meta.name}<span>${meta.note}</span></p>` + tpl.replace(/{{(\w+)}}/g, (_, k) => map[k] ?? '');
+    out.append(col);
+  }
+</script>
+</body></html>

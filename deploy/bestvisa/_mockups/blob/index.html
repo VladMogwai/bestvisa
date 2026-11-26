@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Пятно цен · варианты · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* The "all prices" button as a living orange spot (the airtree.vc idea: flat, one colour, a hand-drawn uneven edge,
+     slowly floating), in four variants side by side, each in a phone frame over the reviews screen it sits on.
+     A tap grows the spot over the whole screen and turns it into the prices sheet. */
+  :root { --night:#121216; --paper:#f5f2ea; --spot:#ff9a3d; --mute:#8a8a96; --soft:#c9c6be; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:#0b0b0d; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 24px 80px; }
+  header { max-width:1400px; margin:0 auto 32px; }
+  header h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  header p { margin-top:10px; color:var(--mute); font-size:17px; max-width:46em; }
+  .grid { max-width:1400px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:28px; }
+  .v h2 { font-size:22px; font-weight:800; letter-spacing:-.03em; }
+  .v p { margin-top:6px; min-height:3.9em; color:var(--mute); font-size:15px; line-height:1.3; }
+  .v button.again { margin-top:10px; background:none; border:0; color:var(--soft); font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  /* the phone */
+  .ph { position:relative; margin-top:12px; width:100%; max-width:340px; aspect-ratio:9/18; border-radius:34px; overflow:hidden; background:var(--night); box-shadow:0 0 0 8px #1d1d22, 0 30px 60px rgba(0,0,0,.5); }
+  /* what lies under the spot: the reviews screen */
+  .bg { position:absolute; inset:0; padding:56px 20px 0; }
+  .bg .lbl { font:500 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .bg h3 { margin-top:14px; font-size:30px; line-height:.98; font-weight:800; letter-spacing:-.045em; }
+  .bg .rate { margin-top:14px; display:flex; gap:10px; align-items:baseline; }
+  .bg .rate b { font-size:40px; font-weight:800; letter-spacing:-.05em; color:#ffc145; }
+  .bg .rate span { font-size:14px; color:var(--soft); }
+  .bg .q { margin-top:12px; padding:12px 14px; border-radius:18px; background:#1c1c22; font-size:13px; line-height:1.35; color:var(--soft); }
+  .bg .q i { display:block; margin-top:6px; font-style:normal; font-size:12px; color:var(--mute); }
+  .bg .risks { margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .bg .risk { padding:12px; border-radius:16px; background:#fff; color:#121216; font-size:12px; font-weight:700; line-height:1.2; }
+  .bg .risk b { display:block; font-size:18px; letter-spacing:-.03em; }
+  svg.sp { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  svg.sp .hit { pointer-events:auto; cursor:pointer; }
+  svg.sp text { font-family:'Manrope',system-ui,sans-serif; font-weight:800; letter-spacing:-.02em; fill:#121216; pointer-events:none; }
+  /* the sheet the spot turns into */
+  .sh { position:absolute; inset:0; padding:22px 18px; color:#121216; opacity:0; pointer-events:none; transition:opacity .35s; overflow:hidden; }
+  .sh.on { opacity:1; pointer-events:auto; }
+  .sh__top { display:flex; justify-content:space-between; align-items:center; }
+  .sh h4 { font-size:26px; font-weight:800; letter-spacing:-.04em; }
+  .sh .x { width:38px; height:38px; border:0; border-radius:50%; background:rgba(18,18,22,.08); font-size:20px; cursor:pointer; }
+  .sh .s { margin-top:14px; height:44px; border-radius:14px; background:#fff; display:flex; align-items:center; padding:0 14px; color:#8a8a96; font-size:14px; }
+  .sh .lbl { margin-top:18px; font:500 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:#8a8a96; }
+  .sh li { list-style:none; display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid rgba(18,18,22,.1); font-size:16px; font-weight:700; }
+  .sh li span { font-weight:800; }
+  @media (prefers-reduced-motion:reduce) { .sh { transition:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Кнопка «Все цены» как живое пятно</h1>
+  <p>Четыре варианта поверх экрана отзывов. Пятно плоское, одного цвета, с неровным краем, медленно плавает. Нажмите на пятно: оно разрастается на весь экран и становится шторкой с ценами. «Показать появление» повторяет, как пятно приходит на экран.</p>
+</header>
+<main class="grid" data-grid></main>
+
+<template data-screen>
+  <div class="bg" aria-hidden="true">
+    <span class="lbl">Отзывы</span>
+    <h3>Нам доверяют визы и&nbsp;паспорта</h3>
+    <div class="rate"><b>5,0</b><span>132 отзыва на Яндекс Картах</span></div>
+    <div class="q">«Сделали шенген за 9 дней, всё объяснили по телефону, сами записали на подачу».<i>Ирина, Франция</i></div>
+    <div class="q">«Срочный загранпаспорт ребёнку за неделю до вылета. Успели».<i>Дмитрий, загранпаспорт</i></div>
+    <div class="risks"><div class="risk"><b>98%</b>одобрений</div><div class="risk"><b>Отказ?</b>скажем, что делать дальше</div></div>
+  </div>
+  <svg class="sp" viewBox="0 0 360 720" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="sh" data-sheet>
+    <div class="sh__top"><h4>Цены и услуги</h4><button class="x" type="button" aria-label="Закрыть">×</button></div>
+    <div class="s">Куда едете? Например, Испания</div>
+    <div class="lbl">Чаще всего</div>
+    <ul><li>Япония<span>от 5 900 ₽</span></li><li>Франция<span>от 9 900 ₽</span></li><li>США<span>от 10 900 ₽</span></li><li>Испания<span>от 9 900 ₽</span></li></ul>
+    <div class="lbl">Загранпаспорта</div>
+    <ul><li>Взрослым и детям<span>→</span></li></ul>
+  </div>
+</template>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const VARIANTS = [
+    { name: '1 · Капля по центру', text: 'Одно крупное пятно внизу по центру. Появляется, как капля, с лёгким пружинящим «плюх», потом медленно покачивается.', kind: 'drop' },
+    { name: '2 · В углу со спутниками', text: 'Пятно поменьше в правом нижнем углу. Рядом плавают три маленьких пятнышка, как на airtree; при появлении они слетаются к нему.', kind: 'corner' },
+    { name: '3 · Слияние', text: 'Пятна разбросаны по экрану и стекаются в одно, сливаясь как жидкость. Иногда от него отрывается капля и возвращается обратно.', kind: 'goo' },
+    { name: '4 · Восход', text: 'Огромное пятно выглядывает из-под нижнего края, как солнце над горизонтом. Видна только верхушка с надписью; край дышит.', kind: 'rise' },
+  ];
+  const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+  const back = (t) => { t = Math.min(1, Math.max(0, t)); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
+
+  // an uneven, hand-drawn looking round spot: slow waves of the radius plus a fine ragged edge, closed with smooth curves
+  const spot = (cx, cy, r, t, seed) => {
+    const N = 40, pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const k = 1 + 0.035 * Math.sin(3 * a + t * 0.7 + seed) + 0.022 * Math.sin(5 * a - t * 0.9 + seed * 2)
+        + 0.012 * Math.sin(13 * a + seed * 5) + 0.008 * Math.sin(21 * a + seed * 3);
+      pts.push([cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]);
+    }
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < N; i++) {
+      const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+      d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d + 'Z';
+  };
+
+  const grid = document.querySelector('[data-grid]');
+  const tpl = document.querySelector('[data-screen]');
+  const frames = VARIANTS.map((v, vi) => {
+    const box = document.createElement('section');
+    box.className = 'v';
+    box.innerHTML = `<h2>${v.name}</h2><p>${v.text}</p><div class="ph"></div><button class="again" type="button">Показать появление</button>`;
+    const ph = box.querySelector('.ph');
+    ph.append(tpl.content.cloneNode(true));
+    grid.append(box);
+    const svg = ph.querySelector('svg');
+    const sheet = ph.querySelector('[data-sheet]');
+    if (v.kind === 'goo') {
+      svg.innerHTML = `<defs><filter id="goo${vi}"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter></defs>`;
+    }
+    const g = document.createElementNS(NS, 'g');
+    if (v.kind === 'goo') g.setAttribute('filter', `url(#goo${vi})`);
+    svg.append(g);
+    const label = document.createElementNS(NS, 'text');
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('dominant-baseline', 'central');
+    svg.append(label);
+    const st = { v, svg, g, label, sheet, born: performance.now(), open: 0, target: 0, paths: [], seed: vi * 1.7 + 0.4 };
+    const hit = () => { st.target = 1; };
+    sheet.querySelector('.x').addEventListener('click', () => { st.target = 0; sheet.classList.remove('on'); });
+    box.querySelector('.again').addEventListener('click', () => { st.target = 0; st.open = 0; sheet.classList.remove('on'); st.born = performance.now(); });
+    st.ensure = (n) => {
+      while (st.paths.length < n) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', 'hit');
+        p.addEventListener('click', hit);
+        g.append(p);
+        st.paths.push(p);
+      }
+    };
+    return st;
+  });
+
+  // where the spots start: scattered over the screen, as on airtree
+  const SCATTER = [[60, 120], [300, 70], [280, 300], [40, 360], [190, 200], [320, 520]];
+
+  const draw = (now) => {
+    for (const st of frames) {
+      const t = now / 1000, age = (now - st.born) / 1000, { kind } = st.v;
+      st.open += (st.target - st.open) * 0.09;
+      if (Math.abs(st.target - st.open) < 0.002) st.open = st.target;
+      const o = ease(st.open);
+      st.sheet.classList.toggle('on', st.open > 0.92);
+      const fill = mixHex('#ff9a3d', '#f5f2ea', Math.max(0, (st.open - 0.55) / 0.45));
+      const shapes = []; // [cx, cy, r, seed]
+      let lab = null;
+      if (kind === 'drop') {
+        const r = 62 * back(age / 0.9), cy = 628 + Math.sin(t * 1.1) * 5;
+        shapes.push([180, cy, r, st.seed]);
+        lab = ['Все цены', 180, cy, 19];
+      } else if (kind === 'corner') {
+        const cx = 286 + Math.sin(t * 0.8) * 3, cy = 640 + Math.sin(t * 1.05) * 4, r = 48 * back(age / 0.8);
+        shapes.push([cx, cy, r, st.seed]);
+        [[-78, -34, 11], [-34, -82, 7], [-96, 18, 5]].forEach(([dx, dy, rr], i) => {
+          const a = t * 0.25 + i * 2.1, k = ease((age - 0.15 * i) / 1.2);
+          const sx = lerp(SCATTER[i][0], cx + dx + Math.cos(a) * 6, k), sy = lerp(SCATTER[i][1], cy + dy + Math.sin(a) * 6, k);
+          shapes.push([sx, sy, rr * (1 - o), st.seed + i + 1]);
+        });
+        lab = ['Цены', cx, cy, 17];
+      } else if (kind === 'goo') {
+        const cx = 180, cy = 630 + Math.sin(t * 1.1) * 4;
+        const gathered = ease((age - 0.4) / 1.6);
+        shapes.push([cx, cy, 58 * ease(age / 1.4), st.seed]);
+        SCATTER.forEach(([x, y], i) => {
+          const k = ease((age - 0.12 * i) / 1.5);
+          shapes.push([lerp(x, cx, k), lerp(y, cy, k), (14 + (i % 3) * 6) * (1 - 0.6 * k) * (1 - o), st.seed + i]);
+        });
+        // now and then a drop buds off and flows back
+        const cyc = (t % 6) / 6, bud = gathered >= 1 ? Math.sin(Math.min(1, cyc / 0.5) * Math.PI) : 0;
+        shapes.push([cx + 52 + bud * 34, cy - 30 - bud * 30, 13 * (1 - o), st.seed + 9]);
+        lab = ['Все цены', cx, cy, 19];
+      } else {
+        const r = 250, cy = lerp(720 + r + 20, 720 + r * 0.42, ease(age / 1.4));
+        shapes.push([180, cy + Math.sin(t * 0.9) * 3, r, st.seed]);
+        lab = ['Посмотреть все цены', 180, cy - r + 64, 19];
+      }
+      // the tap: the main spot grows over the whole screen (to the far corner), drifting to the centre
+      const [mx, my, mr, ms] = shapes[0];
+      shapes[0] = [lerp(mx, 180, o), lerp(my, 360, o), lerp(mr, 560, o), ms];
+      st.ensure(shapes.length);
+      shapes.forEach(([x, y, r, s], i) => {
+        const p = st.paths[i];
+        p.setAttribute('d', r > 0.5 ? spot(x, y, r, t, s) : '');
+        p.setAttribute('fill', fill);
+      });
+      const [txt, lx, ly, fs] = lab;
+      st.label.textContent = txt;
+      st.label.setAttribute('x', lerp(lx, 180, o));
+      st.label.setAttribute('y', lerp(ly, 360, o));
+      st.label.setAttribute('font-size', fs);
+      st.label.setAttribute('opacity', Math.min(1, Math.max(0, (age - 0.5) / 0.4)) * (1 - Math.min(1, st.open * 3)));
+    }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Шрифт · подбор · макет</title>
+<script src="./fonts.js"></script>
+<script>
+  // load every candidate in one request
+  document.write(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${Object.values(BV_FONTS).map((f) => 'family=' + f[1]).join('&')}&display=swap">`);
+</script>
+<style>
+  /* Each candidate set on the same real lines from the home page: the name on the rings, the manifesto with its
+     yellow words, the phone number, the service pills, prices, body text and a button. */
+  :root { --night:#121216; --paper:#f5f2ea; --mute:#8a8a96; --soft:#c9c6be; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,sans-serif; background:#0b0b0d; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 24px 80px; }
+  header { max-width:1400px; margin:0 auto 28px; }
+  header h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.03em; }
+  header p { margin-top:10px; color:var(--mute); font-size:17px; max-width:50em; line-height:1.4; }
+  .grid { max-width:1400px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr)); gap:20px; }
+  .card { border-radius:28px; background:var(--night); overflow:hidden; display:flex; flex-direction:column; }
+  .card__top { padding:18px 22px 0; font-family:system-ui,sans-serif; }
+  .card__top b { font-size:15px; }
+  .card__top small { display:block; margin-top:4px; color:var(--mute); font-size:13px; line-height:1.35; }
+  .card__top a { display:inline-block; margin-top:10px; color:var(--sun); font-size:14px; font-weight:600; }
+  .sp { padding:22px; display:flex; flex-direction:column; gap:22px; }
+  /* the name on the rings */
+  .disc { border-radius:22px; padding:34px 16px 30px; text-align:center;
+    background:radial-gradient(circle at 50% 50%, #111 0 44%, #1c1c1c 44.3% 52%, #101010 52.2%, transparent 52.5%), conic-gradient(from 200deg, #bf59f2, #ff375e, #fe9f05, #2ed158, #00c7be, #0584ff, #bf59f2); }
+  .brand { font-size:58px; line-height:.95; }
+  .brand + span { display:block; margin-top:10px; font-size:15px; font-weight:500; color:var(--soft); }
+  .manifesto { font-size:30px; line-height:1.04; color:var(--paper); }
+  .manifesto em { font-style:normal; color:var(--sun); }
+  .phone { font-size:40px; line-height:1; }
+  .phone small { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  .phone small::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--call); }
+  .pills { display:flex; flex-wrap:wrap; gap:0; padding:14px 0; border-radius:18px; background:#c8e86a; overflow:hidden; }
+  .pills span { padding:12px 20px; border:2px solid #121216; border-radius:40px; margin:-1px; font-size:19px; font-weight:600; color:#121216; white-space:nowrap; }
+  .rows div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:11px 0; border-bottom:1px solid rgba(245,242,234,.12); font-size:17px; }
+  .rows b { font-weight:700; }
+  .rows span { font-weight:700; font-variant-numeric:tabular-nums; }
+  .rows i { display:block; font-style:normal; font-size:13px; color:var(--mute); margin-top:3px; font-weight:400; }
+  .text { font-size:16px; line-height:1.45; color:var(--soft); font-weight:400; }
+  @media (max-width:520px) { body { padding:28px 16px 60px; } .brand { font-size:44px; } .manifesto { font-size:26px; } .phone { font-size:34px; } .pills span { font-size:16px; padding:10px 16px; } }
+  .btn { align-self:flex-start; padding:16px 26px; border-radius:18px; background:var(--paper); color:#121216; font-size:17px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Подбор шрифта</h1>
+  <p>Stryds набран SF Pro Display, шрифтом Apple; его лицензия не разрешает ставить его на свой сайт. Ниже бесплатные шрифты с полной кириллицей, каждый на тех же строках с нашей главной. Ссылка «Главная с этим шрифтом» открывает весь макет главной в выбранном шрифте.</p>
+</header>
+<main class="grid" data-grid></main>
+<script>
+  const grid = document.querySelector('[data-grid]');
+  Object.entries(BV_FONTS).forEach(([key, [fam, , hw, ht, note]], i) => {
+    const H = `font-family:'${fam}';font-weight:${hw};letter-spacing:${ht}em${key === 'flex' ? ';font-stretch:125%' : ''}`; // Roboto Flex as on the site: headings set wide
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card__top"><b>${i + 1} · ${fam}</b><small>${note}</small><a href="/_mockups/home-desktop/?font=${key}">Главная с этим шрифтом →</a></div>
+      <div class="sp" style="font-family:'${fam}',system-ui,sans-serif">
+        <div class="disc"><div class="brand" style="${H}">BestVisa</div><span>Визы и загранпаспорта с 2013 года</span></div>
+        <p class="manifesto" style="${H}">BestVisa там, где виза перестаёт быть <em>квестом.</em> Вы <em>звоните,</em> мы делаем <em>остальное.</em></p>
+        <div class="phone" style="${H}"><small>Позвонить</small>+7 495 085-99-97</div>
+        <div class="pills"><span>Япония</span><span>Загранпаспорт срочно</span><span>Франция</span><span>США</span><span>Шенген</span></div>
+        <div class="rows">
+          <div><b>Япония<i>5-6 рабочих дней</i></b><span>от 5 900 ₽</span></div>
+          <div><b>Франция<i>4-5 недель</i></b><span>от 9 900 ₽</span></div>
+          <div><b>Загранпаспорт, 10 лет<i>за 20 дней</i></b><span>16 000 ₽</span></div>
+        </div>
+        <p class="text">Проверим документы, запишем на подачу без очередей и будем на связи на каждом этапе. Если что-то пойдёт не так, скажем, что делать дальше.</p>
+        <span class="btn">Отправить заявку →</span>
+      </div>`;
+    grid.append(card);
+  });
+</script>
+</body>
+</html>

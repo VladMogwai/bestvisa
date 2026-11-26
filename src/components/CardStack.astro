@@ -1,0 +1,45 @@
+---
+// Stacked cards (stryds.com manner), for every [data-card] on the page: each card sticks near the top, the next one
+// slides over it, and the one underneath shrinks and dims a little. A card taller than the screen sticks only once
+// its bottom is in view (negative top), so its whole content can be read. Used by the phone home and the pages in
+// the new look.
+---
+
+<script is:inline>
+  (() => {
+    if (window.__cardStack) return;
+    window.__cardStack = true;
+    const run = () => {
+      const cards = [...document.querySelectorAll('[data-card]')];
+      if (!cards.length) return;
+      // a sticky site header (desktop) stays above the cards
+      const head = () => {
+        const h = document.querySelector('.header');
+        if (!h) return 0;
+        const cs = getComputedStyle(h);
+        return cs.display !== 'none' && (cs.position === 'sticky' || cs.position === 'fixed') ? h.offsetHeight : 0;
+      };
+      const place = () => { const off = head(); cards.forEach((c, i) => {
+        c.style.top = Math.min(off + 12 + i * 8, innerHeight - c.offsetHeight - 12) + 'px';
+      }); };
+      let busy = false;
+      const draw = () => {
+        busy = false;
+        cards.forEach((c, i) => {
+          const next = cards[i + 1];
+          if (!next) return;
+          const t = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - c.getBoundingClientRect().top) / innerHeight));
+          c.style.transform = t ? `scale(${1 - 0.06 * t})` : '';
+          c.style.filter = t ? `brightness(${1 - 0.45 * t})` : '';
+        });
+      };
+      addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+      addEventListener('resize', () => { place(); draw(); });
+      addEventListener('load', () => { place(); draw(); });
+      // cards change height (fonts load, an accordion opens): keep the sticky offsets right
+      if ('ResizeObserver' in window) new ResizeObserver(() => { place(); draw(); }).observe(document.body);
+      place(); draw();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
+</script>

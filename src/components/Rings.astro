@@ -1,0 +1,134 @@
+---
+// The stryds.com hero rings (its hero_mobile Lottie, read frame by frame; numbers are the Lottie's own, in its
+// 1250×1667 frame at 60 fps), shared by the home scene (dark) and the country pages (light, behind the photo).
+// Rings are born at the centre every 70 frames and grow outwards (scale 60% → 249% over 604 frames, linear);
+// on each ring a gradient arc draws clockwise from the top, from 11.8% to the full circle over 450 frames
+// (cubic-bezier .305,0,0,1); under the arc lies a track that darkens (dark tone: #101010 → #222) over 269 frames;
+// a round city photo can sit at the start of the arc; a ring fades in over its first 44 frames; older rings on top.
+// Drawn on a canvas, not in SVG: the browser threw away its picture of the screen-sized SVG while the page was
+// scrolled away and redrew it on return, which flashed; a canvas keeps its picture. The rings run on their own
+// clock, only while they are on screen, so after scrolling back they go on from where they stopped.
+interface Props {
+  id?: string; // kept for callers; a canvas needs no ids
+  tone?: 'dark' | 'light';
+  photos?: boolean;
+  square?: boolean; // a square frame (country hero) instead of the tall Lottie frame (home scene)
+  class?: string;
+}
+const { tone = 'dark', photos = false, square = false, class: cls } = Astro.props;
+// round city photos in place of the stryds avatars (Unsplash, free licence; saved in deploy/bestvisa/media/cities)
+const CITIES = ['paris', 'tokyo', 'new-york', 'bangkok', 'rome', 'london', 'barcelona', 'santorini', 'alps'].map((c) => `/media/cities/${c}.jpg`);
+// the Lottie's own six three-stop gradients, in the order it cycles them
+const GRADS = [
+  ['#2ed158', '#17cc8b', '#00c7be'],
+  ['#0584ff', '#03a5df', '#00c7be'],
+  ['#bf59f2', '#8e5af9', '#5d5bff'],
+  ['#bf59f2', '#df48a8', '#ff375e'],
+  ['#fe9f05', '#fe7220', '#ff453a'],
+  ['#2ed158', '#96d430', '#fed709'],
+];
+---
+
+<canvas class={cls} aria-hidden="true" data-rings-anim data-tone={tone} data-frame={square ? 'square' : 'tall'} data-grads={JSON.stringify(GRADS)} data-cities={photos ? JSON.stringify(CITIES) : '[]'}></canvas>
+
+<script is:inline>
+  (() => {
+    if (window.__ringsAnim) return;
+    window.__ringsAnim = true;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const mod = (a, b) => ((a % b) + b) % b;
+    // cubic-bezier easing, as After Effects / Lottie keyframes use it
+    const bezier = (x1, y1, x2, y2) => (x) => {
+      let t = x;
+      for (let k = 0; k < 8; k++) {
+        const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3 - x;
+        const d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+        if (Math.abs(cx) < 1e-5 || d === 0) break;
+        t = clamp(t - cx / d);
+      }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const trimEase = bezier(0.305, 0, 0, 1);
+    const softEase = bezier(0.333, 0, 0.667, 1);
+    const mix = (a, b, t) => Math.round(a + (b - a) * t);
+    const POOL = 9; // a ring lives 604 frames and one is born every 70: never more than 9 at once
+    // tone: track colour (dark warms from #101010 to #222; light deepens from paper to a soft sand), seams, photo backing
+    const TONES = {
+      dark: { track: [[16, 16, 16], [34, 34, 34]], seam: '#101010', face: '#111111' },
+      light: { track: [[240, 236, 226], [226, 220, 207]], seam: '#ddd6c7', face: '#f5f2ea' },
+    };
+    // the Lottie frame each canvas covers ("slice": it fills the canvas, centred, the overflow cut)
+    const FRAMES = { tall: [1250, 1667], square: [1400, 1400] };
+    // the home scene zooms the rings with a CSS scale (up to about 2.3×): draw finer than the screen so they stay sharp
+    const OVERSAMPLE = 1.5;
+
+    const setup = (cv) => {
+      const ctx = cv.getContext('2d');
+      const tone = TONES[cv.dataset.tone] || TONES.dark;
+      const [fw, fh] = FRAMES[cv.dataset.frame] || FRAMES.tall;
+      const grads = JSON.parse(cv.dataset.grads).map((stops) => {
+        const g = ctx.createLinearGradient(-315, -484, 412, 405);
+        stops.forEach((c, j) => g.addColorStop(j / 2, c));
+        return g;
+      });
+      const cities = JSON.parse(cv.dataset.cities).map((src) => { const im = new Image(); im.src = src; return im; });
+      let W = 0, H = 0, k = 1;
+      const size = () => {
+        k = Math.min(2, devicePixelRatio || 1) * OVERSAMPLE;
+        W = cv.clientWidth; H = cv.clientHeight;
+        cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
+      };
+      let clock = 0;
+      const draw = () => {
+        const f = clock / (1000 / 60); // Lottie frames
+        const nNow = Math.floor(f / 70);
+        const fit = Math.max(W / fw, H / fh) * k;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        // ring n is born at frame 70·n and lives 604 frames; older rings lie on top, so they are drawn last
+        for (let n = nNow; n > nNow - POOL; n--) {
+          const age = f - 70 * n;
+          if (age < 0 || age > 604) continue;
+          const sc = ((60 + (189 * age) / 604) / 100) * fit;
+          ctx.save();
+          ctx.globalAlpha = softEase(clamp(age / 44));
+          ctx.setTransform(sc, 0, 0, sc, cv.width / 2, cv.height / 2);
+          const w = softEase(clamp(age / 269));
+          const [a, b] = tone.track;
+          ctx.lineCap = 'butt';
+          ctx.lineWidth = 149;
+          ctx.strokeStyle = `rgb(${mix(a[0], b[0], w)},${mix(a[1], b[1], w)},${mix(a[2], b[2], w)})`;
+          ctx.beginPath(); ctx.arc(0, 0, 536.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1; // the track's edges: a 1-unit line, as in the Lottie
+          ctx.strokeStyle = tone.seam;
+          ctx.beginPath(); ctx.arc(0, 0, 462, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 611, 0, Math.PI * 2); ctx.stroke();
+          const end = 0.11826 + (1 - 0.11826) * trimEase(clamp(age / 450));
+          ctx.lineWidth = 149.6;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = grads[mod(n, grads.length)];
+          ctx.beginPath(); ctx.arc(0, 0, 536, -Math.PI / 2, -Math.PI / 2 + end * Math.PI * 2); ctx.stroke();
+          if (cities.length) {
+            // the round city photo at the start of the arc
+            ctx.beginPath(); ctx.arc(0, -535, 58.5, 0, Math.PI * 2);
+            ctx.fillStyle = tone.face; ctx.fill();
+            const im = cities[mod(n, cities.length)];
+            if (im.complete && im.naturalWidth) {
+              ctx.clip();
+              const s = Math.max(117 / im.naturalWidth, 117 / im.naturalHeight);
+              ctx.drawImage(im, -im.naturalWidth * s / 2, -535 - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s);
+            }
+          }
+          ctx.restore();
+        }
+      };
+      let on = false, last = 0;
+      const loop = (now) => { if (!on) return; clock += Math.min(50, now - last); last = now; draw(); requestAnimationFrame(loop); };
+      new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(cv);
+      if ('ResizeObserver' in window) new ResizeObserver(() => { size(); draw(); }).observe(cv);
+      size(); draw();
+    };
+    const start = () => document.querySelectorAll('canvas[data-rings-anim]').forEach(setup);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>

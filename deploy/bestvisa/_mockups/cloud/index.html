@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Виза во Францию · облако бумаги · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0b0b0b; --text:#f3f0e8; --dim:#a7a398; --sun:#f6d51e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--void); }
+  body { font-family:'Manrope',system-ui,sans-serif; background:var(--void); color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  /* the 3D scene: fixed behind the whole page */
+  canvas.scene { position:fixed; inset:0; width:100vw; height:100vh; display:block; z-index:0; }
+  .top { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:20px 28px; font-size:14px; }
+  .top a, .top button { color:var(--text); text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
+  /* ---- type: three levels. 1) numbers (price, term, durations): the biggest things on the page, heavy and wide,
+     the only colour accent (sun); 2) headings: white, heavy, smaller than the numbers; 3) labels and notes: small,
+     muted; labels over numbers in caps monospace, as on the home page's call screen. Coral only for warnings,
+     green only for the call. */
+  :root { --sun-2:#ffc145; --coral:#ff7a55; --call:#10b981; --mute:#8f8b82; --soft:#cfcac0; --line:rgba(243,240,232,.16); }
+  .page { position:relative; z-index:2; width:min(50vw,680px); padding:4vh 28px 120px; }
+  .lbl { display:block; font:500 11px/1 ui-monospace,'SFMono-Regular',Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .num { display:block; font-weight:800; font-stretch:118%; letter-spacing:-.045em; line-height:.92; color:var(--sun-2); font-variant-numeric:tabular-nums; }
+  h1 { margin-top:26px; font-size:clamp(30px,3.2vw,48px); line-height:1; font-weight:800; font-stretch:118%; letter-spacing:-.035em; color:var(--text); }
+  h2 { font-size:clamp(26px,2.4vw,36px); line-height:1.02; font-weight:800; font-stretch:118%; letter-spacing:-.03em; color:var(--text); }
+  .sub { margin-top:12px; font-size:clamp(17px,1.4vw,19px); line-height:1.45; color:var(--soft); }
+  .warn { margin-top:12px; font-size:14px; line-height:1.4; color:var(--coral); }
+  .warn b { font-weight:700; }
+
+  /* first screen: price and term first */
+  [data-stage="cloud"] { min-height:84vh; }
+  .facts2 { display:flex; flex-wrap:wrap; gap:18px 44px; margin-top:4vh; }
+  .facts2 .num { margin-top:10px; font-size:clamp(54px,6.4vw,104px); }
+  .ring { display:inline-block; margin-top:30px; color:var(--text); text-decoration:none; }
+  .ring .lbl { display:flex; align-items:center; gap:8px; }
+  .live { width:8px; height:8px; border-radius:50%; background:var(--call); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:live 1.8s ease-out infinite; }
+  @keyframes live { 70% { box-shadow:0 0 0 8px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  @media (prefers-reduced-motion:reduce) { .live { animation:none; } }
+  .ring__num { display:block; margin-top:8px; font-size:clamp(28px,2.8vw,42px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; line-height:1;
+    background:linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom:6px; transition:background-size .35s, color .2s; }
+  .ring:hover .ring__num { background-size:100% 2px; color:#fff; }
+  .also { display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; }
+  .also a { color:var(--soft); font-size:15px; text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .also a:hover { color:var(--text); border-color:var(--soft); }
+
+  .sec { margin-top:20vh; min-height:56vh; }
+  /* section headings: set apart from the small labels inside — numbered, in the text colour, with a rule to the column's edge */
+  main { counter-reset:sec; }
+  .sec > .lbl { counter-increment:sec; display:flex; align-items:center; gap:14px; margin-bottom:18px; font-size:14px; font-weight:600; letter-spacing:.2em; color:var(--text); }
+  .sec > .lbl::before { content:counter(sec, decimal-leading-zero); color:var(--mute); letter-spacing:.08em; }
+  .sec > .lbl::after { content:''; flex:1; height:1px; background:rgba(243,240,232,.35); }
+
+  /* tariffs: name and one line on what differs, the price big on the right; the row facing the reader lights up */
+  .tariffs { list-style:none; margin-top:22px; border-top:1px solid var(--line); }
+  .tariffs li { padding:18px 0; border-bottom:1px solid var(--line); opacity:.5; transition:opacity .35s; }
+  .tariffs li.is-facing { opacity:1; }
+  .tariffs .row { display:grid; grid-template-columns:1fr auto; gap:6px 20px; align-items:baseline; }
+  .tariffs b { font-size:clamp(19px,1.6vw,22px); font-weight:700; letter-spacing:-.015em; }
+  .tariffs .num { grid-row:1 / span 2; grid-column:2; align-self:center; font-size:clamp(30px,2.8vw,42px); }
+  .tariffs small { font-size:15px; line-height:1.4; color:var(--soft); }
+  .tariffs details { margin-top:8px; }
+  .tariffs summary { cursor:pointer; font-size:13px; color:var(--mute); list-style:none; }
+  .tariffs summary::before { content:'+ '; }
+  .tariffs details[open] summary::before { content:'− '; }
+  .tariffs ul { margin:8px 0 0 18px; color:var(--soft); font-size:14px; line-height:1.6; }
+
+  /* the term, stage by stage: who does what, and the one long wait in big numbers */
+  .stages { list-style:none; margin-top:22px; border-left:1px solid var(--line); }
+  .stages li { position:relative; padding:4px 0 26px 24px; opacity:.5; transition:opacity .35s; }
+  .stages li.is-facing { opacity:1; }
+  .stages li::before { content:''; position:absolute; left:-5px; top:6px; width:9px; height:9px; border-radius:50%; background:var(--text); }
+  .stages b { display:block; margin-top:8px; font-size:clamp(19px,1.6vw,22px); font-weight:700; letter-spacing:-.015em; }
+  .stages small { display:block; margin-top:4px; font-size:15px; line-height:1.45; color:var(--soft); }
+  .stages .num { margin-top:10px; font-size:clamp(40px,4.2vw,64px); }
+
+  .docs { list-style:none; margin-top:22px; border-top:1px solid var(--line); }
+  .docs li { display:flex; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid var(--line); font-size:17px; }
+  .docs span { color:var(--mute); text-align:right; font-size:15px; }
+  .docs .ours span { color:var(--sun-2); }
+
+  .refusal p { margin-top:14px; font-size:17px; line-height:1.5; color:var(--soft); }
+  .refusal p.warn { font-size:17px; }
+
+  .quotes { list-style:none; margin-top:22px; border-top:1px solid var(--line); }
+  .quotes li { padding:16px 0; border-bottom:1px solid var(--line); opacity:.5; transition:opacity .35s; }
+  .quotes li.is-facing { opacity:1; }
+  .quotes b { font-size:17px; font-weight:700; }
+  .quotes span { margin-left:8px; color:var(--sun-2); letter-spacing:.1em; font-size:13px; }
+  .quotes small { display:block; margin-top:6px; font-size:16px; line-height:1.45; color:var(--soft); }
+  .rating { display:flex; align-items:baseline; gap:14px; margin-top:14px; }
+  .rating .num { font-size:clamp(54px,5.4vw,84px); }
+
+  details.more { margin-top:16vh; }
+  details.more summary { cursor:pointer; font-size:15px; color:var(--soft); list-style:none; border-bottom:1px solid var(--line); padding-bottom:10px; }
+  details.more p { margin-top:14px; font-size:16px; line-height:1.55; color:var(--soft); }
+
+  .contact a.big { display:block; margin-top:10px; font-size:clamp(34px,3.6vw,56px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; color:var(--text); text-decoration:none; }
+  .contact .note { margin-top:16px; font-size:14px; color:var(--mute); }
+  /* the label over a hovered sheet, following the pointer (as on the reference) */
+  .tip { position:fixed; left:0; top:0; z-index:5; max-width:280px; padding:6px 9px; background:var(--sun); color:#141414; font-size:13px; font-weight:500; line-height:1.25; pointer-events:none; }
+  body.on-sheet { cursor:pointer; }
+
+  /* ================= readable text over the moving paper (the chosen variant A+B) ================= */
+  /* A: a dark backing under the text column, fading into the scene; the paper never runs under the letters */
+  body.v-a::before, body.v-ab::before { content:''; position:fixed; inset:0 auto 0 0; width:min(64vw,900px); z-index:1; pointer-events:none;
+    background:linear-gradient(90deg, rgba(11,11,11,.97) 0, rgba(11,11,11,.95) 68%, rgba(11,11,11,0) 100%); }
+  @media (max-width:860px) {
+    /* phone, A and A+B: the text sits on a plain dark ground; the scene shows full width between the sections */
+    body.v-a::before, body.v-ab::before { display:none; }
+    body.v-a .page::before, body.v-ab .page::before { display:none; }
+    body.v-a [data-stage], body.v-ab [data-stage] { margin-left:-18px; margin-right:-18px; padding:26px 18px 30px; background:var(--void); }
+    body.v-a [data-stage="cloud"], body.v-ab [data-stage="cloud"] { box-shadow:0 -40px 40px var(--void); }
+    body.v-a .sec, body.v-ab .sec { margin-top:42vh; min-height:0; border-top:0; }
+  }
+  @media (max-width:860px) {
+    .page { width:auto; padding:46vh 18px 100px; }
+    /* the text reads over the paper: a dark veil grows behind it */
+    .page::before { content:''; position:absolute; inset:38vh 0 0; background:linear-gradient(transparent, rgba(11,11,11,.84) 18vh); z-index:-1; }
+    h1 { font-size:clamp(26px,7.6vw,36px); font-stretch:130%; }
+    h2 { font-size:clamp(24px,7vw,32px); font-stretch:130%; }
+    .facts2 { gap:14px 28px; }
+    .facts2 .num { font-size:clamp(44px,13.6vw,60px); font-stretch:130%; }
+    .ring__num { font-size:clamp(28px,8.6vw,38px); font-stretch:130%; }
+    [data-stage="cloud"] { min-height:0; }
+    /* on a phone every row is read in full: no dimming of the rows away from the eye */
+    .tariffs li, .stages li, .quotes li { opacity:1; }
+  }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }</script>
+</head><body>
+<canvas class="scene" aria-hidden="true"></canvas>
+
+<script>document.body.classList.add('v-ab'); // the chosen variant: a dark backing under the text, and the scene calms while you read</script>
+<main class="page">
+  <section data-stage="cloud">
+    <div class="facts2">
+      <div><span class="lbl">Стоимость</span><span class="num">от 9&nbsp;900&nbsp;₽</span></div>
+      <div><span class="lbl">Срок</span><span class="num">4–5 недель</span></div>
+    </div>
+    <p class="warn">+ консульский сбор 90&nbsp;€ и&nbsp;сбор визового центра 35&nbsp;€ за&nbsp;каждого заявителя</p>
+    <h1>Виза во&nbsp;Францию</h1>
+    <p class="sub">Анкета, документы, запись на&nbsp;подачу. Можно подать без личного присутствия.</p>
+    <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на линии с&nbsp;10 до&nbsp;18</span><span class="ring__num">+7 495 085-99-97</span></a>
+    <p class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a><a href="#tariffs">Все тарифы ↓</a></p>
+  </section>
+
+  <section class="sec" id="tariffs" data-stage="deck">
+    <span class="lbl">Тарифы</span>
+    <h2>Выберите, сколько сделать за&nbsp;вас</h2>
+    <ul class="tariffs" data-rows="deck">
+      <li><div class="row"><b>Подготовка документов</b><span class="num">9&nbsp;900&nbsp;₽</span><small>Анкета, документы, брони и&nbsp;страховка. Подаёте сами.</small></div>
+        <details><summary>что входит</summary><ul><li>Консультации на&nbsp;всех этапах</li><li>Помощь в&nbsp;сборе документов</li><li>Заполнение анкет и&nbsp;формуляров</li><li>Бронь отеля и&nbsp;авиабилетов</li><li>Оформление страхового полиса</li><li>Проверка финансовых документов</li></ul></details></li>
+      <li><div class="row"><b>Запись на&nbsp;подачу</b><span class="num">15&nbsp;000&nbsp;₽</span><small>Только запись в&nbsp;визовый центр на&nbsp;выбранные вами даты.</small></div></li>
+      <li><div class="row"><b>Личная подача</b><span class="num">24&nbsp;900&nbsp;₽</span><small>Документы и&nbsp;запись. Подаёте сами в&nbsp;назначенный день.</small></div>
+        <details><summary>что входит</summary><ul><li>Всё из&nbsp;«Подготовки документов»</li><li>Запись через бота на&nbsp;выбранные вами даты</li></ul></details></li>
+      <li><div class="row"><b>Подача без присутствия</b><span class="num">55&nbsp;000&nbsp;₽</span><small>Подаём мы, вы только сдаёте отпечатки в&nbsp;ВИП-зале. Сборы оплачиваем мы.</small></div>
+        <details><summary>что входит</summary><ul><li>Всё из&nbsp;«Подготовки документов»</li><li>Подаём документы в&nbsp;ближайшее время, вы только сдаёте отпечатки пальцев в&nbsp;ВИП-зале (если не&nbsp;сдавали ранее)</li><li>Оплачиваем все сборы</li><li>Отслеживаем готовность</li><li>Получаем паспорт с&nbsp;визой и&nbsp;сообщаем вам</li></ul></details></li>
+    </ul>
+    <p class="warn">Консульский сбор 90&nbsp;€ и&nbsp;сбор визового центра 35&nbsp;€ оплачиваются отдельно, кроме тарифа «Подача без присутствия».</p>
+  </section>
+
+  <section class="sec" id="term" data-stage="fan">
+    <span class="lbl">Срок</span>
+    <h2>Из&nbsp;чего складываются 4–5 недель</h2>
+    <ol class="stages" data-rows="fan">
+      <li><span class="lbl">Этап 1 · мы</span><b>Документы и&nbsp;запись</b><small>Консультируем, собираем документы, заполняем анкету, записываем в&nbsp;визовый центр на&nbsp;удобные даты.</small></li>
+      <li><span class="lbl">Этап 2 · вы</span><b>Подача и&nbsp;биометрия</b><small>Приходите в&nbsp;визовый центр. В&nbsp;тарифе «Подача без присутствия» только сдаёте отпечатки в&nbsp;ВИП-зале.</small></li>
+      <li><span class="lbl">Этап 3 · консульство</span><b>Рассмотрение</b><span class="num">4–5 недель</span><small>После подачи и&nbsp;сдачи биометрии. Иногда до&nbsp;8–12 недель, если нужна дополнительная проверка.</small></li>
+      <li><span class="lbl">Этап 4 · мы</span><b>Паспорт с&nbsp;визой</b><small>Отслеживаем готовность и&nbsp;сообщаем. Забираете у&nbsp;нас в&nbsp;офисе или курьером.</small></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="docs" data-stage="wall">
+    <span class="lbl">От&nbsp;вас</span>
+    <h2>Что принести</h2>
+    <ul class="docs">
+      <li>Загранпаспорт<span>3 месяца после поездки</span></li>
+      <li>Две цветные фотографии<span>3,5 × 4,5 см</span></li>
+      <li>Справка с&nbsp;места работы<span>для трудоустроенных</span></li>
+      <li>Справка о&nbsp;доступном остатке<span>банковский счёт</span></li>
+      <li class="ours">Бронь отеля и&nbsp;авиабилетов<span>сделаем мы</span></li>
+      <li class="ours">Страховой полис<span>сделаем мы</span></li>
+    </ul>
+  </section>
+
+  <section class="sec refusal" data-stage="away">
+    <span class="lbl">Если откажут</span>
+    <h2>Решение принимает консульство</h2>
+    <p class="warn">Отказы бывают. Оплата наших услуг при отказе не&nbsp;возвращается.</p>
+    <p>Чтобы снизить риск, проверяем документы и&nbsp;консультируем до&nbsp;подачи. Если отказ случился из-за нашей ошибки, вернём деньги полностью. Помогаем оформить визу и&nbsp;после отказа.</p>
+  </section>
+
+  <section class="sec" id="reviews" data-stage="desk">
+    <span class="lbl">Отзывы на&nbsp;Яндекс Картах</span>
+    <div class="rating"><span class="num">5,0</span><span class="sub">132 отзыва</span></div>
+    <ul class="quotes" data-rows="desk">
+      <li><b>Александр</b><span>★★★★★</span><small>Виза в&nbsp;Новую Зеландию одобрена! … Однозначно рекомендую Владимира и&nbsp;агентство!</small></li>
+      <li><b>Анастасия Г.</b><span>★★★★★</span><small>Срочно нужен был загран. Сделали все быстро, точно в&nbsp;срок.</small></li>
+      <li><b>Advocate Moscow</b><span>★★★★★</span><small>Через 11 дней у&nbsp;меня в&nbsp;руках паспорт! Быстро, четко и&nbsp;по&nbsp;делу.</small></li>
+      <li><b>Александр Осипов</b><span>★★★★★</span><small>Визу для Тайланда помогли оформить во&nbsp;время. Всегда на&nbsp;связи.</small></li>
+    </ul>
+    <details class="more" data-stage="away"><summary>Подробнее о&nbsp;визе во&nbsp;Францию</summary>
+      <p>Для большинства поездок во&nbsp;Францию россиянам нужна шенгенская виза категории C: можно пребывать в&nbsp;зоне до&nbsp;90 дней в&nbsp;течение любых 180 подряд. Для учёбы, работы и&nbsp;воссоединения семьи свыше 90 дней нужна национальная виза D, это другой пакет и&nbsp;сроки.</p></details>
+  </section>
+
+  <section class="sec contact" id="contact" data-stage="pile">
+    <span class="lbl">Связаться</span>
+    <a class="big" href="tel:+74950859997">+7 495 085-99-97</a>
+    <a class="big" href="https://t.me/bestvisasbot">Телеграм</a>
+    <a class="big" href="https://wa.me/79060122950">Ватсап</a>
+    <p class="note">Москва, Тверская, 20/1, стр.&nbsp;1, офис 427 · с&nbsp;10:00 до&nbsp;18:00</p>
+  </section>
+</main>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+  import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+  import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+  import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+  import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+  // ================= content =================
+  // the cloud: covers with the words of a visa (the France page's documents and tariffs) and views of France
+  const WORDS = ['Анкета', 'Бронь отеля', 'Страховой полис', 'Авиабилеты', 'Загранпаспорт', 'Две фотографии', 'Справка с работы', 'Выписка из банка',
+    'Шенгенская виза', 'Запись на подачу', 'Визовый центр', 'Консульство', 'Тип C', '90 из 180', 'Подача без личного присутствия', 'Проверка документов'];
+  const PHOTOS = ['provence', 'louvre', 'mont-saint-michel', 'paris-bridge', 'nice', 'paris-bakery'].map((n) => `/media/countries/france/${n}.jpg`);
+  const CAPTIONS = ['Прованс', 'Лувр', 'Мон-Сен-Мишель', 'Мост Александра III', 'Ницца', 'Париж'];
+  const MAIN = '/media/countries/france.jpg';
+  const WALL = ['Загранпаспорт', 'Две фотографии', 'Справка с работы', 'Выписка из банка', 'Бронь отеля', 'Авиабилеты', 'Страховой полис', 'Анкета'];
+  // each composed section: its sheets (title, meta left, meta right, footer left, tone) and where a click on a cloud sheet leads
+  const SETS_OF = {
+    deck: [['Подготовка документов', 'Тариф', '9 900 ₽'], ['Запись на подачу', 'Тариф', '15 000 ₽'], ['Личная подача', 'Тариф', '24 900 ₽'], ['Подача без присутствия', 'Тариф', '55 000 ₽']].map(([t, l, r]) => ({ t, l, r, f: 'BestVisa', tone: '#f6d51e' })),
+    fan: [['Документы и запись', 'Этап 1'], ['Подача и биометрия', 'Этап 2'], ['Рассмотрение 4–5 недель', 'Этап 3'], ['Паспорт с визой', 'Этап 4']].map(([t, l]) => ({ t, l, r: 'Франция', f: 'BestVisa', tone: '#f3f0e8' })),
+    desk: [['Виза одобрена! Однозначно рекомендую', 'Александр'], ['Сделали всё быстро, точно в срок', 'Анастасия Г.'], ['Через 11 дней у меня в руках паспорт!', 'Advocate Moscow'], ['Всегда на связи', 'Александр Осипов']].map(([t, a], k) => ({ t, l: 'Отзыв', r: '★ 5,0', f: a, tone: ['#e9e4d6', '#dcd9d2', '#f3f0e8', '#d3cab7'][k] })),
+  };
+  // paper tones as on the reference: four off-whites and one yellow
+  const TONES = ['#f3f0e8', '#e9e4d6', '#dcd9d2', '#d3cab7', '#f6d51e'];
+  // five typesets for the covers (weight, width, leading), varied as on the reference; Manrope has the width axis
+  const TYPE = [{ w: 800, s: 'extra-condensed', lead: 0.92, upper: true }, { w: 600, s: 'normal', lead: 1 }, { w: 400, s: 'expanded', lead: 1.06 }, { w: 300, s: 'condensed', lead: 0.98 }, { w: 900, s: 'semi-condensed', lead: 0.95 }];
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const mobile = () => innerWidth <= 860 || matchMedia('(pointer: coarse)').matches;
+
+  // ================= renderer, light, fog =================
+  const canvas = document.querySelector('canvas.scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const VOID = new THREE.Color('#0b0b0b');
+  const scene = new THREE.Scene();
+  scene.background = VOID;
+  scene.fog = new THREE.Fog(VOID, 17, 56);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 16); // the reference's camera distance; the fog starts just past the sheets
+  scene.add(new THREE.HemisphereLight('#fffaf0', '#1a1a1a', 0.7));
+  const sun = new THREE.DirectionalLight('#fff6e6', 3.2);
+  sun.position.set(-6, 8, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(mobile() ? 1024 : 2048, mobile() ? 1024 : 2048);
+  sun.shadow.radius = 7; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 40 });
+  scene.add(sun);
+
+  // ================= post: focus blur, a soft glow, colour fringes, vignette, grain (the reference's look) =================
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bokeh = new BokehPass(scene, camera, { focus: 26, aperture: 0.0001, maxblur: 0.0012 });
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.7, 0.8);
+  const finish = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        vec2 d = vUv - 0.5;
+        // colour fringes growing to the edges
+        vec2 off = d * dot(d, d) * 0.0042 * 0.6;
+        vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+        // vignette
+        c *= mix(1.02, 0.28, smoothstep(0.0, 1.0, length(d) * 1.18) ) * 0.5 + 0.5;
+        // grain
+        c += (hash(vUv * 1000.0 + uTime) - 0.5) * 0.05;
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+  const usePost = () => !mobile();
+  if (usePost()) { composer.addPass(bokeh); composer.addPass(bloom); }
+  composer.addPass(finish);
+  composer.addPass(new OutputPass());
+
+  // ================= paper =================
+  // One material per sheet, after the reference: the sheet bends on a cylinder (its curl breathes slowly and grows when
+  // the page scrolls fast or the sheet is pushed), paper fibres in the colour, the print shows up once (a reveal), a cover
+  // is ink on paper with a faint show-through on its back, a photo sits inside a paper border; far sheets are dimmed and
+  // the hovered one glows a touch.
+  const TIME = { value: 0 };
+  const CURL_HEAD = `uniform float uTime; uniform float uCurl; uniform float uSeed;
+    vec3 curlIt(vec3 p, out float s_, out float c_){ float o = uCurl * (sin(uTime * 0.55 + uSeed * 37.0) * 0.22 + 1.0); float l = p.x * o; s_ = sin(l); c_ = cos(l);
+      if (abs(o) < 1e-4) { s_ = 0.0; c_ = 1.0; return p; }
+      return vec3(s_ / o - p.z * s_, p.y, (1.0 - c_) / o + p.z * c_); }`;
+  const paperMaterial = ({ map, tone, mode, seed, curl }) => {
+    const u = { uTime: TIME, uCurl: { value: curl }, uSeed: { value: seed }, uReveal: { value: 0 }, uDim: { value: 1 }, uHover: { value: 0 }, uTone: { value: new THREE.Color(tone) }, uMode: { value: mode }, uInk: { value: map } };
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = CURL_HEAD + '\nvarying vec2 vPaperUv; varying float vSide;\n' + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          float cs_, cc_; vec3 bent_ = curlIt(position, cs_, cc_);
+          objectNormal = vec3(objectNormal.x * cc_ - objectNormal.z * cs_, objectNormal.y, objectNormal.x * cs_ + objectNormal.z * cc_);`)
+        .replace('#include <begin_vertex>', `vec3 transformed = bent_; vPaperUv = uv; vSide = normal.z;`);
+      sh.fragmentShader = `uniform float uReveal; uniform float uDim; uniform float uHover; uniform vec3 uTone; uniform float uMode; uniform sampler2D uInk; uniform float uSeed;
+        varying vec2 vPaperUv; varying float vSide;
+        float fib(float a){ return fract(sin(a) * 43758.5453); }\n` + sh.fragmentShader
+        .replace('#include <map_fragment>', `
+          vec2 q = vPaperUv;
+          float front = step(0.5, vSide), back = step(0.5, -vSide);
+          // paper fibres: a fine grain and a slow cloud in the paper's colour
+          float fibres = (fib(q.x * 311.0 + uSeed * 9.0) * fib(q.y * 173.0)) * 0.012 + fib(q.x * 5.1 + uSeed * 20.0) * fib(q.y * 3.7 + uSeed * 11.0) * 0.022 + 1.0;
+          vec3 col = uTone;
+          if (uMode > 1.5) {
+            col = mix(uTone, texture2D(uInk, q).rgb, uReveal * front);                // a full print (the main photo)
+          } else if (uMode > 0.5) {
+            float inside = smoothstep(0.06, 0.0605, q.x) * smoothstep(q.x, q.x + 0.0005, 0.94) * smoothstep(0.045, 0.0455, q.y) * smoothstep(q.y, q.y + 0.0005, 0.955);
+            vec3 ph = texture2D(uInk, vec2((q.x - 0.06) / 0.88, (q.y - 0.045) / 0.91)).rgb;
+            col = mix(uTone, ph * 0.96, inside * uReveal * front);                    // a photo in a paper border
+          } else {
+            vec2 iq = vec2(mix(q.x, 1.0 - q.x, back), q.y);
+            float ink = smoothstep(0.06, 0.6, texture2D(uInk, iq).r) * uReveal;
+            col = mix(uTone, vec3(0.014, 0.014, 0.016), ink * (front + back * 0.05)); // ink, and a faint show-through on the back
+          }
+          // the paper's edges: a thin shaded rim round the face and a darker cut edge, so sheets read apart
+          float edgeD = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y));
+          float rim = mix(0.74, 1.0, smoothstep(0.0, 0.016, edgeD));
+          float cut = 1.0 - front - back;
+          col *= mix(rim, 0.58, cut);
+          diffuseColor.rgb = col * fibres * uDim;`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance += uTone * uHover * 0.1 * uDim;`);
+    };
+    mat.customProgramCacheKey = () => 'paper';
+    mat.userData.u = u;
+    return mat;
+  };
+  // the shadow follows the bent sheet too
+  const depthMaterial = (u) => {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uTime: TIME, uCurl: u.uCurl, uSeed: u.uSeed });
+      sh.vertexShader = CURL_HEAD + '\n' + sh.vertexShader.replace('#include <begin_vertex>', 'float cs_, cc_; vec3 transformed = curlIt(position, cs_, cc_);');
+    };
+    m.customProgramCacheKey = () => 'paper-depth';
+    return m;
+  };
+  const SHEET = new THREE.BoxGeometry(1, 1.4, 0.022, 14, 1, 1);
+  const PRINT = new THREE.BoxGeometry(1, 1.25, 0.022, 14, 1, 1);
+  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const mesh = (geo, opt) => {
+    const mat = paperMaterial(opt), m = new THREE.Mesh(geo, mat);
+    m.customDepthMaterial = depthMaterial(mat.userData.u);
+    m.castShadow = m.receiveShadow = true;
+    m.frustumCulled = false;
+    scene.add(m);
+    return m;
+  };
+
+  // a cover, printed as an ink mask (white on black): a small meta line over a thin rule, a big title fitted to the
+  // page, a footer line; the shader lays the ink on the paper's tone
+  const cover = (i, { t: word, l = 'Франция', r = '2026', f = 'BestVisa', foot = 'Виза во Францию' }) => {
+    const W = 512, H = Math.round(512 * 1.4), c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d'), m = W * 0.08;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff';
+    const small = () => { g.font = `500 ${Math.round(H * 0.031)}px "Manrope"`; try { g.fontStretch = 'condensed'; g.letterSpacing = '0px'; } catch (e) {} };
+    small();
+    g.textAlign = 'left'; g.fillText(l, m, m + H * 0.025);
+    g.textAlign = 'right'; g.fillText(r, W - m, m + H * 0.025);
+    g.fillRect(m, m + H * 0.045, W - 2 * m, 2);
+    const set = TYPE[i % TYPE.length], text = set.upper ? word.toUpperCase() : word;
+    const fit = (size) => {
+      g.font = `${set.w} ${size}px "Manrope"`;
+      try { g.fontStretch = set.s; g.letterSpacing = (-0.02 * size).toFixed(1) + 'px'; } catch (e) {}
+      const lines = []; let line = '';
+      for (const wd of text.split(' ')) { const tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > W - 2 * m && line) { lines.push(line); line = wd; } else line = tt; }
+      lines.push(line);
+      return lines.every((x) => g.measureText(x).width <= W - 2 * m) && lines.length * size * set.lead <= H * 0.62 ? lines : null;
+    };
+    let size = H * 0.3, lines = null;
+    while (size > 20 && !(lines = fit(size))) size -= 4;
+    g.textAlign = 'left';
+    (lines || [text]).forEach((x, k) => g.fillText(x, m - size * 0.03, m + H * 0.12 + size * 0.78 + k * size * set.lead));
+    small();
+    g.textAlign = 'left'; g.fillText(f, m, H - m);
+    g.textAlign = 'right'; g.fillText(foot, W - m, H - m);
+    const tt = new THREE.CanvasTexture(c); tt.anisotropy = 8; return tt;
+  };
+  const photo = (src) => new Promise((done) => { new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; done(t); }); });
+  // the main print: the photo in a wide paper border with a caption under it
+  const mainPrint = (src, caption) => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 900, H = Math.round(W * 1.25), c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d'), b = W * 0.06;
+      g.fillStyle = '#f3f0e8'; g.fillRect(0, 0, W, H);
+      const iw = W - 2 * b, ih = H - b - W * 0.16, s = Math.max(iw / img.width, ih / img.height);
+      g.save(); g.beginPath(); g.rect(b, b, iw, ih); g.clip();
+      g.drawImage(img, b + (iw - img.width * s) / 2, b + (ih - img.height * s) / 2, img.width * s, img.height * s); g.restore();
+      g.fillStyle = '#3a3a3a'; g.font = `400 ${Math.round(W * 0.04)}px "Manrope"`; g.fillText(caption, b, H - W * 0.06);
+      done(tex(c));
+    };
+    img.src = src;
+  });
+
+  // ================= geometry of the view =================
+  // the camera at Z_CAM looks down -z; a sheet at depth z: screen pixels ↔ world units (the reference's xi / rn / Ys)
+  const Z_CAM = 16, TAN = Math.tan(THREE.MathUtils.degToRad(15)), GT = 1.4;
+  const perPx = (z) => 2 * (Z_CAM - z) * TAN / innerHeight;
+  const sx2w = (x, z) => (x / innerWidth * 2 - 1) * (Z_CAM - z) * TAN * camera.aspect;
+  const sy2w = (y, z) => (1 - y / innerHeight * 2) * (Z_CAM - z) * TAN;
+  const sstep = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  // how much of a section is on screen, 0…1 (the reference's ul)
+  const shown = (r) => r ? Math.max(0, Math.min(innerHeight, r.y + r.h) - Math.max(0, r.y)) / Math.min(r.h, innerHeight) : 0;
+
+  // ================= no two sheets ever touch =================
+  // For a sheet's orientation: V = its half-extent up and down, H = its largest half-extent along any horizontal
+  // direction (the curl at its strongest included). Two sheets cannot touch while they are apart by more than H1+H2
+  // horizontally or V1+V2 vertically (a separating axis either way). Layouts are built with this test; a sheet that may
+  // spin (in the deep field) is given its half-diagonal both ways.
+  const THICK = 0.011, MARGIN = 0.06, CURL_MAX = 0.4 * 1.22 * 2.4;
+  const sag = (o) => (1 - Math.cos(0.5 * o)) / o;
+  const reach = (w, h, s, e) => {
+    const m = new THREE.Matrix4().makeRotationFromEuler(e);
+    const ax = new THREE.Vector3(1, 0, 0).applyMatrix4(m).multiplyScalar(w * s / 2);
+    const ay = new THREE.Vector3(0, 1, 0).applyMatrix4(m).multiplyScalar(h * s / 2);
+    const az = new THREE.Vector3(0, 0, 1).applyMatrix4(m).multiplyScalar(THICK + sag(CURL_MAX));
+    const V = Math.abs(ax.y) + Math.abs(ay.y) + Math.abs(az.y) + MARGIN;
+    let H = 0;
+    for (let k = 0; k < 24; k++) { const uu = new THREE.Vector3(Math.cos(k / 24 * Math.PI), 0, Math.sin(k / 24 * Math.PI)); H = Math.max(H, Math.abs(uu.dot(ax)) + Math.abs(uu.dot(ay)) + Math.abs(uu.dot(az))); }
+    return { H: H + MARGIN, V };
+  };
+  const clash = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < a.H + b.H && Math.abs(a.y - b.y) < a.V + b.V;
+  const state = (m) => ({ mesh: m, u: m.material.userData.u, x: 0, y: 0, z: -40, q: new THREE.Quaternion(), s: 1, dim: 0, born: false });
+
+  const cards = [], groups = { deck: [], fan: [], desk: [] };
+  let main = null, heroUnit = 1;
+  const HERO = { w: 1, h: 1 }; // the hero layout is built for a unit hero height and scaled with it each frame
+
+  const build = async () => {
+    await document.fonts.load('800 40px "Manrope"');
+    const photos = await Promise.all(PHOTOS.map(photo));
+    const N = mobile() ? 90 : 150;
+    // ---- the hero layout (the reference's s1): three depths — a few sheets close to the camera and out of focus,
+    // a middle band, and a deep band — spread over the hero's paper area, each with its own fixed tilt. Built in units
+    // of the hero's height (k = 1), clash-free, with the main print as an obstacle in the middle.
+    const aspectHero = mobile() ? 1.1 : 1.15; // the paper area's width / height
+    const heroK = 7.0;                         // world height of the paper area at depth 0 in this unit layout
+    const portrait = { x: 0, y: 0, z: 0, ...reach(1, 1.25, 0.75 * heroK / 1.25, new THREE.Euler(0, -0.03, 0.015)) };
+    const placed = [];
+    for (let tries = 0; placed.length < N && tries < 160000; tries++) {
+      const k = tries * 7 + 3, rr = [0, 1, 2, 3, 4, 5].map((j) => rnd(k, j + 40));
+      const isPhoto = placed.length % 5 === 2, h = isPhoto ? 1.25 : 1.4;
+      let z, fx, fy;
+      if (rr[2] < 0.09) { z = 4.5 + rr[3] * 4.5; fx = 0.9 + rr[0] * 0.25; fy = rr[1] * 1.3 - 0.15; }
+      else if (rr[2] < 0.4) { z = -2 - rr[3] * 6; fx = 0.14 + rr[0] * 0.98; fy = rr[1] * 1.2 - 0.1; }
+      else { z = -9 - rr[3] * 15; fx = 0.08 + rr[0] * 1.14; fy = rr[1] * 1.3 - 0.15; }
+      // from the paper area's fractions to world, as seen at that depth (unit layout: area height heroK at z = 0)
+      const sc = (Z_CAM - z) / Z_CAM;
+      const x = (fx - 0.5) * heroK * aspectHero * sc, y = (0.5 - fy) * heroK * sc;
+      const sW = 0.27 * heroK / GT; // the reference's sheet size: 27% of the area's height
+      const e = new THREE.Euler((rr[4] - 0.5) * 0.5, (rr[5] - 0.5) * 1.3, (rr[1] - 0.5) * 0.5);
+      const q = { x, y, z, ...reach(1, h, sW, e), s: sW, h, e, isPhoto, rr };
+      if (clash(q, portrait) || placed.some((o) => clash(o, q))) continue;
+      placed.push(q);
+    }
+    // ---- the deep field (the reference's Eb): every sheet has its own vertical lane (x, z) far behind; in the lane it
+    // drifts up as the page scrolls, at its own pace, and may slowly spin, so lanes are apart by the half-diagonals
+    const FIELD_S = 0.25 * 2 * Z_CAM * TAN / GT; // a quarter of the screen's height at depth 0, as in the reference
+    const fieldHalf = 0.5 * FIELD_S * Math.hypot(1, 1.4) + MARGIN, lanes = [];
+    for (let tries = 0; lanes.length < placed.length && tries < 160000; tries++) {
+      const k = tries * 11 + 5, x = (rnd(k, 1) * 2 - 1) * 17 * Math.max(1, innerWidth / innerHeight), z = -48 + rnd(k, 2) * 43;
+      if (lanes.some((l) => Math.hypot(l.x - x, l.z - z) < 2 * fieldHalf)) continue;
+      lanes.push({ x, z });
+    }
+    let wallUsed = 0;
+    placed.forEach((q, i) => {
+      const tone = q.isPhoto ? '#f3f0e8' : TONES[i % 7 === 3 ? 4 : i % 4];
+      const wallIdx = !q.isPhoto && wallUsed < WALL.length ? wallUsed++ : -1;
+      const word = wallIdx >= 0 ? WALL[wallIdx] : WORDS[i % WORDS.length];
+      const curl = (0.1 + rnd(i, 15) * 0.3) * (rnd(i, 16) < 0.5 ? -1 : 1);
+      const m = mesh(q.isPhoto ? PRINT : SHEET, { map: q.isPhoto ? photos[i % photos.length] : cover(i, { t: word, l: wallIdx >= 0 ? 'Документ' : 'Франция' }), tone, mode: q.isPhoto ? 1 : 0, seed: rnd(i, 17), curl });
+      m.userData.card = cards.length;
+      const lane = lanes[i % lanes.length];
+      cards.push({ ...state(m), hero: q, lane, fieldS: FIELD_S, r: [0, 1, 2, 3, 4, 5].map((j) => rnd(i, j + 60)), curl, wallIdx, pileIdx: i,
+        title: q.isPhoto ? CAPTIONS[i % CAPTIONS.length] : word, link: wallIdx >= 0 ? '#docs' : q.isPhoto ? '#term' : '#tariffs', ox: 0, oy: 0, vx: 0, vy: 0, hover: 0, H: q.H, V: q.V });
+    });
+    for (const [name, list] of Object.entries(SETS_OF)) list.forEach((d, i) => {
+      const curl = (0.1 + rnd(i, 19) * 0.3) * (i % 2 ? -1 : 1);
+      groups[name].push({ ...state(mesh(SHEET, { map: cover(i + 1, { ...d, foot: name === 'desk' ? 'Яндекс Карты' : 'Виза во Францию' }), tone: d.tone, mode: 0, seed: rnd(i, 20 + name.length), curl })), curl, i, r: [0, 1, 2, 3, 4, 5].map((j) => rnd(i + 30, j)), ox: 0, oy: 0, hover: 0 });
+    });
+    main = { ...state(mesh(PRINT, { map: await mainPrint(MAIN, 'Париж, Эйфелева башня'), tone: '#f3f0e8', mode: 2, seed: 0.37, curl: -0.02 })), curl: -0.02, r: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], portrait: { s: 0.75 * heroK / 1.25 }, ox: 0, oy: 0, vx: 0, vy: 0, hover: 0, pileIdx: 999 };
+    HERO.k = heroK; HERO.aspect = aspectHero;
+    console.log('sheets placed:', placed.length, 'lanes:', lanes.length);
+  };
+
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    composer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize);
+  resize();
+
+  // ================= the pointer =================
+  const P = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, px: -1, py: -1, vx: 0, vy: 0, seen: false, free: false, lastT: 0 };
+  const onPointer = (e) => {
+    const now = performance.now(), dt = Math.max(16, now - P.lastT) / 1000;
+    if (P.px >= 0) { P.vx = (e.clientX - P.px) / dt; P.vy = (e.clientY - P.py) / dt; }
+    P.px = e.clientX; P.py = e.clientY; P.lastT = now; P.x = e.clientX / innerWidth; P.y = e.clientY / innerHeight; P.seen = true;
+    P.free = !(e.target && e.target.closest && e.target.closest('a, button, p, li, h1, h2, h3, header'));
+  };
+  addEventListener('pointermove', onPointer, { passive: true });
+  addEventListener('pointerdown', onPointer, { passive: true });
+  document.addEventListener('pointerleave', () => { P.free = false; });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { P.seen = false; P.free = false; } }, { passive: true });
+  const tip = document.createElement('div');
+  tip.className = 'tip'; tip.hidden = true;
+  document.body.append(tip);
+
+  // ================= sound: paper rustling with the scroll speed, a flick when a sheet changes (off until asked) =================
+  const sound = (() => {
+    let ctx = null, air = null, on = false;
+    const noise = (c, sec) => { const b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+    const start = () => {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createBufferSource(); src.buffer = noise(ctx, 2); src.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.7;
+      air = ctx.createGain(); air.gain.value = 0;
+      src.connect(bp).connect(air).connect(ctx.destination); src.start();
+    };
+    return {
+      toggle() { on = !on; if (on && !ctx) start(); if (ctx) (on ? ctx.resume() : ctx.suspend()); return on; },
+      air(level) { if (on && air) air.gain.setTargetAtTime(Math.min(0.12, level * 0.12), ctx.currentTime, 0.08); },
+      flick(level = 0.5) {
+        if (!on || !ctx) return;
+        const src = ctx.createBufferSource(); src.buffer = noise(ctx, 0.12);
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.25 * level, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        src.connect(hp).connect(g).connect(ctx.destination); src.start();
+      },
+    };
+  })();
+  const soundBtn = document.querySelector('[data-sound]');
+  soundBtn?.addEventListener('click', () => { const on = sound.toggle(); soundBtn.textContent = on ? 'Звук: вкл' : 'Звук: выкл'; soundBtn.setAttribute('aria-pressed', on); });
+
+  // ================= sections =================
+  const sections = Object.fromEntries([...document.querySelectorAll('[data-stage]')].map((el) => [el.dataset.stage, el]));
+  // the paper area of a section, in screen pixels: the right half beside the text on a wide screen, the upper part on a phone
+  const area = (name) => {
+    const el = sections[name]; if (!el) return null;
+    const b = el.getBoundingClientRect();
+    // on a phone each composition lives in the window of open scene just above its section (the text has its own ground)
+    return mobile() ? { x: 0, y: b.top - innerHeight * 0.42, w: innerWidth, h: innerHeight * 0.4 } : { x: innerWidth * 0.5, y: b.top, w: innerWidth * 0.5, h: Math.max(b.height, innerHeight * 0.7) };
+  };
+  // the rows of a composed section: the row facing the reader (or the one under the pointer) brings its sheet forward
+  const rowsOf = {}, rowHover = {};
+  document.querySelectorAll('[data-rows]').forEach((ul) => {
+    const name = ul.dataset.rows, list = [...ul.children];
+    rowsOf[name] = list; rowHover[name] = -1;
+    list.forEach((li, i) => { li.addEventListener('pointerenter', () => { rowHover[name] = i; }); li.addEventListener('pointerleave', () => { if (rowHover[name] === i) rowHover[name] = -1; }); });
+  });
+  // a click on a cloud sheet takes the reader to its section
+  canvas.parentElement.addEventListener('click', (e) => { if (hovered && P.free) { document.querySelector(hovered.link)?.scrollIntoView({ behavior: 'smooth' }); } });
+
+  // ================= every frame =================
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), toCam = new THREE.Vector3(), v = new THREE.Vector3();
+  const qA = new THREE.Quaternion(), eA = new THREE.Euler(), look = new THREE.Vector3();
+  let hovered = null, last = 0, lastScroll = scrollY, kr = 0, focus = Z_CAM, clock = 0, readK = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T0 = performance.now();
+  const Z = { x: 0, y: 0, z: 0, q: new THREE.Quaternion(), s: 1, dim: 1 }, B = { x: 0, y: 0, z: 0, q: new THREE.Quaternion(), s: 1, dim: 1 };
+  const put = (o, x, y, z, ex, ey, ez, s, dim) => { o.x = x; o.y = y; o.z = z; o.q.setFromEuler(eA.set(ex, ey, ez)); o.s = s; o.dim = dim; };
+  const blend = (o, b, k) => { if (k <= 0) return; o.x += (b.x - o.x) * k; o.y += (b.y - o.y) * k; o.z += (b.z - o.z) * k; o.q.slerp(b.q, k); o.s += (b.s - o.s) * k; o.dim += (b.dim - o.dim) * k; };
+  const deckAt = { v: 0 }, facing = { deck: -1, fan: -1, desk: -1 };
+
+  const tickOnce = (now) => {
+    const dt = Math.max(0, Math.min(1 / 24, (now - (last || now)) / 1000)); last = Math.max(last, now);
+    clock += still ? 0 : dt;
+    const t = clock;
+    TIME.value = t;
+    const m = mobile();
+    // scroll velocity in screens per second (the reference's kr): tilts and lags the paper, bends it
+    const sv = THREE.MathUtils.clamp((scrollY - lastScroll) / Math.max(dt, 0.001) / 2200, -1.5, 1.5); lastScroll = scrollY;
+    kr += (sv - kr) * (1 - Math.exp(-dt * 5));
+    P.sx += (P.x - P.sx) * (1 - Math.exp(-dt * 5)); P.sy += (P.y - P.sy) * (1 - Math.exp(-dt * 5));
+
+    // the sections on screen and how much of each shows
+    const R = { cloud: area('cloud'), deck: area('deck'), fan: area('fan'), wall: area('wall'), desk: area('desk'), pile: area('pile') };
+    const wHero = sstep((shown(R.cloud) - 0.12) / 0.6);
+    const wDeck = sstep((shown(R.deck) - 0.1) / 0.55);
+    const wFan = sstep((shown(R.fan) - 0.1) / 0.55), wDesk = sstep((shown(R.desk) - 0.1) / 0.55);
+    const wWall = sstep((shown(R.wall) - 0.05) / 0.4);
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const wPile = Math.max(sstep((shown(R.pile) - 0.05) / 0.6), sstep(1 - (maxScroll - scrollY) / (innerHeight * 0.3)));
+
+    // the camera drifts a little with the pointer (the depth you feel when moving the mouse), less over the wall
+    const calm = 1 - wWall * 0.7;
+    camera.position.set((P.sx - 0.5) * 0.9 * calm, (0.5 - P.sy) * 0.55 * calm, Z_CAM);
+    camera.lookAt(look.set((P.sx - 0.5) * 0.12 * calm, 0, 0));
+    camera.updateMatrixWorld();
+    const faceCam = camera.quaternion;
+
+    // hover: over the paper only
+    let hit = null;
+    if (P.free && P.seen && cards.length && wHero > 0.5) {
+      ndc.set(P.x * 2 - 1, 1 - P.y * 2); ray.setFromCamera(ndc, camera);
+      // the main print counts too: over it nothing is hovered (no lift, no label) and the focus stays on it
+      const h = ray.intersectObjects([...cards.map((c) => c.mesh), ...(main ? [main.mesh] : [])], false)[0];
+      if (h && h.object !== main?.mesh) hit = cards[h.object.userData.card];
+    }
+    if (hit !== hovered) { hovered = hit; tip.hidden = !hit; document.body.classList.toggle('on-sheet', !!hit); if (hit) { tip.textContent = hit.title + ' · виза во Францию'; sound.flick(0.45); } }
+    if (hit) tip.style.transform = `translate(${P.px + 14}px, ${P.py + 14}px)`;
+
+    // the facing rows of the composed sections
+    for (const name of Object.keys(rowsOf)) {
+      const ul = rowsOf[name], r = ul[0].parentElement.getBoundingClientRect();
+      const along = THREE.MathUtils.clamp(m ? (innerHeight * 0.62 - r.top) / (r.height + innerHeight * 0.24) : (innerHeight * 0.5 - r.top) / r.height, 0, 1);
+      const want = rowHover[name] >= 0 ? rowHover[name] : Math.round(along * (ul.length - 1));
+      const w = name === 'deck' ? wDeck : name === 'fan' ? wFan : wDesk;
+      const on = w > 0.5 ? want : -1;
+      if (on !== facing[name]) { facing[name] = on; ul.forEach((li, i) => li.classList.toggle('is-facing', i === on)); if (on >= 0) sound.flick(0.8); }
+    }
+    deckAt.v += ((rowHover.deck >= 0 ? rowHover.deck : Math.max(0, facing.deck)) - deckAt.v) * (1 - Math.exp(-dt * 7));
+
+    // the hero's paper area in world units: its centre at depth 0 and its height (the layout scales with it)
+    const hc = R.cloud ? { x: sx2w(R.cloud.x + R.cloud.w * 0.47, 0), y: sy2w(R.cloud.y + R.cloud.h * 0.5, 0) } : { x: 0, y: 0 };
+    const hk = R.cloud ? (R.cloud.h * perPx(0)) / HERO.k : 1;
+    // the background grid of the tariff section (the reference's deck wall): all cloud sheets in rows far behind
+    const gz = -21, gWidth = 2 * (Z_CAM - gz) * TAN * camera.aspect * 1.22;
+    const gCols = Math.max(5, Math.round(Math.sqrt(cards.length * gWidth / (2 * (Z_CAM - gz) * TAN * 1.3 * 1.52)))), gCell = gWidth / gCols, gRows = Math.ceil(cards.length / gCols);
+    const clearX = m ? -innerWidth : (rowsOf.deck ? rowsOf.deck[0].parentElement.getBoundingClientRect().right : innerWidth * 0.5);
+    // the pile: on a table seen from above at an angle
+    const table = qA.setFromEuler(eA.set(-0.86, 0.3, 0, 'YXZ')).clone(), up = new THREE.Vector3(0, 0, 1).applyQuaternion(table);
+    const fieldDim = m ? 0.1 : 0.14;
+    const all = [...cards, main];
+    const pileN = all.length;
+    const smooth = 1 - Math.exp(-dt * 4.6);
+    // B: while a text section is being read (past the first screen, the page not moving), the paper outside the
+    // compositions dims and almost stops: no sway, no wind; it comes back to life as soon as the page moves
+    const calmOn = document.body.classList.contains('v-ab');
+    readK += ((calmOn && wHero < 0.5 && Math.abs(kr) < 0.04 ? 1 : 0) - readK) * (1 - Math.exp(-dt * (Math.abs(kr) < 0.04 ? 1.5 : 6)));
+
+    all.forEach((c) => {
+      if (!c) return;
+      const r = c.r;
+      // ---- 1. the deep field: its own lane, drifting up as the page scrolls (wrapping round), faded at the edges
+      if (c === main) { put(Z, hc.x, hc.y + 12, -30, 0.2, -0.3, 0.1, 2, 0); }
+      else {
+        const sf = scrollY / innerHeight, yy = ((r[1] + sf * (0.06 + r[3] * 0.1)) % 1 * 2 - 1) * 13;
+        const fade = sstep((-5 - c.lane.z) / 6) * sstep((c.lane.z + 44) / 9) * sstep((13 - Math.abs(yy)) / 2.5);
+        put(Z, c.lane.x, yy, c.lane.z, (r[4] - 0.5) * 0.9 + t * 0.04 * (r[5] - 0.5), (r[3] - 0.5) * 1.6 + t * 0.05 * (r[4] - 0.5), (r[5] - 0.5) * 0.8, c.fieldS, fieldDim * fade);
+      }
+      // ---- 2. the hero cloud, moving with its section; sheets join it one after another
+      if (wHero > 0 && R.cloud) {
+        if (c === main) put(B, hc.x, hc.y, 0, 0, -0.03, 0.015, c.portrait.s * hk, 1);
+        else { const q = c.hero; put(B, hc.x + q.x * hk, hc.y + q.y * hk, q.z * hk, q.e.x, q.e.y, q.e.z, q.s * hk, 1); }
+        blend(Z, B, sstep(wHero * 1.6 - r[0] * 0.6));
+      }
+      // ---- 3. the tariff section: the cloud's sheets line up as a dim grid far behind, brighter away from the text
+      if (wDeck > 0 && R.deck && c !== main) {
+        const i = c.pileIdx, col = i % gCols, row = Math.floor(i / gCols), wave = Math.sin(t * 0.07 + row * 1.7) * gCell * 0.35;
+        const x = (col - (gCols - 1) / 2) * gCell + wave;
+        const bright = m ? 0.2 : 0.03 + 0.59 * sstep((x - sx2w(clearX, gz) - gCell * 0.4) / (gCell * 1.4));
+        put(B, x, sy2w(R.deck.y + R.deck.h * 0.5, gz) + ((gRows - 1) / 2 - row) * gCell * 1.52, gz, 0, 0, (r[5] - 0.5) * 0.05, gCell * 0.8, bright);
+        blend(Z, B, sstep(wDeck * 1.6 - r[1] * 0.6));
+      }
+      // ---- 4. the documents' wall
+      let landed = 0;
+      if (wWall > 0 && R.wall && c.wallIdx >= 0) {
+        const cols = m ? 4 : 4, rowsN = Math.ceil(WALL.length / cols), sW = Math.min(R.wall.w * 0.82 / cols / 1.18, innerHeight * 0.7 / rowsN / (GT * 1.16)) * perPx(0.6);
+        const col = c.wallIdx % cols, row = Math.floor(c.wallIdx / cols);
+        const cxw = sx2w(R.wall.x + R.wall.w * 0.5, 0.6), cyw = sy2w(R.wall.y + R.wall.h * 0.45, 0.6);
+        put(B, cxw + (col - (cols - 1) / 2) * sW * 1.18, cyw + ((rowsN - 1) / 2 - row) * sW * GT * 1.16, 0.6, 0.07 + r[4] * 0.06, (r[3] - 0.5) * 0.14, (r[5] - 0.5) * 0.17, sW, 1);
+        landed = sstep(wWall * 1.6 - r[1] * 0.6);
+        blend(Z, B, landed);
+      }
+      // ---- 5. the pile at the end: every sheet onto it, one after another, the main print on top
+      let piled = 0;
+      if (wPile > 0 && R.pile) {
+        const ps = Math.min(R.pile.h * 0.6, R.pile.w * 0.66 * GT, innerHeight * 0.5) * perPx(0) / GT;
+        const isMain = c === main, roll = isMain ? 0.16 : (r[5] - 0.5) * 0.34;
+        const hgt = (Math.min(c.pileIdx, pileN) * 0.0072 + (isMain ? 0.03 : 0)) * ps;
+        piled = sstep(wPile * 2.1 - Math.min(c.pileIdx, pileN) / pileN * 1.1);
+        const fall = (1 - piled) * (isMain ? 5.2 : 2.2 + r[0] * 2.5);
+        const bx = sx2w(R.pile.x + R.pile.w * 0.5, 0), by = sy2w(Math.max(R.pile.y + R.pile.h * 0.62, innerHeight * 0.46), 0);
+        B.x = bx + up.x * (hgt + fall) + (r[1] - 0.5) * 0.09 * ps; B.y = by + up.y * (hgt + fall) + (r[2] - 0.5) * 0.05 * ps; B.z = up.z * (hgt + fall);
+        B.q.copy(table).multiply(qA.setFromAxisAngle(v.set(0, 0, 1), roll)); B.s = isMain ? ps * 1.02 : ps; B.dim = 1;
+        blend(Z, B, piled);
+      }
+      // ---- 6. a little life: a slow bob and sway, a tilt and a lag with the scroll's speed (calmer once landed)
+      const life = (1 - piled * 0.97) * (1 - landed * 0.78) * (c === main ? 0.15 : 1) * (1 - 0.92 * readK * (1 - landed)), sp = 0.25 + r[3] * 0.3, ph = r[4] * 40;
+      Z.dim *= 1 - 0.65 * readK * (1 - landed) * (1 - piled);
+      Z.y += Math.sin(t * sp + ph) * 0.09 * life; Z.x += Math.cos(t * sp * 0.7 + ph) * 0.05 * life;
+      Z.q.multiply(qA.setFromEuler(eA.set(Math.sin(t * sp * 0.8 + ph) * 0.035 * life + kr * 0.5 * life * (0.5 + r[2]), Math.cos(t * sp * 0.6 + ph) * 0.06 * life, kr * 0.12 * life * (r[5] - 0.5))));
+      Z.y -= kr * 0.32 * life * (0.5 + r[3]);
+      // ---- 7. follow the target, each sheet at its own pace (the first frame puts it deep behind, to fly in)
+      if (!c.born) { c.born = true; c.x = Z.x * 1.6; c.y = Z.y * 1.6 - 3; c.z = Z.z - 26; c.q.copy(Z.q); c.s = Z.s; }
+      const k = smooth * (0.75 + r[2] * 0.5 * (1 - landed));
+      c.x += (Z.x - c.x) * k; c.y += (Z.y - c.y) * k; c.z += (Z.z - c.z) * k; c.q.slerp(Z.q, k); c.s += (Z.s - c.s) * k;
+      c.dim += (Z.dim - c.dim) * Math.min(1, dt * 3);
+      // ---- 8. the pointer's wind and the hovered sheet's lift
+      if (P.seen && P.free && life > 0.05 && readK < 0.5 && c !== hovered && c !== main) {
+        v.set(c.x, c.y, c.z).project(camera);
+        const dx = (v.x + 1) / 2 * innerWidth - P.px, dy = (1 - v.y) / 2 * innerHeight - P.py;
+        const w = Math.exp(-(dx * dx + dy * dy) / 52000) * life, unit = perPx(c.z);
+        c.vx += P.vx * unit * w * (7 - landed * 3.5) * dt; c.vy -= P.vy * unit * w * (7 - landed * 3.5) * dt;
+      }
+      c.vx += -c.ox * 16 * dt; c.vy += -c.oy * 16 * dt;
+      const damp = Math.exp(-dt * 4.2); c.vx *= damp; c.vy *= damp; c.ox += c.vx * dt; c.oy += c.vy * dt;
+      c.hover += ((c === hovered ? 1 : 0) - c.hover) * (1 - Math.exp(-dt * 8));
+      const mesh = c.mesh;
+      mesh.position.set(c.x + c.ox, c.y + c.oy, c.z);
+      mesh.quaternion.copy(c.q);
+      if (Math.abs(c.ox) + Math.abs(c.oy) > 0.002) mesh.quaternion.multiply(qA.setFromEuler(eA.set(-c.oy * 0.55, c.ox * 0.7, -c.ox * 0.12)));
+      if (c.hover > 0.002) { toCam.copy(camera.position).sub(mesh.position).normalize(); mesh.position.addScaledVector(toCam, c.hover * (0.8 + landed * 1.5)); mesh.quaternion.slerp(faceCam, c.hover * 0.7); }
+      mesh.scale.set(c.s * (1 + c.hover * (0.05 + landed * 0.42)), c.s * (1 + c.hover * (0.05 + landed * 0.42)), 1);
+      c.u.uDim.value = c.dim; c.u.uHover.value = c.hover;
+      c.u.uCurl.value = c.curl * (0.06 + 0.94 * life) * (1 + Math.min(1.4, Math.abs(kr) * 1.5 + (Math.abs(c.ox) + Math.abs(c.oy)) * 1.2));
+      c.u.uReveal.value = THREE.MathUtils.clamp((performance.now() - T0) / 1000 * 1.4 - r[5] * 1.6, 0, 1);
+    });
+
+    // ---- the composed sets: the tariffs on a wheel (the reference's rolodex), the steps in a fan, the reviews on a desk
+    const setArea = { deck: R.deck, fan: R.fan, desk: R.desk }, setW = { deck: wDeck, fan: wFan, desk: wDesk };
+    for (const [name, list] of Object.entries(groups)) list.forEach((d) => {
+      const r = d.r, A = setArea[name], w = setW[name];
+      put(Z, (r[0] - 0.5) * 30, 14 + r[1] * 4, -34, 0.3, 0.4, 0.2, 3, 0.1); // waiting far up in the dark
+      if (A && w > 0) {
+        const cx = sx2w(A.x + A.w * 0.5, 0), cy = sy2w(A.y + A.h * 0.5, 0), size = Math.min(A.h * 0.56, A.w * 0.8 * GT) * perPx(0) / GT;
+        if (name === 'deck') {
+          // a wheel turning about the horizontal axis; neighbours are a whole step apart so no two cards cut each other
+          const rad = GT * size * 1.08, si = d.i - deckAt.v, ln = Math.sign(si) * Math.min(Math.abs(si), 2) * 0.95;
+          put(B, cx, cy - Math.sin(ln) * rad, (Math.cos(ln) - 1) * rad, ln, -0.2, 0.012 * (d.i - 1.5), size, Math.abs(si) < 0.5 ? 1 : 0.62);
+        } else if (name === 'fan') {
+          const n = list.length, a = (d.i - (n - 1) / 2) * 0.34, upK = d.i === facing.fan ? 1 : 0;
+          put(B, cx - size * 0.2 + Math.sin(a) * size * 2.1, cy - size * 1.2 + Math.cos(a) * size * 2.1, d.i * 0.4 + upK * 0.6, 0, -0.1, -a, size * 0.9, 1);
+        } else {
+          const upK = d.i === facing.desk ? 1 : 0, tq = qA.setFromEuler(eA.set(-0.86, 0.3, 0, 'YXZ'));
+          const off = v.set((d.i % 2 ? 0.55 : -0.55) * size + (r[0] - 0.5) * size * 0.22, ((list.length - 1) / 2 - d.i) * size * 0.55, 0).applyQuaternion(tq);
+          B.x = cx + off.x + up.x * (d.i * 0.05 + upK * 0.5); B.y = cy + off.y + up.y * (d.i * 0.05 + upK * 0.5); B.z = off.z + up.z * (d.i * 0.05 + upK * 0.5);
+          B.q.copy(tq).multiply(new THREE.Quaternion().setFromAxisAngle(v.set(0, 0, 1), (r[1] - 0.5) * 0.9 + (upK ? 0 : 0))); B.s = size * 0.92; B.dim = 1;
+        }
+        blend(Z, B, sstep(w * 1.6 - r[1] * 0.6));
+      }
+      if (!d.born) { d.born = true; d.x = Z.x; d.y = Z.y; d.z = Z.z; d.q.copy(Z.q); d.s = Z.s; }
+      const k = smooth * (0.75 + r[2] * 0.5);
+      d.x += (Z.x - d.x) * k; d.y += (Z.y - d.y) * k; d.z += (Z.z - d.z) * k; d.q.slerp(Z.q, k); d.s += (Z.s - d.s) * k; d.dim += (Z.dim - d.dim) * Math.min(1, dt * 3);
+      d.mesh.position.set(d.x, d.y, d.z); d.mesh.quaternion.copy(d.q); d.mesh.scale.set(d.s, d.s, 1);
+      d.u.uDim.value = d.dim; d.u.uCurl.value = d.curl * (w > 0.5 ? 0.06 : 1) * (1 + Math.min(1.4, Math.abs(kr) * 1.5));
+      d.u.uReveal.value = THREE.MathUtils.clamp((performance.now() - T0) / 1000 * 1.4 - r[5] * 1.6, 0, 1);
+    });
+
+    // ---- focus: the hovered sheet, else the camera's own distance to the paper (as the reference)
+    const want = hovered ? camera.position.distanceTo(hovered.mesh.position) : Z_CAM;
+    focus += (want - focus) * (1 - Math.exp(-dt * 4));
+    bokeh.uniforms.focus.value = focus;
+    finish.uniforms.uTime.value = t % 100;
+    sun.target.position.set(sx2w(innerWidth * 0.5, 0), 0, 0); sun.target.updateMatrixWorld();
+    sound.air(Math.abs(kr) * 0.9 + Math.hypot(P.vx, P.vy) / 6000);
+    P.vx *= Math.exp(-dt * 10); P.vy *= Math.exp(-dt * 10);
+    composer.render();
+  };
+  const tick = (now) => { tickOnce(now); requestAnimationFrame(tick); };
+  // for checking: window.__scene.step(n) runs n frames at once (a hidden browser tab does not animate)
+  window.__scene = { cards, groups, get main() { return main; }, step: (n = 60) => { const t0 = performance.now(); for (let i = 0; i < n; i++) { const tt = t0 + i * 16.7; last = tt - 16.7; tickOnce(tt); } } };
+  build().then(() => requestAnimationFrame(tick));
+</script>
+</body></html>

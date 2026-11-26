@@ -1,0 +1,51 @@
+---
+// Three rows of short verbatim review quotes drifting sideways (stryds "Challenge your friends", card Lottie data-03:
+// rows ride 750 units in 8 s, the middle row the other way). Authors are shown by initials until they agree to show
+// their photo (see reviews-faces.js). Used by the phone home and the pages in the new look.
+import { faceReviews } from '../data/bestvisa/reviews-faces.js';
+
+interface Props {
+  bleed?: number; // px the rows reach past the card's side padding, so they run edge to edge
+}
+const { bleed = 22 } = Astro.props;
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const rows = [faceReviews.slice(0, 5), faceReviews.slice(5, 10), faceReviews.slice(10)];
+---
+
+<div class="rrows" style={`--bleed:${bleed}px`}>
+  {rows.map((row, k) => (
+    <div class:list={['rrows__row', { 'rrows__row--back': k === 1 }]}>
+      {[0, 1].map((copy) => (
+        <div class="rrows__run" aria-hidden={copy ? 'true' : undefined}>
+          {row.map((r, j) => (
+            <figure class="rrows__quote" data-tone={(k + j) % 4}>
+              {r.photo ? <img src={`/media/reviewers/${r.photo}.jpg`} alt="" width="52" height="52" loading="lazy" /> : <i>{initials(r.author)}</i>}
+              <figcaption><b>{r.author}</b> <em>★★★★★</em></figcaption>
+              <blockquote>{r.text}</blockquote>
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .rrows { display: grid; gap: 12px; margin: 28px calc(var(--bleed) * -1) 0; overflow: hidden; }
+  .rrows__row { display: flex; width: max-content; animation: rr-ride 60s linear infinite; }
+  .rrows__row--back { animation-direction: reverse; animation-duration: 66s; }
+  .rrows__run { display: flex; gap: 12px; padding-right: 12px; }
+  @keyframes rr-ride { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .rrows__row { animation: none; } }
+  .rrows__quote { flex: none; display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; align-items: center; width: 290px; margin: 0; padding: 14px 18px 16px 14px; border-radius: 30px; color: #fff; }
+  .rrows__quote[data-tone='0'] { background: linear-gradient(120deg, #3a36e0, #7b78ff); }
+  .rrows__quote[data-tone='1'] { background: linear-gradient(120deg, #b06cff, #7b78ff); }
+  .rrows__quote[data-tone='2'] { background: linear-gradient(120deg, #e0619a, #ff7a55); }
+  .rrows__quote[data-tone='3'] { background: linear-gradient(120deg, #ff7a55, #ffc145); color: #1a1206; }
+  .rrows__quote i, .rrows__quote img { grid-row: 1; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+  .rrows__quote i { display: grid; place-items: center; background: rgba(0, 0, 0, 0.22); font-style: normal; font-weight: 800; font-size: 18px; }
+  .rrows__quote figcaption { grid-row: 1; font-size: 16px; line-height: 1.2; }
+  .rrows__quote figcaption em { display: block; font-style: normal; font-size: 12px; letter-spacing: 0.08em; color: #ffd66b; }
+  .rrows__quote[data-tone='3'] figcaption em { color: #1a1206; }
+  .rrows__quote blockquote { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

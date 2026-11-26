@@ -7,6 +7,13 @@ import CallBlock from './CallBlock.astro';
 import WhereBlock from './WhereBlock.astro';
 import CallHero from './CallHero.astro';
 import MobileHome from './MobileHome.astro';
+import RingsScene from './RingsScene.astro';
+import CountryHero from './CountryHero.astro';
+import WaveLines from './WaveLines.astro';
+import CardStack from './CardStack.astro';
+import FinalColor from './FinalColor.astro';
+import StrydsBlock from './StrydsBlock.astro';
+import { STRYDS_PAGES } from '../data/bestvisa/stryds.js';
 import { sloganFor } from '../data/bestvisa/slogans.js';
 import { SITE_URL, IS_BESTVISA, company } from '../data/site.js';
 import { refusalGroup } from '../data/bestvisa/refusal.js';
@@ -41,6 +48,8 @@ const MAIN = new Set(['pricing', 'passportPricing', 'pricingTable', 'visaTypes',
 const split = IS_BESTVISA && !home && priceAt >= 0;
 // bestvisa home: the regular hero (as on visabest.pro) on desktop, the call screen on phones
 const deskHome = IS_BESTVISA && home;
+// pages already in the new look (stryds manner): country photo over the rings, stacked cards
+const stryds = IS_BESTVISA && !home ? (STRYDS_PAGES as Record<string, any>)[page.path] : undefined;
 const mainSections = split ? sections.filter((s: any) => MAIN.has(s.kind)) : sections;
 const moreSections = split ? sections.filter((s: any) => !MAIN.has(s.kind)) : [];
 const crumbs = [{ name: 'Главная', href: '/' }, ...page.breadcrumbs, { name: page.h1, href: page.path }];
@@ -76,6 +85,10 @@ if (faq && !home) {
 ---
 
 <Base title={page.title} description={page.description} path={page.path} image={heroBg} schema={schema}>
+  {stryds && <WaveLines class="pagebg" />}
+  {stryds ? (
+    <CountryHero h1={page.h1} photo={stryds.photo} photoAlt={stryds.photoAlt} photos={stryds.photos} price={price} term={term} lead={page.hero?.lead} crumbs={crumbs} />
+  ) : (
   <section class:list={['hero', { 'hero--desktop': deskHome }]}>
     <div class="hero__split">
       <div class="hero__panel">
@@ -134,17 +147,30 @@ if (faq && !home) {
       )
     }
   </section>
+  )}
   {deskHome && <CallHero />}
+  {deskHome && <RingsScene />}
   {deskHome && <MobileHome />}
 
-  {IS_BESTVISA && !home && (
+  {IS_BESTVISA && !home && !stryds && (
     <CallBlock
       lead={page.hero?.lead}
       extra={isPassport ? 'Загранпаспорт выдаёт МВД России. Мы готовим документы и ускоряем его получение.' : undefined}
       result={home ? 'Получаете документы' : isPassport ? 'Получаете паспорт' : 'Получаете визу'}
     />
   )}
-  {deskHome ? (
+  {stryds ? (
+    <Fragment>
+      <div class="scards">
+        {mainSections.filter((s: any) => s.kind !== 'finalCta').map((s: any) => (
+          <div class="scard" data-card><StrydsBlock page={page} section={s} bandImage={heroBg} /></div>
+        ))}
+      </div>
+      <CardStack />
+      <FinalColor line={stryds.final} />
+      <Sections page={{ ...page, sections: mainSections.filter((s: any) => s.kind === 'finalCta') }} bandImage={heroBg} />
+    </Fragment>
+  ) : deskHome ? (
     <div class="home-rest"><Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} /></div>
   ) : (
     <Sections page={{ ...page, sections: mainSections }} bandImage={heroBg} />
@@ -154,7 +180,7 @@ if (faq && !home) {
       <section class="section more" id="more">
         <div class="wrap">
           <details>
-            <summary>Подробнее об услуге</summary>
+            <summary>{stryds && /^Виза /.test(page.h1) ? `Подробнее о визе ${page.h1.replace(/^Виза /, '')}` : 'Подробнее об услуге'}</summary>
             <Sections page={{ ...page, sections: moreSections }} bandImage={heroBg} />
           </details>
         </div>

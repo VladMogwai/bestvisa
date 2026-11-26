@@ -289,7 +289,10 @@ test('prices are one comparison table: rows are services, columns are packages',
   assert.equal($('#pricing .ptable').length, 1);
   assert.equal($('#pricing .plans').length, 0);
   assert.equal($('#pricing .ptable thead th.ptable__col').length, 3);
-  assert.equal($('#pricing .ptable a.btn').length, 3);
+  // packages are picked in the header; one call to action under the table, the fullest package preselected
+  assert.equal($('#pricing .ptable [data-pick]').length, 3);
+  assert.equal($('#pricing [data-ptable] a.btn').length, 1);
+  assert.equal($('#pricing .ptable [data-pick][aria-pressed="true"]').length, 1);
   assert.equal($('#pricing').text().split('Консультации на всех этапах оформления визы').length - 1, 1);
   const row = $('#pricing .ptable tbody tr').filter((_, tr) => $(tr).text().includes('Консульский и сервисный сборы'));
   assert.deepEqual(row.find('td').map((_, td) => $(td).text().trim()).get(), ['отдельно', '✓', '✓']);
@@ -330,15 +333,21 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   assert.doesNotMatch(c.text(), /Анна/);
 });
 
-test('home on phones below the call screen: tiles with real prices, steps, refusal policy, verbatim reviews, the rest behind "Подробнее"', () => {
+test('home on phones below the call screen: tiles with real prices, the Yandex reviews link, refusal policy, other services, the rest behind "Подробнее"', async () => {
+  const { existsSync } = await import('node:fs');
   const $ = load('/');
   const m = $('.mhome');
   assert.equal(m.length, 1);
   const tiles = m.find('.mhome__tile').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
-  assert.deepEqual(tiles, ['Шенген от 9 900 ₽ 4–5 недель', 'Япония от 5 900 ₽ 5–6 рабочих дней', 'США от 10 900 ₽ от 2–4 недель', 'Загранпаспорт от 16 000 ₽ + госпошлина']);
-  assert.equal(m.find('.mhome__steps li').length, 4);
+  assert.deepEqual(tiles, ['от 9 900 ₽ Шенген 4–5 недель', 'от 5 900 ₽ Япония 5–6 рабочих дней', 'от 10 900 ₽ США от 2–4 недель', 'от 16 000 ₽ Загранпаспорт + госпошлина']);
+  assert.match(m.find('.mhome__card--trust .mhome__title').text(), /доверять/);
+  assert.equal(m.find('.mhome__ya').attr('href'), 'https://yandex.ru/maps/org/42347843733/reviews');
+  assert.equal(m.find('.mhome__widget iframe').attr('src'), 'https://yandex.ru/maps-reviews-widget/42347843733?comments');
   assert.equal(m.find('.mhome__risk').length, 4);
-  assert.equal(m.find('.mhome__review').length, 3);
+  // every link of "Остальные услуги" leads to a page of this build
+  const more = m.find('.mhome__card--more a').map((_, el) => $(el).attr('href')).get();
+  assert.ok(more.length > 20);
+  for (const h of more) assert.ok(existsSync('dist' + h + 'index.html'), h);
   assert.equal(m.find('[data-more]').length, 1);
   assert.equal($('.home-rest').length, 1);
   assert.doesNotMatch(m.text(), / — /);
@@ -352,13 +361,45 @@ test('call screen voice: one clip per subtitle line, all clips are in the build'
   for (const c of clips) assert.ok(existsSync('dist' + c), c);
 });
 
-test('phone home dawn: the background video and its poster are in the build, the video loads lazily', async () => {
-  const { existsSync } = await import('node:fs');
+test('phone home: the dawn card of the earlier design is gone', () => {
   const $ = load('/');
-  const v = $('.mhome__dawn video');
-  assert.equal(v.length, 1);
-  assert.equal(v.attr('src'), undefined);
-  assert.equal(v.attr('preload'), 'none');
-  for (const f of [v.attr('data-src'), v.attr('poster')]) assert.ok(existsSync('dist' + f), f);
-  assert.equal($('.mhome__dawn .mhome__plane').length, 1);
+  assert.equal($('.mhome__dawn').length, 0);
+});
+
+test('france pilot in the new look: country photo over the rings, stacked cards, solid-colour close', () => {
+  const $ = load('/uslugi/viza-vo-francziyu/');
+  assert.equal($('h1').length, 1);
+  assert.equal($('.chero h1').text().trim(), 'Виза во Францию');
+  assert.equal($('.chero img[src="/media/countries/france.jpg"]').length, 1);
+  // the swaying palette lines as the whole page's background; the rings stay on the home page only
+  assert.equal($('main > svg.pagebg[data-wavelines] path').length, 10);
+  assert.equal($('.chero svg[data-rings-anim]').length, 0);
+  // price and term as plain text; no buttons on the first screen, the call is in the phone bar
+  assert.equal($('.chero__facts').text().trim(), 'от 9 900 ₽ · 4-5 недель');
+  assert.equal($('.chero a[href^="tel:"]').length, 0);
+  assert.equal($('.mbar a[href^="tel:"]').length, 1);
+  assert.equal($('.chero .crumbs li').length, 3);
+  assert.equal($('.call-block').length, 0);
+  assert.match($('.lit-lead').text(), /Подача документов без личного присутствия\./);
+  // every main block is a card; the form comes after the closing colour screen; long texts stay in the HTML
+  assert.ok($('.scard').length >= 5);
+  assert.equal($('.scard #pricing').length, 1);
+  assert.ok($.html().indexOf('class="final-color') < $.html().indexOf('id="zayavka"'));
+  assert.equal($('#more summary').first().text().trim(), 'Подробнее о визе во Францию');
+  assert.match($('#more').text(), /Частые вопросы клиентов/);
+  assert.equal($('title').text().trim().startsWith('Виза во Францию'), true);
+});
+
+test('phone home: prices folders open from the «Цены» tab, every row goes to a page of this site', () => {
+  const $ = load('/');
+  assert.equal($('[data-pf-tab]').length, 1, 'the bottom tab');
+  const folds = $('[data-pf] .pf-fold');
+  assert.deepEqual(folds.map((i, f) => $(f).attr('data-name')).get(), ['Чаще всего', 'Шенген', 'Другие страны', 'Загранпаспорт', 'Другие услуги']);
+  const hrefs = $('[data-pf] a[href^="/uslugi/"]').map((i, a) => $(a).attr('href')).get();
+  assert.ok(hrefs.length >= 25, `rows: ${hrefs.length}`);
+  for (const h of new Set(hrefs)) assert.ok(existsSync(`dist${h}index.html`) || existsSync(`dist${h.replace(/\/$/, '')}.html`), `missing page ${h}`);
+  const other = $('[data-pf] .pf-fold[data-name="Другие услуги"]');
+  assert.equal(other.find('.pf-row').length, 6);
+  assert.equal(other.find('.pf-more').length, 0, 'the other services folder lists them all: no «Все услуги» link');
+  assert.equal($('[data-pf] .pf-fold[data-name="Загранпаспорт"] .pf-more').text().trim(), 'Все сроки и цены →');
 });

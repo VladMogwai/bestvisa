@@ -1,6 +1,7 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/unbounded/cyrillic-800.css';
 @import '@fontsource/unbounded/latin-800.css';
+@import '@fontsource-variable/manrope';
 
 /* Design language after Possible Finance: bright but calm. White and pale surfaces,
    one brand colour, black product blocks with colour panels on a square grid, small radii,
@@ -2891,7 +2892,7 @@ details.pp > summary.pp__title { cursor: pointer; }
   [data-site="bestvisa"] #home-why .cols > * { padding: 12px; }
   [data-site="bestvisa"] #home-why .cols h3 { font-size: 15px; margin: 0; }
   /* reviews: two quotes, no screenshots, no big counter */
-  [data-site="bestvisa"] .proof__screens, [data-site="bestvisa"] .proof__count,
+  [data-site="bestvisa"] .proof__screens,
   [data-site="bestvisa"] .proof > div > p, [data-site="bestvisa"] .reviews .review:nth-of-type(n + 3) { display: none; }
   [data-site="bestvisa"] .proof h2 { font-size: 22px; }
   /* steps: plain compact list */
@@ -2942,6 +2943,12 @@ details.pp > summary.pp__title { cursor: pointer; }
   [data-site="bestvisa"] .link-arrow { min-height: 44px; display: inline-flex; align-items: center; }
   [data-site="bestvisa"] .footer__links a, [data-site="bestvisa"] .footer__bottom a, [data-site="bestvisa"] .footer__contacts a { min-height: 44px; display: inline-flex; align-items: center; }
   [data-site="bestvisa"] .footer .messenger { min-height: 48px; padding-inline: 14px; }
+  /* compact footer links: pills that wrap, several to a row, instead of one 52 px line each */
+  [data-site="bestvisa"] .footer__grid { gap: 28px; }
+  [data-site="bestvisa"] .footer h4 { margin-bottom: 10px; }
+  [data-site="bestvisa"] .footer__links { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+  [data-site="bestvisa"] .footer__links a { min-height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+  [data-site="bestvisa"] .footer__bottom { margin-top: 32px; }
 }
 
 /* ---------- bestvisa first screen: the path and one inviting button (brand colours only) ---------- */
@@ -3099,16 +3106,12 @@ details.pp > summary.pp__title { cursor: pointer; }
 .ptable tbody td { text-align: center; font-size: 18px; font-weight: 700; color: var(--brand); }
 .ptable tbody td:not(.is-yes):not(.is-note) { color: var(--line); font-weight: 400; }
 .ptable tbody td.is-note { font-size: 12px; font-weight: 500; color: var(--muted); }
-.ptable tfoot td { padding-top: 12px; }
-.ptable tfoot td { padding-inline: 2px; }
-.ptable tfoot .btn { width: 100%; min-height: 48px; padding: 0; justify-content: center; font-size: 13px; letter-spacing: -0.01em; }
 @media (min-width: 861px) {
   .ptable { font-size: 16px; }
   .ptable__name { font-size: 14px; }
   .ptable__price { font-size: 22px; }
   .ptable th, .ptable td { padding: 12px 10px; }
 }
-.ptable tfoot a.btn { padding: 0 !important; overflow: hidden; }
 
 /* bestvisa home: phones get the call screen (CallHero); the regular hero (as on visabest.pro) is for desktop.
    On phones the hero stays only as a screen-reader heading, so the page keeps one h1. */
@@ -3120,8 +3123,128 @@ details.pp > summary.pp__title { cursor: pointer; }
   /* the page canvas (overscroll, edges around the page) is dark on the phone home, not white */
   html:has(.mhome) { background: #0b0e14; }
   /* the contact bar follows the dark phone home */
-  body:has(.mhome) .mbar { background: rgba(11, 14, 20, 0.86); border-top-color: rgba(255, 255, 255, 0.08); }
-  body:has(.mhome) .mbar__more summary { background: rgba(255, 255, 255, 0.1); color: #fff; }
-  body:has(.mhome) .mbar__sheet { background: #161b26; border-color: rgba(255, 255, 255, 0.1); }
-  body:has(.mhome) .mbar .mbar__sheet a { color: #fff; }
+  /* no contact bar on the phone home: the call screen and the pages below carry their own calls */
+  body:has(.mhome) .mbar { display: none !important; }
 }
+
+/* ---------- bestvisa type: Manrope (self-hosted variable font, weights 200–800, Cyrillic + Latin; SIL OFL).
+   One width for everything: the headings get their weight from 800, not from a wide cut. */
+[data-site="bestvisa"] { --font: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+/* the desktop layout (still the visabest.pro one) keeps a moderate width so long headings fit their columns */
+[data-site="bestvisa"] .hero--desktop h1 { font-size: clamp(40px, 4.6vw, 64px); }
+
+/* ---------- bestvisa «Бумага»: the whole site (not the dark phone home scenes) on warm paper with ink text;
+   colour lives only in accents, pills and the green call. Overrides the old blue/coral theme for bestvisa only. ---------- */
+[data-site="bestvisa"] {
+  --paper: #f5f2ea;
+  --ink: #121216;
+  --text: #121216;
+  --muted: #6b6b75;
+  --gray: #ebe6da;
+  --line: rgba(18, 18, 22, 0.1);
+  --call: #10b981;
+  --lean-ink: #121216;
+  --lean-muted: #6b6b75;
+  --lean-line: rgba(18, 18, 22, 0.1);
+  --lean-soft: #ebe6da;
+}
+[data-site="bestvisa"] body { background: var(--paper); color: var(--ink); }
+/* no square grid, no blue blocks */
+[data-site="bestvisa"] :is(.panel, .tint, .hero__panel, .hero--compact, .discount, .ask, .article-cta, .strip) { background-image: none; }
+[data-site="bestvisa"] .hero__panel { background-color: var(--paper); color: var(--ink); --text: var(--ink); --muted: #6b6b75; --line: rgba(18, 18, 22, 0.12); --ico-accent: var(--brand); }
+[data-site="bestvisa"] .hero .trust { background: rgba(18, 18, 22, 0.07); }
+[data-site="bestvisa"] .hero-slogan { color: var(--ink); font-weight: 800; letter-spacing: -0.045em; }
+[data-site="bestvisa"] .scroll-cue span { border-color: var(--ink); }
+[data-site="bestvisa"] .lean-hero { background: var(--paper); color: var(--ink); }
+[data-site="bestvisa"] :is(.lean-hero h1, .lean .lean-hero .hero-actions__phone, .lean-hero .lean-rating b, .lean-hero .lean-facts b) { color: var(--ink); }
+[data-site="bestvisa"] :is(.lean-hero .lean-rating, .lean-hero .lean-lead, .lean-hero .lean-crumbs, .lean-hero .lean-trust, .lean-hero .hero-actions__hint) { color: var(--muted); }
+[data-site="bestvisa"] .lean-hero .lean-facts li { border-color: var(--line); background: #fff; }
+/* the call block under the first screen: on paper, white step cards */
+[data-site="bestvisa"] .call-block { background: transparent; color: var(--ink); }
+[data-site="bestvisa"] .call-block__lead { color: var(--muted); }
+[data-site="bestvisa"] .call-block .hero-actions__phone { color: var(--ink); }
+[data-site="bestvisa"] .call-block .hero-actions__hint { color: var(--muted); }
+[data-site="bestvisa"] .journey li { background: #fff; color: var(--ink); }
+/* the main action is a flat green call, no sprayed coral */
+[data-site="bestvisa"] :is(.btn--accent, .mbar a.mbar__cta) { background: var(--call); color: #fff; font-weight: 700; box-shadow: none; }
+[data-site="bestvisa"] :is(.btn--accent, .mbar a.mbar__cta)::before, [data-site="bestvisa"] :is(.btn--accent, .mbar a.mbar__cta)::after { display: none; }
+[data-site="bestvisa"] .btn--accent:hover { background: #0ea371; }
+/* labels and chips */
+[data-site="bestvisa"] .eyebrow { background: rgba(18, 18, 22, 0.07); color: var(--ink); font-weight: 600; }
+[data-site="bestvisa"] .dark .eyebrow { background: rgba(255, 255, 255, 0.12); color: #fff; }
+[data-site="bestvisa"] .chip { background: #fff; box-shadow: none; }
+[data-site="bestvisa"] .chip:hover { box-shadow: inset 0 0 0 1px var(--brand); }
+[data-site="bestvisa"] .chip img { display: none; }
+[data-site="bestvisa"] .chip__star { color: #f5a623; }
+/* the contact bar on inner pages: paper, ink, green call */
+@media (max-width: 760px) {
+  [data-site="bestvisa"] body:not(:has(.mhome)) .mbar { background: rgba(245, 242, 234, 0.94); border-top-color: var(--line); }
+  [data-site="bestvisa"] body:not(:has(.mhome)) .mbar__more summary { background: rgba(18, 18, 22, 0.07); color: var(--ink); }
+}
+[data-site="bestvisa"] :is(.hero__panel, .call-block, .lean-hero) :is(.btn--ghost, .btn--light) { color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(18, 18, 22, 0.18); }
+/* headings in the wide cut are bold, as on the phone home */
+[data-site="bestvisa"] :is(h1, h2) { font-weight: 800; letter-spacing: -0.04em; }
+/* soft tints of the old theme (lavender, peach, butter) become paper and white cards */
+[data-site="bestvisa"] { --brand-50: #ebe6da; --panel-a: #fff; --panel-b: #fff; --panel-c: #fff; }
+/* the breathing ring of the call button is green, like the button */
+@media (prefers-reduced-motion: no-preference) {
+  [data-site="bestvisa"] .hero-actions__call { animation-name: cta-breathe-green; }
+  @keyframes cta-breathe-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+  }
+}
+/* price table: pick a package by tapping its header (a radio under the price); its column is lit, and one call to
+   action under the table names it. Names may wrap to 3 lines, so the header cells align to the bottom: prices and
+   radios stay on one line across the columns. */
+.ptable__hint { margin: 4px 8px 10px; font-size: 13px; color: var(--muted); }
+.ptable thead th { vertical-align: bottom; }
+.ptable__pick { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0; width: 100%; height: 100%; padding: 4px 0 10px; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
+.ptable__pick:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
+.ptable__radio { display: block; width: 20px; height: 20px; margin-top: 8px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(18, 18, 22, 0.2); }
+.ptable .is-on { background: rgba(16, 185, 129, 0.12) !important; }
+.ptable thead th.is-on { border-radius: 14px 14px 0 0; }
+.ptable thead th.is-on .ptable__name { color: #0b7a55; }
+.ptable thead th.is-on .ptable__radio { background: #10b981; box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px #10b981; }
+.ptable__cta { display: block; width: 100%; min-height: 56px; margin-top: 12px; padding: 17px 20px; font-size: 16px; line-height: 1.35; white-space: normal; text-align: center; }
+.ptable__cta small { font-weight: 500; opacity: 0.9; white-space: nowrap; }
+@media (max-width: 560px) {
+  .ptable__price { font-size: 11.5px; letter-spacing: -0.03em; }
+  .ptable th, .ptable td { padding-inline: 2px; }
+}
+/* reviews: the counter belongs to the heading ("21 623+ клиентов уже получили визу…"), so it stays, in the wide cut */
+[data-site="bestvisa"] .proof > div > p.proof__count { display: block; margin: 14px 0 0; font-size: clamp(44px, 12vw, 72px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; color: var(--brand); }
+/* card titles are bold too, like every heading of the new look */
+[data-site="bestvisa"] :is(h3, .type__name) { font-weight: 700; letter-spacing: -0.02em; }
+/* phones: the old full-screen "promise" first screen (made for the blue theme) looks empty on paper — the first screen
+   is compact now: text from the top, no scroll cue, and the call block follows right under the price and term */
+@media (max-width: 860px) {
+  [data-site="bestvisa"] .hero:not(.hero--desktop), [data-site="bestvisa"] .hero:not(.hero--desktop) .hero__split { min-height: 0; }
+  [data-site="bestvisa"] .hero:not(.hero--desktop) > *:not(.strip),
+  [data-site="bestvisa"] .hero:not(.hero--desktop) .hero__panel { flex: none; justify-content: flex-start; }
+  [data-site="bestvisa"] .hero:not(.hero--desktop) .hero__panel { padding-top: calc(28px + env(safe-area-inset-top)); padding-bottom: 8px; }
+  [data-site="bestvisa"] .scroll-cue { display: none; }
+  [data-site="bestvisa"] .call-block { padding-top: 16px; }
+  [data-site="bestvisa"] .lean-hero { min-height: 0; padding-top: calc(28px + env(safe-area-inset-top)); }
+}
+@media (max-width: 360px) {
+  .ptable__corner { width: 31%; }
+  .ptable__price { font-size: 11px; }
+}
+
+/* ---------- bestvisa pages in the new look: stacked white cards on paper (see CardStack.astro) ---------- */
+.scards { padding: 8px 10px 0; }
+.scard { position: sticky; top: 12px; margin: 0 auto 24px; max-width: 1240px; border-radius: 34px; background: #fff; box-shadow: 0 -14px 40px rgba(18, 18, 22, 0.08); transform-origin: 50% 0; will-change: transform; }
+.scard > .section { padding-block: 34px 30px; background: transparent !important; }
+.scard > .section > .wrap { padding-inline: 20px; }
+@media (min-width: 861px) { .scard > .section { padding-block: 56px 48px; } .scard > .section > .wrap { padding-inline: 48px; } }
+/* blocks still drawn by Sections.astro inside a card (prices) take the new heading: no small label, the big wide title */
+.scard .section-head .eyebrow { display: none; }
+.scard .section h2 { font-size: clamp(34px, 10vw, 60px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
+
+/* pages in the new look: the swaying palette lines (WaveLines.astro) are the background of the whole page, fixed to
+   the screen; everything else scrolls over them */
+.pagebg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+body:has(.pagebg) main > :not(.pagebg), body:has(.pagebg) .footer, body:has(.pagebg) footer, body:has(.pagebg) .preview-banner { position: relative; z-index: 1; }
+/* no site header on these pages: the first screen carries the call and the messenger, the phone bar stays below */
+body:has(.pagebg) .header { display: none; }

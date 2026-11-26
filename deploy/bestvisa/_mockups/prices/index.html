@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Цены и услуги · три направления · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* Three directions for the «Цены и услуги» sheet, on the same real data, each in a phone frame:
+     A dark like the home page, B the services wall's cells, C a calm list. */
+  :root { --night:#121216; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:#0b0b0d; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 24px 80px; }
+  header { max-width:1300px; margin:0 auto 28px; }
+  header h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  header p { margin-top:8px; color:var(--mute); font-size:16px; max-width:46em; line-height:1.4; }
+  .grid { max-width:1300px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:28px; }
+  .v > h2 { font-size:22px; font-weight:800; letter-spacing:-.03em; }
+  .v > p { margin-top:6px; min-height:4.2em; color:var(--mute); font-size:14.5px; line-height:1.4; }
+  .ph { margin-top:12px; width:100%; max-width:375px; height:760px; border-radius:36px; overflow:hidden; position:relative; box-shadow:0 0 0 8px #1d1d22, 0 30px 60px rgba(0,0,0,.5); }
+  .scroll { position:absolute; inset:0; overflow-y:auto; scrollbar-width:none; }
+  .lbl { font:500 11px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; }
+
+  /* ---------- A · dark, like the home page ---------- */
+  .a { background:var(--night); color:var(--paper); }
+  .a .in { padding:26px 20px 40px; }
+  .a .top { display:flex; justify-content:space-between; align-items:center; }
+  .a h3 { font-size:30px; font-weight:800; letter-spacing:-.045em; }
+  .a .x { width:40px; height:40px; border-radius:50%; background:#1f1f26; display:grid; place-items:center; font-size:22px; }
+  .a .q { margin-top:16px; height:54px; border-radius:16px; background:#1f1f26; display:flex; align-items:center; gap:10px; padding:0 16px; color:#8a8a96; font-size:16px; }
+  .a .q svg { width:20px; height:20px; }
+  .a .seg { margin-top:14px; display:flex; padding:4px; border-radius:14px; background:#1b1b21; }
+  .a .seg b { flex:1; height:38px; display:grid; place-items:center; border-radius:10px; font-size:14px; font-weight:700; color:#8a8a96; }
+  .a .seg b.on { background:var(--paper); color:var(--ink); }
+  .a .grp { margin-top:24px; color:#6e6e7a; }
+  .a .row { display:flex; align-items:baseline; gap:10px; padding:15px 0; border-bottom:1px solid rgba(245,242,234,.08); }
+  .a .row b { font-size:18px; font-weight:700; }
+  .a .row i { margin-left:auto; font-style:normal; font-size:18px; font-weight:800; color:var(--sun); letter-spacing:-.02em; white-space:nowrap; }
+  .a .row small { display:block; margin-top:3px; font-size:13px; color:#7b7b86; }
+  .a .row i.ask { color:#7b7b86; font-weight:600; font-size:14px; }
+  .a .call { position:absolute; left:16px; right:16px; bottom:16px; height:56px; border-radius:18px; background:var(--call); color:#fff; display:flex; align-items:center; justify-content:center; gap:10px; font-size:17px; font-weight:800; box-shadow:0 10px 30px rgba(16,185,129,.3); }
+
+  /* ---------- B · the services wall's cells ---------- */
+  .b { background:#c8e86a; color:var(--ink); }
+  .b .in { padding:26px 16px 40px; }
+  .b .top { display:flex; justify-content:space-between; align-items:center; padding:0 4px; }
+  .b h3 { font-size:30px; font-weight:800; letter-spacing:-.045em; }
+  .b .x { width:40px; height:40px; border-radius:50%; border:2.5px solid var(--ink); display:grid; place-items:center; font-size:20px; font-weight:700; }
+  .b .q { margin-top:16px; height:54px; border-radius:27px; border:2.5px solid var(--ink); background:rgba(255,255,255,.55); display:flex; align-items:center; padding:0 18px; font-size:16px; color:#4a5a2a; }
+  .b .chips { margin-top:12px; display:flex; gap:0; flex-wrap:wrap; }
+  .b .chips b { height:40px; padding:0 16px; display:grid; place-items:center; border:2.5px solid var(--ink); border-radius:20px; margin:-1.25px; font-size:14px; font-weight:700; }
+  .b .chips b.on { background:var(--ink); color:#c8e86a; }
+  .b .grp { margin:22px 4px 10px; color:#3d4a1c; }
+  .b .cells { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+  .b .cell { margin:-1.25px; padding:14px 14px 12px; border:2.5px solid var(--ink); border-radius:22px; min-height:104px; display:flex; flex-direction:column; }
+  .b .cell b { font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .b .cell i { margin-top:auto; font-style:normal; font-size:19px; font-weight:800; letter-spacing:-.03em; }
+  .b .cell small { font-size:12px; font-weight:600; opacity:.65; }
+  .b .cell.hot { background:var(--ink); color:#c8e86a; }
+  .b .cell i.ask { font-size:13px; font-weight:700; opacity:.6; }
+
+  /* ---------- C · a calm list ---------- */
+  .c { background:#fff; color:var(--ink); }
+  .c .in { padding:26px 20px 40px; }
+  .c .top { display:flex; justify-content:space-between; align-items:center; }
+  .c h3 { font-size:30px; font-weight:800; letter-spacing:-.045em; }
+  .c .x { width:40px; height:40px; border-radius:50%; background:#f1f1f3; display:grid; place-items:center; font-size:22px; color:#555; }
+  .c .q { margin-top:16px; height:50px; border-radius:14px; background:#f1f1f3; display:flex; align-items:center; gap:10px; padding:0 14px; color:#8a8a96; font-size:16px; }
+  .c .q svg { width:18px; height:18px; }
+  .c .tabs { margin-top:16px; display:flex; gap:22px; border-bottom:1px solid #ececf0; }
+  .c .tabs b { padding:0 0 12px; font-size:15px; font-weight:700; color:#9a9aa6; }
+  .c .tabs b.on { color:var(--ink); box-shadow:inset 0 -2.5px 0 var(--ink); }
+  .c .grp { margin-top:22px; padding:0 2px 8px; color:#9a9aa6; }
+  .c .card { border-radius:18px; background:#f7f7f9; overflow:hidden; }
+  .c .row { display:flex; align-items:center; gap:12px; padding:13px 14px; border-bottom:1px solid #ececf0; }
+  .c .row:last-child { border-bottom:0; }
+  .c .ini { width:36px; height:36px; flex:none; border-radius:10px; display:grid; place-items:center; font-size:13px; font-weight:800; color:#fff; }
+  .c .row b { display:block; font-size:16.5px; font-weight:700; }
+  .c .row small { display:block; margin-top:2px; font-size:13px; color:#8a8a96; }
+  .c .row i { margin-left:auto; font-style:normal; font-size:16.5px; font-weight:800; white-space:nowrap; }
+  .c .row i.ask { color:#9a9aa6; font-weight:600; font-size:13.5px; }
+  .c .row::after { content:'›'; color:#c4c4cc; font-size:20px; margin-left:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>«Цены и услуги»: три направления</h1>
+  <p>Одни и те же данные, три разных подхода к цвету и интерфейсу. Каждая рамка прокручивается. Выберите направление (или что взять из каждого), и я переделаю шторку под него, на телефоне и десктопе.</p>
+</header>
+<main class="grid">
+  <section class="v"><h2>A · Тёмная, как главная</h2><p>Тот же тёмный фон, что у колец и отзывов. Цены жёлтым, остальное сдержанно. Переключатель разделов, большая зелёная кнопка звонка внизу. Никаких пастельных папок.</p><div class="ph a"><div class="scroll" data-a></div></div></section>
+  <section class="v"><h2>B · Ячейки сетки</h2><p>Продолжение сетки услуг: тот же цвет фона и тёмный контур. Каждая страна — ячейка с ценой и сроком, популярные залиты тёмным. Разделы — чипсы-ячейки.</p><div class="ph b"><div class="scroll" data-b></div></div></section>
+  <section class="v"><h2>C · Спокойный список</h2><p>Белый фон, как прайс в хорошем приложении: группы в карточках, цветная плашка с буквами страны, цена справа, срок под названием. Минимум декора, максимум читаемости.</p><div class="ph c"><div class="scroll" data-c></div></div></section>
+</main>
+<script>
+  const TOP = [['Япония', 'от 5 900 ₽', '5–6 рабочих дней'], ['Таиланд', 'от 30 000 ₽', 'от 2 дней'], ['Франция', 'от 9 900 ₽', '4–5 недель'], ['США', 'от 10 900 ₽', 'от 2–4 недель'], ['Испания', 'от 9 900 ₽', '4–5 недель'], ['Германия', 'от 9 900 ₽', '3–4 недели']];
+  const SCH = [['Италия', 'от 9 900 ₽', '4–5 недель'], ['Венгрия', 'от 9 900 ₽', '2–3 недели'], ['Болгария', 'от 9 900 ₽', '4–6 недель'], ['Кипр', 'от 9 900 ₽', '2–3 недели'], ['Греция', 'от 9 900 ₽', '3–4 недели'], ['Швейцария', '', ''], ['Португалия', '', ''], ['Польша', '', ''], ['Австрия', '', ''], ['Чехия', '', '']];
+  const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+  const PHONE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+  // A
+  const rowA = ([n, p, t]) => `<div class="row"><div><b>${n}</b>${t ? `<small>${t}</small>` : ''}</div>${p ? `<i>${p}</i>` : '<i class="ask">цена по телефону</i>'}</div>`;
+  document.querySelector('[data-a]').innerHTML = `<div class="in"><div class="top"><h3>Цены и услуги</h3><span class="x">×</span></div>
+    <div class="q">${SEARCH}Куда едете?</div>
+    <div class="seg"><b class="on">Визы</b><b>Паспорта</b><b>Другое</b><b>О нас</b></div>
+    <p class="lbl grp">Чаще всего</p>${TOP.map(rowA).join('')}<p class="lbl grp">Шенген</p>${SCH.map(rowA).join('')}<div style="height:70px"></div></div>
+    <a class="call">${PHONE}Позвонить и уточнить</a>`;
+  // B
+  const cellB = ([n, p, t], hot) => `<div class="cell ${hot ? 'hot' : ''}"><b>${n}</b>${p ? `<i>${p}</i><small>${t}</small>` : '<i class="ask">цена по телефону</i>'}</div>`;
+  document.querySelector('[data-b]').innerHTML = `<div class="in"><div class="top"><h3>Цены и услуги</h3><span class="x">×</span></div>
+    <div class="q">Куда едете? Например, Испания</div>
+    <div class="chips"><b class="on">Визы</b><b>Загранпаспорт</b><b>Другие услуги</b><b>О нас</b></div>
+    <p class="lbl grp">Чаще всего</p><div class="cells">${TOP.map((r, i) => cellB(r, i < 2)).join('')}</div>
+    <p class="lbl grp">Шенген</p><div class="cells">${SCH.map((r) => cellB(r)).join('')}</div></div>`;
+  // C
+  const COL = ['#ff7a55', '#3a36e0', '#10b981', '#b06cff', '#ff9a4d', '#0584ff', '#df48a8', '#2ed158'];
+  const rowC = ([n, p, t], i) => `<div class="row"><span class="ini" style="background:${COL[i % COL.length]}">${n.slice(0, 2).toUpperCase()}</span><div><b>${n}</b>${t ? `<small>${t}</small>` : '<small>срок назовём по телефону</small>'}</div>${p ? `<i>${p}</i>` : '<i class="ask">по телефону</i>'}</div>`;
+  document.querySelector('[data-c]').innerHTML = `<div class="in"><div class="top"><h3>Цены и услуги</h3><span class="x">×</span></div>
+    <div class="q">${SEARCH}Куда едете? Например, Испания</div>
+    <div class="tabs"><b class="on">Визы</b><b>Загранпаспорта</b><b>Другие</b><b>О нас</b></div>
+    <p class="lbl grp">Чаще всего</p><div class="card">${TOP.map(rowC).join('')}</div>
+    <p class="lbl grp">Шенген</p><div class="card">${SCH.map((r, i) => rowC(r, i + 3)).join('')}</div></div>`;
+</script>
+</body>
+</html>

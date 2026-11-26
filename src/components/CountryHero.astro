@@ -1,0 +1,125 @@
+---
+// First screen of a country page in the new look. Under the whole page lie the swaying palette lines (WaveLines.astro,
+// laid by ServicePage.astro; the rings stay on the home page only). Over them, inset from the screen edges, lies a
+// white sheet with the content: the logo on top; the country's photos scattered around and gently floating, some in
+// stacks (cut by the sheet's edges); in the middle the H1, one line on what we do, price and term as plain text.
+// No buttons on it (owner's request): the call is in the site's phone bar. (Layout after annakurilets.com on phones.)
+// Then the page's own lead line, its words lighting up as you scroll.
+import Logo from './Logo.astro';
+
+interface Props {
+  h1: string;
+  photo: string;
+  photoAlt: string;
+  photos?: { src: string; alt: string }[];
+  price?: string;
+  term?: string;
+  lead?: string;
+  crumbs: { name: string; href: string }[];
+}
+const { h1, photo, photoAlt, photos = [], price, term, lead, crumbs } = Astro.props;
+const words = (lead || '').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean);
+// the main photo first (the plane flies into it), then the page's other photos; seven places around the text,
+// some of them overlapping in stacks
+const shots = [{ src: photo, alt: photoAlt }, ...photos].slice(0, 7);
+---
+
+<section class="chero">
+  <div class="chero__sheet">
+    <div class="chero__top">
+      <a class="chero__logo" href="/" aria-label="BestVisa, на главную"><Logo /></a>
+    </div>
+
+    <div class="chero__mid">
+      {shots.map((s, i) => (
+        <figure class="chero__shot" data-i={i} data-plane-target={i === 0 ? '' : undefined}>
+          <img src={s.src} alt={s.alt} width="400" height="400" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+        </figure>
+      ))}
+      <div class="chero__text">
+        <ol class="crumbs">
+          {crumbs.slice(0, -1).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        </ol>
+        <h1>{h1}</h1>
+        <p class="chero__sub">Анкета, документы, запись на&nbsp;подачу: всё сделаем за&nbsp;вас.</p>
+        {(price || term) && <p class="chero__facts">{[price, term].filter(Boolean).join(' · ')}</p>}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{words.length > 0 && (
+  <section class="lit-lead" id="lead">
+    <p data-lit>{words.map((w) => <span class="w">{w} </span>)}</p>
+  </section>
+)}
+
+<script is:inline>
+  // the lead line lights up word by word while it crosses the screen
+  (() => {
+    const p = document.querySelector('.lit-lead [data-lit]');
+    if (!p) return;
+    const words = [...p.querySelectorAll('.w')];
+    let busy = false;
+    const draw = () => {
+      busy = false;
+      const r = p.getBoundingClientRect();
+      const k = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.3)));
+      const n = Math.round(k * words.length);
+      words.forEach((w, j) => w.classList.toggle('on', j < n));
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    draw();
+  })();
+</script>
+
+<style>
+  /* the sheet: white, inset from the screen so the lines show around it */
+  .chero { padding: calc(14px + env(safe-area-inset-top)) 14px 14px; }
+  .chero__sheet { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 28px - env(safe-area-inset-top)); max-width: 1240px; margin: 0 auto; border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(18, 18, 22, 0.12); overflow: hidden; }
+  .chero__top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 0; }
+  .chero__logo { color: #121216; text-decoration: none; font-size: 22px; }
+
+  /* the middle: photos scattered around the text, cut by the sheet's edges */
+  .chero__mid { position: relative; flex: 1; display: grid; place-items: center; padding: 150px 22px 150px; }
+  .chero__shot { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 10px 28px rgba(18, 18, 22, 0.16); animation: ch-float 7s ease-in-out infinite; }
+  .chero__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* top right: the Eiffel tower with the Louvre over it; top left: Provence over Mont-Saint-Michel;
+     bottom left: the bridge; bottom right: the bakery over Nice */
+  .chero__shot[data-i='0'] { right: 3%; top: 0; width: 29%; aspect-ratio: 4 / 5; rotate: 4deg; z-index: 0; }
+  .chero__shot[data-i='1'] { right: 18%; top: 12%; width: 30%; aspect-ratio: 1; rotate: -3deg; z-index: 1; animation-delay: -3s; }
+  .chero__shot[data-i='2'] { left: 5%; top: 8%; width: 29%; aspect-ratio: 1; rotate: -4deg; z-index: 1; animation-delay: -2s; }
+  .chero__shot[data-i='3'] { left: -8%; top: 15%; width: 25%; aspect-ratio: 3 / 4; rotate: 3deg; z-index: 0; animation-delay: -5s; }
+  .chero__shot[data-i='4'] { left: -5%; bottom: 11%; width: 33%; aspect-ratio: 4 / 3; rotate: -2deg; animation-delay: -1s; }
+  .chero__shot[data-i='5'] { right: -6%; bottom: 13%; width: 29%; aspect-ratio: 1; rotate: 5deg; z-index: 0; animation-delay: -4s; }
+  .chero__shot[data-i='6'] { right: 19%; bottom: 3%; width: 33%; aspect-ratio: 4 / 3; rotate: -3deg; z-index: 1; animation-delay: -6s; }
+  @keyframes ch-float { 50% { translate: 0 -8px; } }
+  @media (prefers-reduced-motion: reduce) { .chero__shot { animation: none; } }
+
+  .chero__text { position: relative; z-index: 2; max-width: 560px; text-align: center; }
+  .chero .crumbs { justify-content: center; margin: 0 0 10px; font-size: 13px; }
+  .chero h1 { margin: 0; font-size: clamp(34px, 10vw, 64px); line-height: 0.98; font-weight: 800; letter-spacing: -0.04em; color: #121216; }
+  .chero__sub { margin: 14px auto 0; max-width: 24em; font-size: 16px; line-height: 1.4; color: #3f3f48; }
+  .chero__facts { margin: 14px 0 0; font-size: 17px; font-weight: 700; color: #121216; }
+
+  .lit-lead { padding: 56px 20px 40px; }
+  .lit-lead p { margin: 0; max-width: 760px; font-size: clamp(26px, 7.4vw, 44px); line-height: 1.12; font-weight: 800; letter-spacing: -0.035em; }
+  .lit-lead .w { color: #c9c3b6; transition: color 0.25s; }
+  .lit-lead .w.on { color: #121216; }
+
+  @media (min-width: 861px) {
+    .chero { padding: 24px 32px; }
+    .chero__sheet { min-height: calc(100vh - 48px); }
+    .chero__top { padding: 28px 36px 0; }
+    .chero__mid { padding: 120px 25% 120px; }
+    .chero__shot[data-i='0'] { right: 6%; top: 4%; width: 15%; }
+    .chero__shot[data-i='1'] { right: 15%; top: 16%; width: 15%; }
+    .chero__shot[data-i='2'] { left: 8%; top: 8%; width: 15%; }
+    .chero__shot[data-i='3'] { left: 2%; top: 18%; width: 12%; }
+    .chero__shot[data-i='4'] { left: 4%; bottom: 10%; width: 17%; }
+    .chero__shot[data-i='5'] { right: 3%; bottom: 14%; width: 14%; }
+    .chero__shot[data-i='6'] { right: 13%; bottom: 4%; width: 16%; }
+    .lit-lead { max-width: 1240px; margin: 0 auto; padding: 72px 32px 56px; }
+  }
+</style>

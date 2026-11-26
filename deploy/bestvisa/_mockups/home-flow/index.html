@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Сценарий главной · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121216; --muted:#6b6b75; --paper:#f5f2ea; --paper-2:#ebe6da; --card:#fff;
+  --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y proximity}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--paper-2);color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{max-width:430px;margin:0 auto;position:relative;background:var(--paper-2)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+
+/* mockup-only switch: first / repeat visit */
+.mode{position:absolute;left:8px;top:8px;z-index:50;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.mode u{cursor:pointer}
+
+/* 1. incoming call */
+.call{position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:56px 26px 40px;background:#0b0e14;color:#fff;text-align:center;scroll-snap-align:start;overflow:hidden}
+.call__who p{margin-top:10px;font-size:22px;font-weight:600}
+.call__who small{display:block;margin-top:4px;font-size:14px;color:#94a3b8}
+.call__ava{width:88px;height:88px;margin:18px auto 0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px rgba(16,185,129,.18)}
+.call__ava img{width:100%;height:100%;object-fit:cover}
+.call__logo{font-weight:800;font-stretch:130%;letter-spacing:-.02em;font-size:18px}
+.call__line{max-width:320px;font-size:22px;line-height:1.3;font-weight:600}
+.call__acts{display:flex;justify-content:space-around;width:100%}
+.call__btn{display:grid;justify-items:center;gap:10px;font-size:14px;color:#cbd5e1;text-decoration:none}
+.call__round{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14)}
+.call__round--go{background:var(--call);animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 14px rgba(16,185,129,.18)}}
+.call__round svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.call__swipe{position:absolute;bottom:8px;left:0;right:0;font-size:12px;color:#64748b}
+
+/* 2–4. rings story: a tall track, the stage sticks */
+.story{position:relative;height:400svh;background:#111}
+.story__snap{position:absolute;left:0;right:0;height:100svh;scroll-snap-align:start}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}
+.stage > svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;will-change:transform}
+.stage__veil{position:absolute;inset:0;background:rgba(17,17,17,0);transition:background .5s}
+.say{position:absolute;inset:0;display:grid;place-items:center;padding:0 24px;text-align:center;pointer-events:none}
+.say > *{grid-area:1/1;transition:opacity .6s,transform .6s,filter .6s}
+.say .off{opacity:0;transform:scale(.86);filter:blur(6px)}
+.say__brand{font-size:min(86px,17vw);line-height:1;font-weight:800;font-stretch:151%;letter-spacing:-.045em;color:#f5f2ea}
+.say__sub{margin:10px auto 0;max-width:13em;font-size:min(26px,5.2vw);line-height:1.15;font-weight:600;letter-spacing:-.02em;color:#77777f}
+.say__msg{max-width:9em;font-size:min(40px,10.6vw);line-height:1.04;font-weight:800;font-stretch:151%;letter-spacing:-.04em;color:#f5f2ea}
+.say__msg em{display:block;font-style:normal;color:#6b6b78}
+.hint{position:absolute;left:0;right:0;bottom:28px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f5f2ea;transition:opacity .4s}
+.hint svg{width:22px;height:22px;fill:none;stroke:#f5f2ea;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(6px)}}
+.skip{position:absolute;right:12px;top:12px;z-index:3;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:14px;font-weight:700;transition:opacity .4s}
+.dots{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:6px}
+.dots[hidden]{display:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .3s,width .3s}
+.dots i.on{width:18px;border-radius:3px;background:#fff}
+
+
+/* cards: the first one slides up over the still pinned rings (the last screen of the story track) */
+.cards{position:relative;z-index:2;margin-top:-100svh;padding:12px 0 120px}
+.card{position:sticky;top:10px;margin:0 10px 14px;padding:30px 22px 28px;border-radius:34px;background:var(--card);box-shadow:0 -6px 30px rgba(0,0,0,.06);scroll-margin-top:10px}
+.tag{display:inline-block;margin-bottom:14px;padding:5px 11px;border-radius:999px;background:var(--paper);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+h2.t{font-size:clamp(32px,9.2vw,44px);line-height:.95;font-weight:800;font-stretch:151%;letter-spacing:-.045em}
+.pills{display:grid;gap:8px;margin-top:22px}
+.pill{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;color:#fff;text-decoration:none}
+.pill img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+.pill b{display:block;font-size:clamp(16px,5vw,20px);font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1.05}
+.pill small{display:block;margin-top:3px;font-size:13px;opacity:.85}
+.pill strong{font-size:15px;font-weight:800;white-space:nowrap}
+.t0{background:linear-gradient(120deg,var(--plane),var(--sky))}
+.t1{background:linear-gradient(120deg,#b06cff,var(--sky))}
+.t2{background:linear-gradient(120deg,#e0619a,var(--fold))}
+.t3{background:linear-gradient(120deg,var(--fold),var(--sun));color:#1a1206}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips a{padding:9px 14px;border-radius:999px;background:var(--paper);font-size:15px;font-weight:600;text-decoration:none}
+.all{display:inline-block;margin-top:16px;font-weight:800;color:var(--plane);text-decoration:none}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.fact{padding:16px 16px 14px;border-radius:24px;background:var(--paper)}
+.fact b{display:block;font-size:34px;line-height:1;font-weight:800;font-stretch:151%;letter-spacing:-.04em}
+.fact span{display:block;margin-top:6px;font-size:13px;line-height:1.3;font-weight:600;color:var(--muted)}
+.fact--wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-decoration:none;background:linear-gradient(110deg,var(--plane),var(--sky));color:#fff}
+.fact--wide b{font-size:44px}
+.fact--wide span{margin:0;font-size:15px;color:rgba(255,255,255,.85)}
+.fact--wide em{font-style:normal;color:var(--sun);letter-spacing:.06em}
+.rows{display:grid;gap:10px;margin:18px -22px 0;overflow:hidden}
+.row{display:flex;gap:10px;width:max-content;animation:ride 40s linear infinite}
+.row:nth-child(2){animation-direction:reverse;animation-duration:46s}
+@keyframes ride{to{transform:translateX(-50%)}}
+.q{flex:none;width:260px;padding:14px 16px;border-radius:26px;color:#fff;font-size:14px;line-height:1.35}
+.q b{display:block;margin-bottom:6px;font-size:13px}
+.q b i{font-style:normal;color:var(--sun);margin-left:6px}
+.q.t3 b i{color:#1a1206}
+.office{position:relative;margin-top:18px;border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:#ccc}
+.office img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+.office__door{position:absolute;left:54.5%;top:69.4%;translate:-50% -100%;padding:8px 12px;border-radius:14px;background:#fff;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.office__door::after{content:'';position:absolute;left:50%;bottom:-6px;translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.office__door small{display:block;font-weight:600;color:var(--muted)}
+.office__info{margin-top:10px;padding:16px 18px;border-radius:22px;background:var(--paper)}
+.office__info b{display:block;font-size:17px;font-weight:800}
+.office__info p{margin-top:4px;font-size:14px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:12px;border-radius:999px;font-size:17px;font-weight:700;text-decoration:none}
+.btn--ink{background:var(--ink);color:#fff}
+.btn--call{min-height:64px;background:var(--call);color:#fff;font-size:20px}
+.card--contact{background:var(--ink);color:#fff}
+.card--contact .tag{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.phone-num{display:block;margin-top:22px;white-space:nowrap;font-size:clamp(24px,7.6vw,34px);font-weight:800;font-stretch:112%;letter-spacing:-.03em;text-decoration:none}
+.msg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.msg a{display:grid;place-items:center;min-height:54px;border-radius:20px;background:rgba(255,255,255,.1);font-weight:700;font-size:15px;text-decoration:none}
+.hours{margin-top:18px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.65)}
+
+/* the green bar, everywhere after the call screen */
+.mbar{position:fixed;left:50%;bottom:0;z-index:40;width:min(100%,430px);translate:-50% 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;background:linear-gradient(transparent,rgba(17,17,17,.25));transition:transform .35s}
+.mbar.off{transform:translateY(110%)}
+.mbar a{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:var(--call);color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(16,185,129,.35)}
+.mbar a + a{flex:0 0 auto;padding:0 18px;background:var(--paper);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+</style>
+</head><body>
+<div class="mode" data-mode></div>
+
+<div class="app">
+
+  <!-- 1. Звонок -->
+  <section class="call" id="call">
+    <div class="call__who">
+      <div class="call__logo">BestVisa</div>
+      <div class="call__ava"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&q=80&auto=format&fit=crop&crop=faces" alt=""></div>
+      <p>Визовый эксперт</p>
+      <small>BestVisa · с 2013 года</small>
+    </div>
+    <p class="call__line">Здравствуйте. Если вылет скоро, а&nbsp;в&nbsp;справках хаос, не&nbsp;переживайте.</p>
+    <div class="call__acts">
+      <button class="call__btn" type="button" data-skip>
+        <span class="call__round"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>Почитать сайт
+      </button>
+      <a class="call__btn" href="tel:+74950859997">
+        <span class="call__round call__round--go"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>Позвонить сейчас
+      </a>
+    </div>
+    <p class="call__swipe">или листайте вниз</p>
+  </section>
+
+  <!-- 2–4. Кольца → сообщения → развилка -->
+  <section class="story" id="story" data-story>
+    <div class="story__snap" style="top:0"></div>
+    <div class="story__snap" style="top:100svh"></div>
+    <div class="story__snap" style="top:300svh"></div>
+    <div class="stage">
+      <svg viewBox="-625 -833.5 1250 1667" preserveAspectRatio="xMidYMid slice" data-rings aria-hidden="true"></svg>
+      <div class="stage__veil" data-veil></div>
+      <div class="say" data-say>
+        <div data-line><p class="say__brand">BestVisa</p><p class="say__sub">Визы и&nbsp;загранпаспорта с&nbsp;2013 года</p></div>
+        <p class="say__msg off" data-line><em>Справки</em> бесконечные.</p>
+        <p class="say__msg off" data-line><em>Консульства</em> строгие.</p>
+        <p class="say__msg off" data-line><em>Анкеты</em> на&nbsp;чужом языке.</p>
+      </div>
+      <p class="hint" data-hint>Листайте дальше<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></p>
+    </div>
+  </section>
+
+  <!-- Карточки -->
+  <div class="cards" id="cards">
+    <section class="card" id="prices">
+      <span class="tag">Цены и сроки</span>
+      <h2 class="t">Что нужно оформить?</h2>
+      <div class="pills">
+        <a class="pill t0" href="/uslugi/shengenskaya-zona/"><img src="/media/cities/paris.jpg" alt=""><span><b>Шенген</b><small>4–5 недель</small></span><strong>от 9&nbsp;900&nbsp;₽</strong></a>
+        <a class="pill t1" href="/uslugi/viza-v-yaponiyu/"><img src="/media/cities/tokyo.jpg" alt=""><span><b>Япония</b><small>5–6 рабочих дней</small></span><strong>от 5&nbsp;900&nbsp;₽</strong></a>
+        <a class="pill t2" href="/uslugi/viza-v-ssha/"><img src="/media/cities/new-york.jpg" alt=""><span><b>США</b><small>от 2–4 недель</small></span><strong>от 10&nbsp;900&nbsp;₽</strong></a>
+        <a class="pill t3" href="/uslugi/poluchit-zagranpasport-v-moskve/"><img src="/media/cities/passport.jpg" alt=""><span><b>Загран&shy;паспорт</b><small>+ госпошлина</small></span><strong>от 16&nbsp;000&nbsp;₽</strong></a>
+      </div>
+      <div class="chips">
+        <a href="/uslugi/viza-vo-francziyu/">Франция</a><a href="/uslugi/viza-v-ispaniyu/">Испания</a><a href="/uslugi/viza-v-italiyu/">Италия</a><a href="/uslugi/viza-v-greciyu/">Греция</a><a href="/uslugi/viza-v-britaniyu/">Великобритания</a><a href="/uslugi/viza-v-kitay/">Китай</a><a href="/uslugi/viza-v-kanadu/">Канада</a><a href="/uslugi/ekspress-zagranpasport/">Срочный загранпаспорт</a>
+      </div>
+      <a class="all" href="/uslugi/oformlenie-viz/">Все страны и&nbsp;услуги →</a>
+    </section>
+
+    <section class="card" id="trust">
+      <span class="tag">Проверить нас</span>
+      <h2 class="t">Мы&nbsp;настоящие. Вот&nbsp;как это&nbsp;проверить</h2>
+      <div class="facts">
+        <a class="fact fact--wide" href="https://yandex.ru/maps/org/42347843733/reviews" target="_blank" rel="noopener"><b>5,0</b><span><em>★★★★★</em><br>132 отзыва на&nbsp;Яндекс Картах →</span></a>
+        <div class="fact"><b>2013</b><span>работаем с&nbsp;этого года</span></div>
+        <div class="fact"><b>21&nbsp;623</b><span>клиента уже получили визу или паспорт</span></div>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="q t0"><b>Александр<i>★★★★★</i></b>Виза в&nbsp;Новую Зеландию одобрена! … Однозначно рекомендую Владимира и&nbsp;агентство!</div>
+          <div class="q t2"><b>Анастасия Г.<i>★★★★★</i></b>Срочно нужен был загран. Сделали все быстро, точно в&nbsp;срок.</div>
+          <div class="q t1"><b>Александр Осипов<i>★★★★★</i></b>Визу для Тайланда помогли оформить во&nbsp;время. Всегда на&nbsp;связи.</div>
+          <div class="q t0"><b>Александр<i>★★★★★</i></b>Виза в&nbsp;Новую Зеландию одобрена! … Однозначно рекомендую Владимира и&nbsp;агентство!</div>
+          <div class="q t2"><b>Анастасия Г.<i>★★★★★</i></b>Срочно нужен был загран. Сделали все быстро, точно в&nbsp;срок.</div>
+          <div class="q t1"><b>Александр Осипов<i>★★★★★</i></b>Визу для Тайланда помогли оформить во&nbsp;время. Всегда на&nbsp;связи.</div>
+        </div>
+        <div class="row">
+          <div class="q t3"><b>Advocate Moscow<i>★★★★★</i></b>Через 11&nbsp;дней у&nbsp;меня в&nbsp;руках паспорт! Быстро, четко и&nbsp;по&nbsp;делу.</div>
+          <div class="q t1"><b>Ирина Кремлева<i>★★★★★</i></b>Компания помогла нам сделать второй паспорт для визы в&nbsp;Китай. Все очень четко, быстро, удобно.</div>
+          <div class="q t2"><b>Татьяна Калетина<i>★★★★★</i></b>Сделали все очень быстро! … через 5&nbsp;раб дней паспорт на&nbsp;руках.</div>
+          <div class="q t3"><b>Advocate Moscow<i>★★★★★</i></b>Через 11&nbsp;дней у&nbsp;меня в&nbsp;руках паспорт! Быстро, четко и&nbsp;по&nbsp;делу.</div>
+          <div class="q t1"><b>Ирина Кремлева<i>★★★★★</i></b>Компания помогла нам сделать второй паспорт для визы в&nbsp;Китай. Все очень четко, быстро, удобно.</div>
+          <div class="q t2"><b>Татьяна Калетина<i>★★★★★</i></b>Сделали все очень быстро! … через 5&nbsp;раб дней паспорт на&nbsp;руках.</div>
+        </div>
+      </div>
+      <div class="office">
+        <img src="/shared/assets/images/office-facade.jpg" alt="Вход в бизнес-центр на Тверской, 20/1">
+        <div class="office__door">Вход здесь<small>бизнес-центр, офис 427</small></div>
+      </div>
+      <div class="office__info">
+          <b>Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</b>
+          <p>м. Тверская, Пушкинская, Чеховская</p>
+          <a class="btn btn--ink" href="https://yandex.ru/maps/org/42347843733" target="_blank" rel="noopener">Построить маршрут</a>
+      </div>
+    </section>
+
+    <section class="card card--contact" id="contact">
+      <span class="tag">Связаться</span>
+      <h2 class="t">Позвоните или напишите</h2>
+      <a class="phone-num" href="tel:+74950859997">+7 (495) 085-99-97</a>
+      <a class="btn btn--call" href="tel:+74950859997">Позвонить</a>
+      <div class="msg"><a href="https://wa.me/79060122950">Ватсап</a><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://max.ru/id741514422991_bot">Макс</a></div>
+      <p class="hours">С&nbsp;10:00 до&nbsp;18:00 по&nbsp;Москве.<br>Неудобно говорить? <a href="#zayavka">Оставьте телефон, позвоним сами</a></p>
+    </section>
+  </div>
+</div>
+
+<nav class="mbar off" data-mbar><a href="tel:+74950859997">Позвонить</a><a href="https://wa.me/79060122950">Ватсап</a></nav>
+
+<script>
+(() => {
+  // ---- first or repeat visit (mockup: the switch top left; on the site: remembered on the phone for 30 days, ?intro resets)
+  const KEY = 'bv_seen_intro';
+  const get = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+  const set = (v) => { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} };
+  if (new URLSearchParams(location.search).has('intro')) set(false);
+  const repeat = get();
+  const mode = document.querySelector('[data-mode]');
+  mode.innerHTML = `Макет · ${repeat ? 'повторный визит' : 'первый визит'} · <u>${repeat ? 'сбросить' : 'как повторный'}</u>`;
+  mode.querySelector('u').onclick = () => { set(!repeat); location.href = location.pathname; };
+
+  const story = document.querySelector('[data-story]');
+  const cards = document.getElementById('cards');
+  const lines = [...story.querySelectorAll('[data-line]')];
+  const say = story.querySelector('[data-say]');
+  const hint = story.querySelector('[data-hint]');
+  const veil = story.querySelector('[data-veil]');
+  const svg = story.querySelector('[data-rings]');
+  const mbar = document.querySelector('[data-mbar]');
+
+  // repeat visit: no rings story at all, a swipe from the call goes straight to the cards
+  if (repeat) { story.hidden = true; cards.style.marginTop = '0'; }
+
+  // ---- "Почитать сайт": glide straight to the cards
+  const glide = (el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 10, behavior: 'smooth' });
+  document.querySelectorAll('[data-skip]').forEach((b) => b.onclick = () => glide(cards));
+
+  // ---- the rings: stryds hero Lottie, same as Rings.astro on the site
+  const NS = 'http://www.w3.org/2000/svg';
+  const GRADS = [['#10b981','#22c3a0','#3ec9d6'],['#3a36e0','#4f7cec','#3ec9d6'],['#b06cff','#9672ff','#7b78ff'],['#b06cff','#e0619a','#ff5a5f'],['#ffc145','#ff9a4d','#ff6a4d'],['#10b981','#8fcf5a','#ffc145']];
+  const CITIES = ['paris','tokyo','new-york','bangkok','rome','london','barcelona','santorini','alps'].map((c) => `/media/cities/${c}.jpg`);
+  const POOL = 9, C = 2 * Math.PI * 536;
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+  const defs = el('defs', {}, svg);
+  const clip = el('clipPath', { id: 'face' }, defs); el('circle', { r: 58.5 }, clip);
+  const units = [];
+  for (let i = 0; i < POOL; i++) {
+    const g = el('linearGradient', { id: 'g' + i, gradientUnits: 'userSpaceOnUse', x1: -315, y1: -484, x2: 412, y2: 405 }, defs);
+    const stops = [0, 0.5, 1].map((o) => el('stop', { offset: o }, g));
+    const u = el('g', { style: 'display:none' }, svg);
+    const line = el('circle', { r: 536.5, fill: 'none', 'stroke-width': 149 }, u);
+    el('circle', { r: 462, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+    el('circle', { r: 611, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+    const arc = el('circle', { r: 536, fill: 'none', stroke: `url(#g${i})`, 'stroke-width': 149.6, 'stroke-linecap': 'round', transform: 'rotate(-90)' }, u);
+    const ph = el('g', { transform: 'translate(0 -535)' }, u);
+    el('circle', { r: 58.5, fill: '#111' }, ph);
+    const photo = el('image', { x: -58.5, y: -58.5, width: 117, height: 117, 'clip-path': 'url(#face)', preserveAspectRatio: 'xMidYMid slice' }, ph);
+    units.push({ g: u, arc, line, photo, stops, n: null });
+  }
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const mod = (a, b) => ((a % b) + b) % b;
+  const bezier = (x1, y1, x2, y2) => (x) => { let t = x; for (let k = 0; k < 8; k++) { const cx = 3*x1*t*(1-t)**2 + 3*x2*t*t*(1-t) + t**3 - x; const d = 3*x1*(1-t)**2 + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(cx) < 1e-5 || d === 0) break; t = clamp(t - cx/d); } return 3*y1*t*(1-t)**2 + 3*y2*t*t*(1-t) + t**3; };
+  const trimEase = bezier(.305, 0, 0, 1), softEase = bezier(.333, 0, .667, 1);
+  const mix = (a, b, t) => Math.round(a + (b - a) * t);
+  const rings = () => {
+    const f = performance.now() / (1000 / 60), nNow = Math.floor(f / 70);
+    for (let n = nNow - POOL + 1; n <= nNow; n++) {
+      const u = units[mod(n, POOL)], age = f - 70 * n;
+      if (age > 604) { u.g.style.display = 'none'; continue; }
+      if (u.n !== n) { u.n = n; GRADS[mod(n, 6)].forEach((c, j) => u.stops[j].setAttribute('stop-color', c)); u.photo.setAttribute('href', CITIES[mod(n, 9)]); }
+      u.g.style.display = '';
+      u.g.setAttribute('transform', `scale(${((60 + 189 * age / 604) / 100).toFixed(4)})`);
+      u.g.style.opacity = softEase(clamp(age / 44)).toFixed(3);
+      u.arc.setAttribute('stroke-dasharray', `${((0.11826 + 0.88174 * trimEase(clamp(age / 450))) * C).toFixed(1)} ${C.toFixed(1)}`);
+      const w = softEase(clamp(age / 269));
+      u.line.setAttribute('stroke', `rgb(${mix(16, 34, w)},${mix(16, 34, w)},${mix(16, 34, w)})`);
+    }
+    for (let n = nNow; n > nNow - POOL; n--) svg.appendChild(units[mod(n, POOL)].g);
+  };
+
+  // ---- the story (scroll in screens, v): 0 BestVisa; from 0.5 the rings come closer and the messages run by
+  // themselves; from 2 the first card slides up over the rings, which go back and darken under it
+  const MSG_MS = 2600;
+  let step = -1, stepAt = 0, sawMsgs = false;
+  const frame = () => {
+    rings();
+    if (repeat) { mbar.classList.toggle('off', cards.getBoundingClientRect().top > innerHeight * 0.6); requestAnimationFrame(frame); return; }
+    const v = Math.max(0, -story.getBoundingClientRect().top / innerHeight);
+    const s = v < 0.5 ? 0 : 1;
+    if (s !== step) { step = s; stepAt = performance.now(); }
+    const since = performance.now() - stepAt;
+    let on = step === 0 ? 0 : 1 + Math.min(2, Math.floor(since / MSG_MS));
+    lines.forEach((l, i) => l.classList.toggle('off', i !== on));
+    const k = clamp(v - 2); // how far the first card has come up
+    if (step === 1 && since > MSG_MS * 2 + 1600) sawMsgs = true;
+    // the zoom: the swipe is felt as flying into the rings; under the card they go back and darken
+    const zoom = 1.15 + 0.45 * softEase(clamp(v)) - 0.45 * k;
+    svg.style.transform = `scale(${zoom.toFixed(3)})`;
+    veil.style.background = `rgba(17,17,17,${(0.7 * k).toFixed(3)})`;
+    say.style.opacity = (1 - k).toFixed(3);
+    // "keep scrolling": on BestVisa, and again once the last message has been read
+    hint.style.opacity = (step === 0 || (step === 1 && since > MSG_MS * 2 + 1600)) && k === 0 ? 1 : 0;
+    // the green bar comes with the first card
+    mbar.classList.toggle('off', cards.getBoundingClientRect().top > innerHeight * 0.6);
+    if (sawMsgs && k > 0.9) set(true); // the whole story seen: the next visit starts with the cards
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  // a card taller than the screen sticks only once its bottom is in view (as CardStack.astro on the site)
+  const place = () => document.querySelectorAll('.card').forEach((c, i) => { c.style.top = Math.min(10 + i * 8, innerHeight - c.offsetHeight - 84) + 'px'; });
+  addEventListener('load', place); addEventListener('resize', place); place();
+})();
+</script>
+</body></html>

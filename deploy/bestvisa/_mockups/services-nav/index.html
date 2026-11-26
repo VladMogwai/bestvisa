@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Переход по услугам · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#121216; --muted:#8a8478; --paper:#efebe2; --line:#d9d3c6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:var(--paper); color:var(--ink); overflow:hidden; -webkit-font-smoothing:antialiased; touch-action:pan-y; }
+  .mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+
+  .app { position:fixed; inset:0; display:grid; grid-template-rows:auto 1fr auto; }
+
+  /* top: the ribbon of service names, the current one in the middle (no menu above it) */
+  .ribbon { position:relative; height:64px; overflow:hidden; border-bottom:1px solid var(--line); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+  .track { position:absolute; left:0; top:0; height:100%; display:flex; align-items:center; gap:28px; white-space:nowrap; transition:transform .7s cubic-bezier(.65,0,.2,1); }
+  .name { font-size:30px; line-height:1; font-weight:300; font-stretch:75%; font-style:italic; letter-spacing:-.02em; color:var(--muted); cursor:pointer; transition:color .5s, font-stretch .5s, font-weight .5s; }
+  .name.on { color:var(--ink); font-weight:700; font-stretch:120%; font-style:normal; letter-spacing:-.035em; }
+  .name sup { font-size:10px; font-weight:400; font-style:normal; font-stretch:100%; margin-left:4px; vertical-align:super; color:var(--muted); }
+
+  /* middle: the "object" — a stack of the country's photos — and the facts */
+  .stage { position:relative; overflow:hidden; display:grid; place-items:center; }
+  .stack { position:relative; width:min(62vw,340px); aspect-ratio:4/5; }
+  .card { position:absolute; inset:0; border-radius:14px; overflow:hidden; background:#ddd; box-shadow:0 30px 60px rgba(18,18,22,.22); transition:transform .8s cubic-bezier(.65,0,.2,1), opacity .6s; }
+  .card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .card:nth-child(1) { transform:rotate(-7deg) translate(-14%,4%) scale(.86); }
+  .card:nth-child(2) { transform:rotate(6deg) translate(13%,-3%) scale(.9); }
+  .card:nth-child(3) { transform:rotate(-1deg); }
+  /* leaving to one side / coming in from the other */
+  .stack.out-l .card { transform:translateX(-140%) rotate(-18deg); opacity:0; }
+  .stack.out-r .card { transform:translateX(140%) rotate(18deg); opacity:0; }
+  .stack.in-l .card, .stack.in-r .card { transition:none; opacity:0; }
+  .stack.in-l .card { transform:translateX(-140%) rotate(-18deg); }
+  .stack.in-r .card { transform:translateX(140%) rotate(18deg); }
+
+  .facts { position:absolute; left:0; right:0; bottom:18px; display:flex; justify-content:center; gap:26px; transition:opacity .4s; }
+  .facts div { text-align:center; }
+  .facts small { display:block; color:var(--muted); }
+  .facts b { display:block; margin-top:4px; font-size:20px; font-weight:700; font-stretch:115%; letter-spacing:-.02em; }
+  .facts.fade { opacity:0; }
+
+  /* bottom: labels in brackets, as in the reference (not buttons) */
+  .foot { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+  .foot a { color:var(--ink); text-decoration:none; }
+  .foot .here { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .foot .go { display:flex; gap:16px; white-space:nowrap; }
+  .hint { position:absolute; top:12px; left:0; right:0; text-align:center; color:var(--muted); }
+
+  @media (min-width:861px) {
+    .ribbon { height:96px; }
+    .name { font-size:52px; }
+    .track { gap:44px; }
+    .stack { width:min(28vw,380px); }
+    .facts { bottom:32px; gap:48px; }
+    .facts b { font-size:24px; }
+    .foot { padding:16px 28px; }
+  }
+</style>
+</head><body>
+<div class="app">
+  <nav class="ribbon" aria-label="Услуги"><div class="track" data-track></div></nav>
+  <main class="stage" data-stage>
+    <p class="hint mono">свайп ← → · или нажмите на название</p>
+    <div class="stack" data-stack></div>
+    <div class="facts" data-facts></div>
+  </main>
+  <footer class="foot mono">
+    <a class="here" href="#" data-here>[+] Виза во Францию</a>
+    <span class="go"><a href="#" data-prices>Цены [+]</a><a href="#" data-more>Подробнее [+]</a></span>
+  </footer>
+</div>
+
+<script>
+  // services in order; prices and terms are the service pages' own figures
+  const S = [
+    { slug: 'viza-vo-francziyu', name: 'Франция', h1: 'Виза во Францию', price: 'от 9 900 ₽', term: '4-5 недель',
+      photos: ['/media/countries/france/provence.jpg', '/media/countries/france/louvre.jpg', '/media/countries/france.jpg'] },
+    { slug: 'viza-v-ispaniyu', name: 'Испания', h1: 'Виза в Испанию', price: 'от 9 900 ₽', term: '4-5 недель', photos: ['/media/cities/barcelona.jpg'] },
+    { slug: 'viza-v-italiyu', name: 'Италия', h1: 'Виза в Италию', price: 'от 9 900 ₽', term: '4-5 недель', photos: ['/media/cities/rome.jpg'] },
+    { slug: 'viza-v-greciyu', name: 'Греция', h1: 'Виза в Грецию', price: 'от 9 900 ₽', term: '3-4 недели', photos: ['/media/cities/santorini.jpg'] },
+    { slug: 'viza-v-yaponiyu', name: 'Япония', h1: 'Виза в Японию', price: 'от 5 900 ₽', term: '5-6 рабочих дней', photos: ['/media/cities/tokyo.jpg'] },
+    { slug: 'viza-v-ssha', name: 'США', h1: 'Виза в США', price: 'от 10 900 ₽', term: 'от 2-4 недель', photos: ['/media/cities/new-york.jpg'] },
+  ];
+  const track = document.querySelector('[data-track]'), stack = document.querySelector('[data-stack]');
+  const facts = document.querySelector('[data-facts]'), here = document.querySelector('[data-here]');
+  // the ribbon repeats the list three times, so there is always a neighbour on both sides
+  const N = S.length, COPIES = 3;
+  track.innerHTML = Array.from({ length: COPIES * N }, (_, k) => `<span class="name" data-k="${k}">${S[k % N].name}<sup>виза</sup></span>`).join('');
+  const names = [...track.children];
+  let at = N + Math.max(0, S.findIndex((s) => s.slug === new URLSearchParams(location.search).get('s'))); // index in the ribbon
+
+  const fill = (s) => {
+    const ph = s.photos.length >= 3 ? s.photos : [s.photos[0], s.photos[0], s.photos[0]];
+    stack.innerHTML = ph.map((p) => `<figure class="card"><img src="${p}" alt=""></figure>`).join('');
+    facts.innerHTML = `<div><small class="mono">Стоимость</small><b>${s.price}</b></div><div><small class="mono">Срок</small><b>${s.term}</b></div>`;
+    here.textContent = `[+] ${s.h1}`;
+    document.title = `${s.h1} · макет`;
+  };
+  const centre = (instant) => {
+    const el = names[at], box = track.parentElement;
+    if (instant) { track.style.transition = 'none'; requestAnimationFrame(() => (track.style.transition = '')); }
+    track.style.transform = `translateX(${box.clientWidth / 2 - el.offsetLeft - el.offsetWidth / 2}px)`;
+    names.forEach((n, k) => n.classList.toggle('on', k === at));
+  };
+  let busy = false;
+  const go = (dir) => {
+    if (busy) return;
+    busy = true;
+    at += dir;
+    centre();
+    const s = S[((at % N) + N) % N];
+    // the stack leaves to the side we came from, the next one comes in from the other side (as the book turns away)
+    stack.className = 'stack ' + (dir > 0 ? 'out-l' : 'out-r');
+    facts.classList.add('fade');
+    history.replaceState(null, '', '?s=' + s.slug); // on the site: the page's own address, /uslugi/<slug>/
+    setTimeout(() => {
+      fill(s);
+      stack.className = 'stack ' + (dir > 0 ? 'in-r' : 'in-l');
+      requestAnimationFrame(() => requestAnimationFrame(() => { stack.className = 'stack'; facts.classList.remove('fade'); }));
+      // keep the ribbon in its middle copy so it never runs out
+      setTimeout(() => {
+        if (at < N || at >= 2 * N) { at = ((at % N) + N) % N + N; centre(true); }
+        busy = false;
+      }, 800);
+    }, 450);
+  };
+  names.forEach((n) => n.addEventListener('click', () => { const d = Number(n.dataset.k) - at; if (d) go(Math.sign(d)); }));
+  addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  // swipe left / right anywhere on the stage
+  let x0 = null;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; });
+  // a trackpad's sideways swipe too
+  let wheelLock = 0;
+  addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20 && performance.now() > wheelLock) { wheelLock = performance.now() + 900; go(e.deltaX > 0 ? 1 : -1); } }, { passive: true });
+  document.querySelectorAll('[data-prices],[data-more]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  fill(S[at % N]);
+  addEventListener('load', () => centre(true));
+  addEventListener('resize', () => centre(true));
+  document.fonts && document.fonts.ready.then(() => centre(true));
+</script>
+</body></html>

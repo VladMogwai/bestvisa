@@ -1,0 +1,133 @@
+---
+// Background of the service pages: long soft lines in the palette colours, crossing each other and slowly
+// swaying (the idea of superscript.health's hero). The home page keeps the rings (Rings.astro).
+// Each line is a sum of two sine waves, turned by its own angle; where lines cross they darken a little (multiply).
+// Once a minute the BestVisa paper plane (Logo.astro) flies in over the content and away into the page's photo,
+// leaving one more such line behind it; a plane's line fades away over two minutes.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+const COLORS = ['#10b981', '#3a36e0', '#7b78ff', '#b06cff', '#e0619a', '#ff7a55', '#ffc145', '#3ec9d6', '#ff5a5f', '#4f7cec'];
+// fixed parameters so every build draws the same picture: base offset, angle, two waves (amplitude, length, speed)
+const LINES = COLORS.map((c, i) => ({
+  c,
+  y: 80 + ((i * 97) % 840),
+  a: ((i * 53) % 140) - 70,
+  w: [
+    [220 + ((i * 41) % 160), 1300 + ((i * 131) % 900), 0.12 + ((i * 7) % 5) / 50],
+    [30 + ((i * 29) % 40), 800 + ((i * 71) % 400), -0.1 + ((i * 11) % 7) / 50],
+  ],
+}));
+---
+
+<svg class={cls} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-wavelines data-colors={JSON.stringify(COLORS)} data-lines={JSON.stringify(LINES)}>
+  {LINES.map((l) => <path fill="none" stroke={l.c} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform={`rotate(${l.a} 500 500)`} />)}
+</svg>
+
+<style>
+  svg[data-wavelines] path { mix-blend-mode: multiply; opacity: 0.85; }
+</style>
+
+<script is:inline>
+  (() => {
+    if (window.__waveLines) return;
+    window.__waveLines = true;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setup = (svg) => {
+      const lines = JSON.parse(svg.dataset.lines);
+      const paths = [...svg.querySelectorAll('path')];
+      const draw = (t) => {
+        lines.forEach((l, i) => {
+          let d = '';
+          for (let x = -400; x <= 1400; x += 20) {
+            let y = l.y;
+            for (const [amp, len, sp] of l.w) y += amp * Math.sin((2 * Math.PI * x) / len + t * sp + i);
+            d += (x === -400 ? 'M' : 'L') + x + ' ' + y.toFixed(1);
+          }
+          paths[i].setAttribute('d', d);
+        });
+      };
+      draw(0);
+      if (still) return;
+      // the plane is ready but hidden for now (owner's request); true brings it back
+      const PLANE = false;
+
+      // ---- the plane: once a minute it flies in from a side of the screen and away into the page's photo (an element
+      // marked data-plane-target, e.g. the country photo): it shrinks and fades there, as if flying into the picture.
+      // If the photo is not on screen, it just crosses the screen. Its line stays and fades over FADE ms.
+      const NS = 'http://www.w3.org/2000/svg';
+      const colors = JSON.parse(svg.dataset.colors);
+      const EVERY = 60000, FIRST = 2500, FLY = 12000, FADE = 120000;
+      const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+      // the plane itself flies over all the content, in its own screen-sized layer with the same frame as the
+      // lines (so it stays at the head of its line); it can't be clicked and lets every click through
+      const sky = el('svg', { viewBox: svg.getAttribute('viewBox'), preserveAspectRatio: svg.getAttribute('preserveAspectRatio'), 'aria-hidden': 'true' }, document.body);
+      sky.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none';
+      if (!PLANE) sky.remove();
+      // screen pixels → the layers' own units (both layers share one frame)
+      const toSvg = (x, y) => { const m = sky.getScreenCTM().inverse(); return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; };
+      const photoCentre = () => {
+        const t = document.querySelector('[data-plane-target]');
+        if (!t) return null;
+        const r = t.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return null;
+        return toSvg(r.left + r.width / 2, r.top + r.height / 2);
+      };
+      const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const flights = [];
+      let launched = 0;
+      const launch = (n, at) => {
+        const tl = toSvg(0, 0), br = toSvg(innerWidth, innerHeight), w = br.x - tl.x, h = br.y - tl.y;
+        const left = n % 2 === 0;
+        const from = { x: left ? tl.x - 120 : br.x + 120, y: tl.y + h * (0.15 + ((n * 37) % 50) / 100) };
+        const across = { x: left ? br.x + 120 : tl.x - 120, y: tl.y + h * (0.3 + ((n * 53) % 40) / 100) };
+        const g = el('g', {}, svg);
+        const trail = el('path', { fill: 'none', stroke: colors[(n * 3) % colors.length], 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+        const plane = el('g', {}, sky);
+        plane.innerHTML = '<path d="M4 36L76 4 54 74 36 50z" fill="#3a36e0"/><path d="M36 50L76 4 26 42z" fill="#ff7a55"/><path d="M36 50l-4 22 12-14z" fill="#3a36e0"/>';
+        flights.push({ at, g, trail, plane, from, across, into: !!photoCentre(), wob: 0.12 * w * (n % 3 ? 1 : -1), pts: [] });
+      };
+      // where the plane is at k (0…1): along the line from its start to the photo (followed while the page scrolls),
+      // with one soft wave that dies out on the way in
+      const where = (f, k) => {
+        const to = (f.into && photoCentre()) || f.across;
+        const dx = to.x - f.from.x, dy = to.y - f.from.y, len = Math.hypot(dx, dy) || 1;
+        const off = f.wob * Math.sin(Math.PI * 1.5 * k) * (1 - k);
+        return { x: f.from.x + dx * k - (dy / len) * off, y: f.from.y + dy * k + (dx / len) * off };
+      };
+      const fly = (now) => {
+        // one plane per minute; after a hidden tab comes back, the missed ones are skipped, not sent all at once
+        if (now >= FIRST + launched * EVERY) { launch(launched, now); launched = Math.floor((now - FIRST) / EVERY) + 1; }
+        for (let i = flights.length - 1; i >= 0; i--) {
+          const f = flights[i], k = Math.min(1, (now - f.at) / FLY);
+          if (!f.done) {
+            const p = where(f, k), q = where(f, Math.max(0, k - 0.004));
+            // its line: the points it has passed (the end hides under the photo, the line lies under the content)
+            // (on a slow or late frame the missed bit of the way is filled in, so the line stays smooth)
+            for (let kk = (f.k ?? -0.01) + 0.01; kk < k; kk += 0.01) { const m = where(f, kk); f.pts.push(m.x.toFixed(1) + ' ' + m.y.toFixed(1)); }
+            f.pts.push(p.x.toFixed(1) + ' ' + p.y.toFixed(1));
+            f.k = k;
+            f.trail.setAttribute('d', 'M' + f.pts.join('L'));
+            // nose along the flight (the drawn plane points up-right, -45°); into the photo it shrinks and fades
+            const ang = (Math.atan2(p.y - q.y, p.x - q.x) * 180) / Math.PI + 45;
+            const size = f.into ? 1.6 * (1 - 0.9 * smooth(0.6, 1, k)) : 1.6;
+            f.plane.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${size.toFixed(3)}) translate(-36 -50)`);
+            f.plane.style.opacity = f.into ? (1 - smooth(0.85, 1, k)).toFixed(3) : '1';
+            if (k === 1) { f.done = true; f.plane.remove(); }
+          } else {
+            const fade = 1 - (now - f.at - FLY) / FADE;
+            if (fade <= 0) { f.g.remove(); flights.splice(i, 1); } else f.trail.style.opacity = (0.85 * fade).toFixed(3);
+          }
+        }
+      };
+
+      let on = false;
+      // the lines sway 2.5 times slower than the wave speeds above (owner's request)
+      const loop = (now) => { if (!on) return; draw(now / 1000 / 2.5); if (PLANE) fly(now); requestAnimationFrame(loop); };
+      new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(svg);
+    };
+    const start = () => document.querySelectorAll('svg[data-wavelines]').forEach(setup);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>

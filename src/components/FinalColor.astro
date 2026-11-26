@@ -1,0 +1,24 @@
+---
+// Closing screen of a page in the new look (stryds.com ends on one solid colour): a big line and the call.
+import Icon from './Icon.astro';
+import { company } from '../data/site.js';
+
+interface Props {
+  line: string;
+}
+const { line } = Astro.props;
+---
+
+<section class="final-color">
+  <p class="final-color__line">{line}</p>
+  <p class="final-color__sub">Один звонок, и&nbsp;станет понятно, что делать.</p>
+  <a class="final-color__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
+</section>
+
+<style>
+  .final-color { display: grid; align-content: center; justify-items: center; gap: 18px; min-height: 86svh; margin: 12px 10px 0; padding: 48px 22px; border-radius: 34px; background: #ffc145; color: #121216; text-align: center; }
+  .final-color__line { margin: 0; max-width: 11em; font-size: clamp(46px, 13vw, 96px); line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; }
+  .final-color__sub { margin: 0; font-size: 18px; font-weight: 500; }
+  .final-color__call { display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 30px; border-radius: 999px; background: #121216; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+  .final-color__call :global(svg) { width: 20px; height: 20px; }
+</style>

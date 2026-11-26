@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Все услуги · ячейки · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* All services as the same endless, bulging wall as the glass carousel, but drawn the way the site draws: each
+     category is a big cell of the services wall, a flat colour of the palette with an ink outline, no gloss; a big
+     title, the description, an icon in the same ink line, and a folder tab on its top edge (as the prices sheet's
+     tabs) that lifts when you point at the cell. The wall drifts on its own and follows a drag. */
+  :root { --night:#121216; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; --sun:#ffc145; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--night); color:var(--paper); font-family:'Manrope',system-ui,sans-serif; overflow:hidden; -webkit-font-smoothing:antialiased; }
+  .wall { position:fixed; inset:0; touch-action:none; cursor:grab; overflow:hidden; }
+  .wall.drag { cursor:grabbing; }
+  .top { position:fixed; left:0; right:0; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:22px 28px; pointer-events:none;
+    background:linear-gradient(rgba(18,18,22,.9), rgba(18,18,22,0)); }
+  .logo { font-size:22px; font-weight:800; letter-spacing:-.04em; } .logo b { color:var(--sun); }
+  .top span, .hint { font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .hint { position:fixed; left:50%; bottom:22px; translate:-50% 0; z-index:5; white-space:nowrap; pointer-events:none; transition:opacity .6s; }
+
+  /* a cell, laid out at its design size (400 × 268) and scaled into place by the script */
+  .cell { position:absolute; left:0; top:0; width:400px; height:268px; transform-origin:0 0; text-decoration:none; color:var(--ink); will-change:transform; }
+  .cell__in { position:absolute; inset:0; border:2.5px solid var(--ink); border-radius:0 26px 26px 26px; background:var(--c); padding:30px 26px 22px;
+    display:flex; flex-direction:column; transition:translate .35s cubic-bezier(.34,1.6,.5,1); }
+  /* the tab on the top edge, the same shape as the prices sheet's (drawn to its size) */
+  .cell__tab { position:absolute; left:-2.5px; bottom:calc(100% - 2.5px); height:36px; width:var(--tw); transition:translate .35s cubic-bezier(.34,1.6,.5,1); }
+  .cell__tab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .cell__tab span { position:relative; display:flex; height:100%; align-items:center; padding:3px 0 0 22px; font-size:13px; font-weight:800; letter-spacing:-.01em; }
+  .cell h2 { font-size:34px; line-height:1; font-weight:800; letter-spacing:-.045em; max-width:8.5em; }
+  .cell p { margin-top:10px; font-size:15px; line-height:1.35; font-weight:600; opacity:.72; max-width:16em; }
+  .cell svg.ico { position:absolute; right:22px; top:24px; width:64px; height:64px; }
+  .cell__go { margin-top:auto; display:flex; justify-content:space-between; align-items:center; font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; }
+  .cell__go i { width:34px; height:34px; border-radius:50%; border:2px solid var(--ink); display:grid; place-items:center; font-style:normal; font-family:'Manrope'; font-size:16px; letter-spacing:0;
+    transition:background .25s, color .25s; }
+  /* far cells sink into the dark */
+  .cell::after { content:''; position:absolute; inset:-40px -3px -3px; background:var(--night); opacity:var(--far, 0); pointer-events:none; border-radius:26px; }
+  /* pointing at a cell: its tab lifts out of it, the cell rises a touch, the arrow fills in */
+  @media (hover:hover) {
+    .cell:hover .cell__tab { translate:0 -9px; }
+    .cell:hover .cell__in { translate:0 -3px; }
+    .cell:hover .cell__go i { background:var(--ink); color:var(--c); }
+  }
+  @media (max-width:600px) { .top { padding:16px 18px; } .top span { display:none; } }
+  /* inside the home page's «Все услуги» panel: no page header of its own */
+  html.embed .top { display:none; }
+  @media (prefers-reduced-motion:reduce) { .cell__in, .cell__tab { transition:none; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">Best<b>Visa</b></div><span>Чем поможем?</span></header>
+<div class="wall" data-wall aria-label="Категории услуг BestVisa"></div>
+<p class="hint" data-hint>Тяните, чтобы листать</p>
+
+<script>
+(() => {
+  const EMBED = new URLSearchParams(location.search).has('embed');
+  if (EMBED) document.documentElement.classList.add('embed');
+  // line icons in the ink line of the wall's pills (48-unit box)
+  const ICO = {
+    visa: '<rect x="6" y="8" width="36" height="32" rx="5"/><circle cx="24" cy="22" r="7"/><path d="M14 34h20"/>',
+    pass: '<rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="20" r="6"/><path d="M17 34h14"/>',
+    card: '<rect x="4" y="11" width="40" height="27" rx="5"/><path d="M4 19h40M10 31h10"/>',
+    shield: '<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+    mail: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M7 13l17 13 17-13"/>',
+    globe: '<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36M9 15h30M9 33h30"/>',
+    id: '<rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="16" cy="22" r="5"/><path d="M9 33c2-4 5-5 7-5s5 1 7 5M28 19h10M28 25h10M28 31h6"/>',
+    tour: '<rect x="4" y="9" width="40" height="30" rx="5"/><path d="M7 35l11-12 8 8 5-5 10 9"/><circle cx="33" cy="17" r="3.5"/>',
+  };
+  // the categories of bestvisa.ru (their words and links), each a flat colour of the palette
+  const CATS = [
+    ['Визы', 'Оформление виз', 'Визы в более чем 60 стран, надёжно и в срок', 'oformlenie-viz', '#ffc145', 'visa'],
+    ['Паспорт', 'Загран­паспорта', 'Подготовим документы, подача в день обращения', 'poluchit-zagranpasport-v-moskve', '#ffb199', 'pass'],
+    ['Карты', 'Карты иностранных банков', 'Дистанционно и оперативно', 'karty-inostrannykh-bankov', '#7fe3c1', 'card'],
+    ['Страховка', 'Страхование', 'Полисы российских страховых компаний', 'strakhovanie', '#b9b7ff', 'shield'],
+    ['Приглашения', 'Приглашения в РФ', 'Туристические и деловые приглашения', 'priglasheniya-v-rf', '#f6a9cb', 'mail'],
+    ['ВНЖ', 'ВНЖ в Европе', 'Digital Nomad и другие программы', 'vnzh-v-evrope', '#c8e86a', 'globe'],
+    ['АТЭС', 'Карта АТЭС', 'Документы для получения карты АТЭС', 'karta-ates', '#8fd3ff', 'id'],
+    ['Туры', 'Туры за рубеж', 'Индивидуальный подбор туров по всему миру', 'tury-za-rubezh', '#ffd27a', 'tour'],
+  ];
+  const N = CATS.length, DW = 400, DH = 268; // a cell's design size
+  const tabPath = (w, h) => { // the sheet tab's outline: square on the left (it continues the cell's corner), flaring on the right
+    const f = 9, sl = 9, rt = 9, R = w - f;
+    return `M0 ${h} L0 ${rt} Q0 0 ${rt} 0 L${R - sl - rt} 0 Q${R - sl} 0 ${R - sl + rt * 0.35} ${rt * 0.9} L${R - sl * 0.18} ${h - f} C${R} ${h - f * 0.4} ${w - f * 0.6} ${h} ${w} ${h}`;
+  };
+  const wall = document.querySelector('[data-wall]');
+  const make = (k) => {
+    const [tab, title, text, slug, c, ico] = CATS[k];
+    const a = document.createElement('a');
+    a.className = 'cell'; a.href = `/uslugi/${slug}/`; a.draggable = false;
+    a.style.setProperty('--c', c);
+    a.innerHTML = `<div class="cell__tab"><svg aria-hidden="true"><path fill="${c}" stroke="#121216" stroke-width="2.5" stroke-linejoin="round"/></svg><span>${tab}</span></div>
+      <div class="cell__in"><svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#121216" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICO[ico]}</svg>
+      <h2>${title}</h2><p>${text}</p><div class="cell__go"><span>Подробнее</span><i>↗</i></div></div>`;
+    return a;
+  };
+  // the tab's width follows its word; its outline is drawn once the font is in
+  const sizeTab = (a) => {
+    const t = a.querySelector('.cell__tab'), sp = t.querySelector('span');
+    const w = Math.ceil(sp.scrollWidth + 46);
+    t.style.setProperty('--tw', `${w}px`);
+    const sv = t.querySelector('svg'); sv.setAttribute('viewBox', `0 0 ${w} 36`);
+    sv.querySelector('path').setAttribute('d', tabPath(w, 36.5));
+  };
+
+  // the wall: the same geometry as the glass one (rows offset by half a cell, bulging like a piece of a sphere)
+  let Wpx = 0, Hpx = 0, unit = 1, bend = 0.06, COLS = 9, ROWS = 7;
+  const PX = 1.1, PY = 0.67 + 0.22; // cell pitch in cell widths (room above each cell for its tab)
+  const live = new Map(); // "col,row" → its cell: a cell stays the same element while it is in view
+  const resize = () => {
+    Wpx = innerWidth; Hpx = innerHeight;
+    const phone = Wpx < 700;
+    unit = Wpx * (phone ? 0.8 : 0.3);  // one cell width in px at the centre
+    bend = phone ? 0.11 : 0.07;
+    COLS = phone ? 5 : Math.ceil(Wpx / unit) + 4; ROWS = phone ? 9 : Math.ceil(Hpx / (unit * PY)) + 4;
+  };
+  addEventListener('resize', resize); resize();
+
+  let ox = 0, oy = 0, vx = 0.05, vy = 0, drag = null, moved = 0;
+  const DRIFT = 0.05;
+  wall.addEventListener('pointerdown', (e) => {
+    wall.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; vx = vy = 0; wall.classList.add('drag');
+    document.querySelector('[data-hint]').style.opacity = 0;
+  });
+  wall.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) / unit, dy = (e.clientY - drag.y) / unit, now = performance.now(), dt = Math.max(8, now - drag.t) / 1000;
+    ox -= dx; oy -= dy; vx = -dx / dt; vy = -dy / dt;
+    moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+    drag = { x: e.clientX, y: e.clientY, t: now };
+  });
+  const end = (e) => {
+    if (!drag) return;
+    wall.classList.remove('drag');
+    // a tap without a drag opens the cell under it
+    if (moved < 6) { wall.releasePointerCapture(e.pointerId); const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell'); if (el) (EMBED ? window.top : window).location.href = el.href; }
+    drag = null;
+  };
+  wall.addEventListener('pointerup', end); wall.addEventListener('pointercancel', end);
+  wall.addEventListener('click', (e) => e.preventDefault()); // links open on a tap only (above), never at the end of a drag
+  wall.addEventListener('wheel', (e) => { e.preventDefault(); vx += (e.deltaX || e.deltaY * 0.6) / unit * 4; vy += (e.deltaX ? e.deltaY : 0) / unit * 4; }, { passive: false });
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), fontsIn = false;
+  document.fonts.ready.then(() => { fontsIn = true; live.forEach((a) => sizeTab(a)); });
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!drag) {
+      vx += ((still ? 0 : DRIFT) - vx) * Math.min(1, dt * 1.6);
+      vy += (0 - vy) * Math.min(1, dt * 1.6);
+      ox += vx * dt; oy += vy * dt;
+    }
+    const c0 = Math.floor(ox / PX) - Math.floor(COLS / 2), r0 = Math.floor(oy / PY) - Math.floor(ROWS / 2);
+    const seen = new Set();
+    for (let r = r0; r < r0 + ROWS; r++) for (let c = c0; c < c0 + COLS; c++) {
+      const key = `${c},${r}`;
+      seen.add(key);
+      let a = live.get(key);
+      if (!a) {
+        a = make(((c * 5 + r * 2) % N + N) % N); // no cell repeats any of its six neighbours
+        wall.append(a); live.set(key, a);
+        if (fontsIn) sizeTab(a);
+      }
+      const cell = { a };
+      // the cell's centre on the wall, then the bulge: nearer the middle is nearer to you, so bigger
+      const x = c * PX + ((r & 1) ? PX / 2 : 0) - ox, y = r * PY - oy;
+      const z = -bend * (x * x + y * y), k = 1 / (1 - z * 0.55);
+      const s = (unit / DW) * k;
+      const sx = Wpx / 2 + x * k * unit - (DW * s) / 2, sy = Hpx / 2 + y * k * unit - (DH * s) / 2;
+      cell.a.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+      cell.a.style.zIndex = String(Math.round(k * 100));
+      cell.a.style.setProperty('--far', Math.min(0.7, Math.max(0, -z * 0.9)).toFixed(2));
+    }
+    live.forEach((a, key) => { if (!seen.has(key)) { a.remove(); live.delete(key); } }); // gone out of view
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

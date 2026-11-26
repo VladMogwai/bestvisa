@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Цены на телефоне · папки · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* Prices on a phone as a stack of folders: they lie one on another, each with a soft wave-shaped tab; the front one is
+     open as a list (the country's photo in a ring, name and term, the price on the right); tap a folder behind and it
+     comes to the front. */
+  :root { --night:#0e0e11; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:#1d1d22; font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased; color:var(--paper); }
+  /* on a computer the page is shown in a phone frame; on a phone it is the page */
+  .phone { position:relative; width:100%; min-height:100dvh; background:var(--night); overflow:hidden; }
+  /* inside the home page (?embed): the screen fills its frame, no phone around it */
+  html.embed body { display:block; padding:0; background:var(--night); } html.embed .phone { width:100%; height:100dvh; min-height:0; border-radius:0; box-shadow:none; }
+  @media (min-width:520px) { html:not(.embed) body { display:grid; place-items:center; min-height:100vh; padding:30px; } html:not(.embed) .phone { width:390px; min-height:0; height:844px; border-radius:46px; box-shadow:0 0 0 10px #000, 0 40px 80px rgba(0,0,0,.5); } }
+  .scroll { position:absolute; inset:0; overflow-y:auto; scrollbar-width:none; padding:calc(22px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom)); }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; padding:0 22px; }
+  h1 { font-size:34px; line-height:1.02; font-weight:800; letter-spacing:-.045em; }
+  h1 em { font-style:normal; color:var(--sun); }
+  .x { width:42px; height:42px; border:0; color:var(--paper); font:inherit; cursor:pointer; border-radius:50%; background:#1f1f26; display:grid; place-items:center; font-size:22px; flex:none; }
+  .q { margin:18px 22px 0; height:52px; border-radius:16px; background:#1b1b21; display:flex; align-items:center; gap:10px; padding:0 16px; color:var(--mute); font-size:16px; }
+  .q svg { width:19px; height:19px; flex:none; }
+  .q input { flex:1; min-width:0; border:0; background:none; color:var(--paper); font:inherit; outline:none; }
+  .q input::placeholder { color:var(--mute); }
+
+  /* a folder: its wave tab (drawn to its width) and its body */
+  .fold { position:relative; color:var(--ink); }
+  .fold__tab { position:relative; height:76px; }
+  /* only the painted shape takes a tap: the box around the wave is see-through at the right and must not catch taps
+     meant for the folder showing through it */
+  .fold, .fold__tab { pointer-events:none; }
+  .fold__body { pointer-events:auto; }
+  .fold__tab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .fold__tab svg path { pointer-events:visiblePainted; cursor:pointer; }
+  .fold__tab span { pointer-events:none; }
+  .fold__tab span { position:absolute; left:24px; top:16px; display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .fold__tab span i { font-style:normal; font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; opacity:.6; }
+  .fold__body { margin-top:-1px; padding:4px 20px 18px; border-radius:0 0 30px 30px; background:var(--c); }
+  .fold__body > .row:first-child { margin-top:-14px; } /* the list starts right under the tab */
+  .row { position:relative; display:flex; align-items:center; gap:14px; padding:11px 0; text-decoration:none; color:inherit; }
+  /* the badge: the country's photo in a ring, as the rings of the home page — a gradient arc over a dark track; the arc
+     runs full round when you point at the row (or press it on a phone) */
+  .ico { position:relative; width:60px; height:60px; flex:none; display:grid; place-items:center; }
+  .ico .ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .ico .ring circle { fill:none; stroke-width:5.5; }
+  .ico .ring .track { stroke:rgba(18,18,22,.16); }
+  .ico .ring .arc { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:calc(var(--len) * (1 - var(--p))); transition:stroke-dashoffset .7s cubic-bezier(.305,0,0,1); }
+  .row:hover .ico .ring .arc, .row:focus-visible .ico .ring .arc, .row:active .ico .ring .arc { stroke-dashoffset:0; }
+  .ico .face { width:42px; height:42px; border-radius:50%; overflow:hidden; background:var(--ink); color:var(--c); display:grid; place-items:center; font-size:13.5px; font-weight:800; letter-spacing:.02em; }
+  .ico .face img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ico .face svg { width:21px; height:21px; }
+  @media (prefers-reduced-motion:reduce) { .ico .ring .arc { transition:none; } }
+  .row b { display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .row small { display:block; margin-top:3px; font-size:13.5px; font-weight:600; opacity:.62; }
+  .row .pr { margin-left:auto; text-align:right; font-size:19px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
+  .row > span:nth-child(2) { min-width:0; } /* no fixed price: «цена по телефону» goes under the name, which keeps the width */
+  @media (max-width:350px) { .ico { width:54px; height:54px; } .ico .face { width:38px; height:38px; } .row b { font-size:16px; } .row .pr { font-size:17px; } }
+  .more { display:block; margin-top:8px; padding:14px 0 2px; border-top:1.5px solid rgba(18,18,22,.15); font-size:14px; font-weight:800; text-decoration:none; color:inherit; }
+
+  /* the stack: folders behind show their tab and a strip of body, the front one is open */
+  .stack { position:relative; margin-top:26px; padding:0 12px; }
+  .stack .fold { margin-top:-26px; transition:transform .5s cubic-bezier(.2,.8,.2,1); } /* each folder behind shows its tab with the name */
+  .stack .fold:first-child { margin-top:0; }
+  .stack .fold:not(.front) .fold__body { height:0; overflow:hidden; padding-top:0; padding-bottom:0; }
+  .stack .fold:not(.front) .fold__body > * { visibility:hidden; }
+  .stack .fold:not(.front) { cursor:pointer; filter:drop-shadow(0 -6px 14px rgba(0,0,0,.35)); }
+  .stack .fold.front { filter:drop-shadow(0 -8px 20px rgba(0,0,0,.45)); }
+  .stack .fold.come { animation:come .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes come { from { transform:translateY(-60px) scale(.97); } }
+
+
+  .empty { margin:20px 22px; color:var(--mute); font-size:15px; display:none; }
+  @media (prefers-reduced-motion:reduce) { .stack .fold, .stack .fold.come { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+<div class="phone" data-phone>
+  <div class="scroll">
+    <div class="top"><h1>Цены<br>и&nbsp;услуги</h1><button class="x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <label class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input data-q placeholder="Куда едете? Например, Испания"></label>
+    <div class="stack" data-stack></div>
+    <p class="empty" data-empty>Ничего не нашли. Позвоните, подскажем.</p>
+  </div>
+</div>
+<script>
+(() => {
+  // inside the home page the cross closes this screen there; links open in the page itself
+  const EMBED = new URLSearchParams(location.search).has('embed');
+  if (EMBED) {
+    document.documentElement.classList.add('embed');
+    document.querySelector('[data-close]').addEventListener('click', () => parent.postMessage('prices:close', '*'));
+    document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="/"]'); if (a) { e.preventDefault(); parent.location.href = a.href; } });
+  }
+  const I = { // line icons for the services folder
+    card: '<rect x="4" y="11" width="40" height="27" rx="5"/><path d="M4 19h40M10 31h10"/>',
+    shield: '<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+    mail: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M7 13l17 13 17-13"/>',
+    globe: '<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36"/>',
+    id: '<rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="16" cy="22" r="5"/><path d="M28 19h10M28 25h10"/>',
+    tour: '<path d="M7 35l11-12 8 8 5-5 10 9"/><circle cx="33" cy="17" r="3.5"/>',
+    pass: '<rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="20" r="6"/><path d="M17 34h14"/>',
+  };
+  const ico = (k) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  // the prices of bestvisa.ru (service pages); a row: [name, term, price, href, badge]
+  const FOLDERS = [
+    ['Чаще всего', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'], ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'], ['США', 'от 2–4 недель', 'от 10 900 ₽', 'viza-v-ssha'], ['Испания', '4–5 недель', 'от 9 900 ₽', 'viza-v-ispaniyu'], ['Германия', '3–4 недели', 'от 9 900 ₽', 'viza-v-germaniyu']]],
+    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'], ['Чехия', '', '', 'viza-v-chehiyu'], ['Австрия', '', '', 'viza-v-avstriyu']]],
+    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu']]],
+    ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', 'за 20 дней', '16 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Взрослый, 10 лет', 'за 8 дней', '67 000 ₽', 'zagran-passport-srochno', 'pass'], ['Детский, 10 лет', 'за 10 дней', '20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Детский, 5 лет', 'за 1 день', '25 000 ₽', 'zagran-passport-srochno', 'pass']]],
+    ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'дистанционно', '', 'karty-inostrannykh-bankov', 'card'], ['Страхование', 'полисы РФ', '', 'strakhovanie', 'shield'], ['Приглашения в РФ', 'туристические и деловые', '', 'priglasheniya-v-rf', 'mail'], ['ВНЖ в Европе', 'Digital Nomad', '', 'vnzh-v-evrope', 'globe'], ['Карта АТЭС', 'деловые поездки', '', 'karta-ates', 'id'], ['Туры за рубеж', 'подбор по миру', '', 'tury-za-rubezh', 'tour']]],
+  ];
+  // the wave tab: a raised part on the left with a rounded corner, an S-curve down to the body's top edge
+  const tabPath = (W, T = 44, R = 30) => {
+    const a = Math.min(W * 0.5, 230), b = a + 70;
+    return `M0 ${T + R + 6} L0 ${R} Q0 0 ${R} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R} L${W} ${T + R + 6} Z`; // runs a little past the box: no seam between tab and body
+  };
+  // the photos we have (Unsplash, free licence, in /media): a city for its country; no photo → its letters
+  const PHOTO = { 'Япония': 'cities/tokyo', 'Таиланд': 'cities/bangkok', 'Франция': 'cities/paris', 'США': 'cities/new-york', 'Испания': 'cities/barcelona',
+    'Италия': 'cities/rome', 'Греция': 'cities/santorini', 'Великобритания': 'cities/london', 'Австрия': 'cities/alps', 'Германия': 'cities/alps' };
+  // the six gradients of the rings, in turn; each ring starts a different part of the way round
+  const GR = [['#2ed158', '#00c7be'], ['#0584ff', '#00c7be'], ['#bf59f2', '#5d5bff'], ['#bf59f2', '#ff375e'], ['#fe9f05', '#ff453a'], ['#2ed158', '#fed709']];
+  let gid = 0;
+  const badge = (n, b, k) => {
+    const id = `g${gid++}`, [c1, c2] = GR[k % GR.length], r = 27.25, len = (2 * Math.PI * r).toFixed(1), p = [0.3, 0.42, 0.22, 0.55, 0.36, 0.48][k % 6];
+    const face = b ? ico(b) : PHOTO[n] ? `<img src="/media/${PHOTO[n]}.jpg" alt="" loading="lazy">` : n.slice(0, 2).toUpperCase();
+    return `<span class="ico"><svg class="ring" viewBox="0 0 60 60" aria-hidden="true" style="--len:${len}px;--p:${p}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+      <circle class="track" cx="30" cy="30" r="${r}"/><circle class="arc" cx="30" cy="30" r="${r}" stroke="url(#${id})"/></svg><span class="face">${face}</span></span>`;
+  };
+  // the link at the foot of each folder: where the whole list for that folder lives
+  const MORE = {
+    'Чаще всего': ['Все страны', '/uslugi/oformlenie-viz/'],
+    'Шенген': ['Все страны Шенгена', '/uslugi/oformit-shengenskuyu-vizu/'],
+    'Другие страны': ['Все страны', '/uslugi/oformlenie-viz/'],
+    'Загранпаспорт': ['Все сроки и цены', '/uslugi/poluchit-zagranpasport-v-moskve/'],
+  };
+  const folderHtml = ([name, c, rows], i) => `<section class="fold" data-i="${i}" style="--c:${c}">
+    <div class="fold__tab"><svg aria-hidden="true"><path fill="${c}"/></svg><span>${name}<i>${rows.length}</i></span></div>
+    <div class="fold__body">${rows.map(([n, t, p, href, b], k) => `<a class="row" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
+      ${badge(n, b, k)}<span><b>${n}</b><small>${p ? t : t ? `${t} · цена по&nbsp;телефону` : 'срок и&nbsp;цена по&nbsp;телефону'}</small></span>
+      ${p ? `<span class="pr">${p}</span>` : ''}</a>`).join('')}
+      ${MORE[name] ? `<a class="more" href="${MORE[name][1]}">${MORE[name][0]} →</a>` : ''}</div></section>`; // «Другие услуги» lists them all: no link
+  const stack = document.querySelector('[data-stack]');
+  // the stack: the open folder last (in front), the others above it in their order
+  let front = 0;
+  const drawStack = (animate) => {
+    const order = FOLDERS.map((_, i) => i).filter((i) => i !== front).concat(front);
+    stack.innerHTML = order.map((i) => folderHtml(FOLDERS[i], i)).join('');
+    const f = stack.lastElementChild; f.classList.add('front'); if (animate) f.classList.add('come');
+    shapes(); filter();
+  };
+  const shapes = () => document.querySelectorAll('.fold').forEach((f) => {
+    const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth; if (!W) return;
+    svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('path').setAttribute('d', tabPath(W));
+  });
+  // the folder whose painted shape is on top at a point (the same test the eye makes); a tap that lands on a hairline
+  // seam between a tab and its body still finds its folder
+  const foldAt = (x, y) => {
+    const fs = [...stack.querySelectorAll('.fold')];
+    for (let i = fs.length - 1; i >= 0; i--) {
+      const svg = fs[i].querySelector('.fold__tab svg'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, pt = svg.createSVGPoint();
+      pt.x = (x - r.left) * vb.width / r.width; pt.y = (y - r.top) * vb.height / r.height;
+      if (pt.x >= 0 && pt.y >= 0 && svg.querySelector('path').isPointInFill(pt)) return fs[i];
+      const b = fs[i].querySelector('.fold__body').getBoundingClientRect();
+      if (b.height && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return fs[i];
+    }
+    return null;
+  };
+  stack.addEventListener('click', (e) => {
+    const f = e.target.closest('.fold') || foldAt(e.clientX, e.clientY);
+    if (!f || f.classList.contains('front')) return;
+    e.preventDefault(); front = Number(f.dataset.i); drawStack(true);
+    // the opened folder comes into view: its tab near the top, the tab of the one behind it just peeking above
+    const sc = document.querySelector('.scroll'), fr = stack.lastElementChild;
+    sc.scrollTo({ top: sc.scrollTop + fr.getBoundingClientRect().top - sc.getBoundingClientRect().top - 56, behavior: 'smooth' });
+  });
+  // search: rows whose name has the words typed; a folder with none left is hidden
+  const q = document.querySelector('[data-q]');
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    document.querySelectorAll('.fold').forEach((f) => {
+      let any = false;
+      f.querySelectorAll('.row').forEach((r) => { const ok = !t || r.dataset.name.includes(t); r.hidden = !ok; any = any || ok; });
+      f.hidden = !any;
+      if (t && any) f.classList.add('hit'); else f.classList.remove('hit');
+    });
+    // while searching, every folder that has a match is open
+    stack.querySelectorAll('.fold').forEach((f) => f.classList.toggle('front', !!t ? !f.hidden : f === stack.lastElementChild));
+    document.querySelector('[data-empty]').style.display = t && !document.querySelector('.fold:not([hidden]) .row:not([hidden])') ? 'block' : 'none';
+  };
+  q.addEventListener('input', filter);
+  addEventListener('resize', shapes);
+  document.fonts.ready.then(shapes);
+  drawStack(false);
+})();
+</script>
+</body>
+</html>

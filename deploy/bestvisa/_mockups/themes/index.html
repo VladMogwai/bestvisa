@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Темы · сравнение</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 24px; background: #77777f; font-family: 'Manrope', system-ui, sans-serif; }
+  .g { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .col { width: 375px; }
+  .lbl { margin: 0 0 10px; font: 700 15px/1.3 system-ui; color: #fff; }
+  .lbl span { display: block; font-weight: 400; font-size: 13px; opacity: 0.85; }
+  .phone { width: 375px; height: 1180px; overflow: hidden; border-radius: 28px; background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+  .hero { padding: 26px 20px 28px; background: var(--hero, transparent); color: var(--hero-ink, var(--ink)); border-radius: 0 0 var(--hero-r, 0) var(--hero-r, 0); }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; margin-bottom: 26px; }
+  .logo svg { width: 24px; height: 24px; }
+  .rate { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--chip); font-size: 13px; font-weight: 600; }
+  .rate b { color: #f5a623; }
+  .kick { margin: 18px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: 42px; line-height: 0.98; font-weight: 800; font-stretch: 151%; letter-spacing: -0.045em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { margin: 14px 0 0; font-size: 17px; line-height: 1.35; font-weight: 500; color: var(--muted); }
+  .acts { display: grid; gap: 10px; margin-top: 22px; }
+  .acts a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; font-weight: 700; font-size: 17px; text-decoration: none; }
+  .call { background: #10b981; color: #fff; }
+  .tg { background: var(--chip); color: var(--hero-ink, var(--ink)); }
+  .sec { padding: 26px 20px 0; }
+  h2 { margin: 0 0 18px; font-size: 30px; line-height: 1; font-weight: 800; font-stretch: 151%; letter-spacing: -0.04em; }
+  .grp { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .pills { display: grid; gap: 10px; margin-bottom: 20px; }
+  .pill { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 18px 0 7px; border-radius: 999px; color: #fff; font-weight: 700; }
+  .pill img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+  .pill span { display: grid; }
+  .pill small { font-weight: 500; opacity: 0.8; font-size: 13px; }
+  .pill b { margin-left: auto; font-size: 18px; font-stretch: 130%; }
+  .p0 { background: linear-gradient(90deg, #3a36e0, #7b78ff); }
+  .p1 { background: linear-gradient(90deg, #b06cff, #7b78ff); }
+  .p2 { background: linear-gradient(90deg, #e0619a, #ff7a55); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips a { padding: 10px 15px; border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; box-shadow: var(--card-sh, none); }
+
+  /* A · Бумага: light paper, ink text, the brand colours only in pills and accents */
+  .a { --bg: #f5f2ea; --ink: #121216; --muted: #6b6b75; --chip: rgba(18, 18, 22, 0.07); --card: #fff; --accent: #3a36e0; --card-sh: 0 1px 0 rgba(18, 18, 22, 0.06); }
+  /* B · Сумерки: graphite, a step lighter than the home's night, softer contrast */
+  .b { --bg: #2b2b33; --ink: #f5f2ea; --muted: #a3a3ad; --chip: rgba(255, 255, 255, 0.1); --card: #383842; --accent: #ffc145; }
+  /* C · Небо: a brand-blue first screen (the plane colour) rounding off into a light paper page */
+  .c { --bg: #f5f2ea; --ink: #121216; --muted: #6b6b75; --card: #fff; --accent: #ffc145; --hero: linear-gradient(160deg, #3a36e0 0%, #5b57f0 55%, #7b78ff 100%); --hero-ink: #fff; --hero-r: 34px; --card-sh: 0 1px 0 rgba(18, 18, 22, 0.06); }
+  .c .hero { --chip: rgba(255, 255, 255, 0.16); --muted: rgba(255, 255, 255, 0.78); }
+</style>
+</head><body>
+<div class="g">
+  <template id="t">
+    <div class="phone">
+      <div class="hero">
+        <div class="logo"><svg viewBox="0 0 80 80"><path d="M4 36L76 4 54 74 36 50z" fill="#7b78ff"/><path d="M36 50L76 4 26 42z" fill="#ff7a55"/><path d="M36 50l-4 22 12-14z" fill="#7b78ff"/></svg>bestvisa</div>
+        <span class="rate"><b>★★★★★</b> 5,0 · 134 отзыва на Яндекс Картах</span>
+        <p class="kick">Оформление виз</p>
+        <h1>Визы в&nbsp;60+ стран. <em>Оформим за&nbsp;вас.</em></h1>
+        <p class="lead">Подберём документы, заполним анкету, запишем на&nbsp;подачу. Вы&nbsp;звоните, остальное на&nbsp;нас.</p>
+        <div class="acts"><a class="call" href="#">Позвонить</a><a class="tg" href="#">Написать в Телеграм</a></div>
+      </div>
+      <div class="sec">
+        <h2>Чаще всего</h2>
+        <div class="pills">
+          <div class="pill p0"><img src="/media/cities/paris.jpg" alt=""><span>Шенген<small>4–5 недель</small></span><b>от 9 900 ₽</b></div>
+          <div class="pill p1"><img src="/media/cities/tokyo.jpg" alt=""><span>Япония<small>5–6 рабочих дней</small></span><b>от 5 900 ₽</b></div>
+          <div class="pill p2"><img src="/media/cities/new-york.jpg" alt=""><span>США<small>от 2–4 недель</small></span><b>от 10 900 ₽</b></div>
+        </div>
+        <p class="grp">Шенген</p>
+        <div class="chips"><a href="#">Франция</a><a href="#">Испания</a><a href="#">Италия</a><a href="#">Германия</a><a href="#">Греция</a><a href="#">Португалия</a><a href="#">Чехия</a><a href="#">Финляндия</a></div>
+      </div>
+    </div>
+  </template>
+  <div class="col"><p class="lbl">A · Бумага<span>светлый фон, тёмный текст, цвет только в пилюлях</span></p><div class="a" data-slot></div></div>
+  <div class="col"><p class="lbl">B · Сумерки<span>графит вместо чёрного, мягкий контраст</span></p><div class="b" data-slot></div></div>
+  <div class="col"><p class="lbl">C · Небо<span>синий первый экран, дальше светлая страница</span></p><div class="c" data-slot></div></div>
+</div>
+<script>
+  const t = document.getElementById('t');
+  document.querySelectorAll('[data-slot]').forEach((s) => s.append(t.content.cloneNode(true)));
+</script>
+</body></html>

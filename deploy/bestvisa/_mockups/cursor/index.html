@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Курсор · варианты · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* Our own mouse pointer, in the stryds manner: a small soft pointer with a little volume, and a translucent circle
+     that follows it with a lag and swells over links. Four variants; each zone shows its own. Mouse only: on touch
+     screens the page keeps the normal behaviour. */
+  :root { --night:#121216; --paper:#f5f2ea; --mute:#8a8a96; --spot:#ff9a3d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:var(--night); color:var(--paper); -webkit-font-smoothing:antialiased; }
+  header { padding:48px 6vw 24px; }
+  header h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  header p { margin-top:10px; color:var(--mute); font-size:17px; max-width:48em; }
+  .zone { position:relative; min-height:62vh; padding:56px 6vw; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; border-top:1px solid rgba(245,242,234,.08); }
+  .zone.light { background:var(--paper); color:#121216; }
+  .zone h2 { font-size:clamp(28px,2.6vw,40px); font-weight:800; letter-spacing:-.04em; }
+  .zone p { margin-top:10px; font-size:17px; line-height:1.35; color:var(--mute); max-width:30em; }
+  .zone .links { display:flex; flex-wrap:wrap; gap:14px 26px; margin-top:24px; font-size:20px; font-weight:700; }
+  .zone .links a { text-decoration:none; }
+  .zone .pill { display:inline-flex; align-items:center; height:52px; padding:0 24px; border-radius:26px; background:#1f1f26; color:var(--paper); }
+  .zone.light .pill { background:#121216; }
+  .tags { display:flex; flex-wrap:wrap; gap:10px; }
+  .tags a { padding:12px 18px; border-radius:30px; font-size:18px; font-weight:700; text-decoration:none; color:#121216; }
+  .zone.mine { cursor:none; }
+  .zone.mine * { cursor:none; }
+  @media (max-width:760px) { .zone { grid-template-columns:1fr; } }
+  /* the drawn pointer and its follower */
+  .cur, .fol { position:fixed; left:0; top:0; pointer-events:none; z-index:100; opacity:0; transition:opacity .2s; }
+  .cur.on, .fol.on { opacity:1; }
+  .cur svg { display:block; overflow:visible; }
+  .fol { width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; transition:opacity .2s, width .3s, height .3s, margin .3s, background .3s; }
+  .fol.big { width:84px; height:84px; margin:-42px 0 0 -42px; }
+  @media (pointer:coarse) { .cur, .fol { display:none; } .zone.mine, .zone.mine * { cursor:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Курсор: четыре варианта</h1>
+  <p>Водите мышью по полосам: в каждой свой курсор. Тёмные и светлые полосы, чтобы видеть, как он читается на обоих фонах. Наведите на ссылки и теги: круг за курсором увеличивается. На телефоне и планшете курсора нет, там всё как обычно.</p>
+</header>
+
+<script>
+  // one band per variant: dark, then light, so each pointer is seen on both backgrounds
+  const BANDS = [
+    ['pebble', '1 · Галька', 'Округлый наконечник, как на stryds, но объёмный: светлый сверху, теплее к низу, с мягкой тенью. За ним с задержкой плывёт прозрачный круг.'],
+    ['turn', '2 · Стрелка по ходу', 'Та же галька, но поворачивается туда, куда вы ведёте мышь, и плавно возвращается остриём вверх, когда рука останавливается.'],
+    ['bead', '3 · Бусина', 'Маленький шарик цвета бумаги с бликом. Самый тихий вариант: почти не спорит с контентом. Над ссылкой круг вокруг него заливается тёплым.'],
+    ['plane', '4 · Самолётик', 'Бумажный самолётик из двух граней, светлой и тёмной, летит носом по ходу мыши. Связан с самолётиком из нашего логотипа.'],
+  ];
+  const TAGS = [['Япония', '#ffc145'], ['Франция', '#7b78ff'], ['Загранпаспорт', '#10b981'], ['США', '#ff7a55'], ['Шенген', '#3ec9d6']];
+  BANDS.forEach(([id, name, text]) => {
+    ['', 'light'].forEach((tone) => {
+      document.write(`<section class="zone mine ${tone}" data-cur="${id}">
+        <div><h2>${name}</h2><p>${text}</p>
+          <div class="links"><a href="#" onclick="return false">Позвонить</a><a href="#" onclick="return false">Все цены</a><a class="pill" href="#" onclick="return false">Оставить заявку</a></div></div>
+        <div class="tags">${TAGS.map(([t, c]) => `<a href="#" onclick="return false" style="background:${c}">${t}</a>`).join('')}</div>
+      </section>`);
+    });
+  });
+</script>
+
+<div class="fol" data-fol></div>
+<div class="cur" data-cur-el></div>
+
+<script>
+(() => {
+  if (!matchMedia('(pointer:fine)').matches) return;
+  const cur = document.querySelector('[data-cur-el]');
+  const fol = document.querySelector('[data-fol]');
+  // the pointers, drawn around their hot spot at (0,0); light faces on top, a soft shadow under
+  const DEFS = `<defs>
+    <linearGradient id="peb" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ece1"/><stop offset="1" stop-color="#cfc6b3"/></linearGradient>
+    <radialGradient id="bead" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe9dc"/><stop offset="1" stop-color="#b9af9a"/></radialGradient>
+    <linearGradient id="wingA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe5d8"/></linearGradient>
+    <linearGradient id="wingB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d1c0"/><stop offset="1" stop-color="#a99f89"/></linearGradient>
+    <filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".38"/></filter>
+  </defs>`;
+  // a rounded arrowhead, tip up at (0,0): soft sides, a shallow notch at the base
+  const ARROW = 'M0,0 C1.6,0 2.4,1.3 3.2,3.2 L10.6,20.2 C11.6,22.6 9.6,24.6 7.4,23.6 L2.2,21.1 C.8,20.4 -.8,20.4 -2.2,21.1 L-7.4,23.6 C-9.6,24.6 -11.6,22.6 -10.6,20.2 L-3.2,3.2 C-2.4,1.3 -1.6,0 0,0 Z';
+  const SVG = {
+    pebble: `<svg width="40" height="40" viewBox="-20 -8 40 40">${DEFS}<g filter="url(#sh)" transform="rotate(-24)"><path d="${ARROW}" fill="url(#peb)" stroke="#121216" stroke-width="1.3" stroke-linejoin="round"/><path d="M-1.4,4 L-7.6,19" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></g></svg>`,
+    turn: `<svg width="40" height="40" viewBox="-20 -8 40 40">${DEFS}<g filter="url(#sh)" data-rot><path d="${ARROW}" fill="url(#peb)" stroke="#121216" stroke-width="1.3" stroke-linejoin="round"/><path d="M-1.4,4 L-7.6,19" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></g></svg>`,
+    bead: `<svg width="20" height="20" viewBox="-10 -10 20 20">${DEFS}<g filter="url(#sh)"><circle r="6.5" fill="url(#bead)" stroke="#121216" stroke-width="1.2"/><ellipse cx="-2.2" cy="-2.6" rx="2" ry="1.3" fill="#fff" opacity=".95" transform="rotate(-30 -2.2 -2.6)"/></g></svg>`,
+    plane: `<svg width="34" height="34" viewBox="-17 -17 34 34">${DEFS}<g filter="url(#sh)" data-rot>
+      <path d="M0,-13 L9,11 L0,5 Z" fill="url(#wingB)" stroke="#121216" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M0,-13 L-9,11 L0,5 Z" fill="url(#wingA)" stroke="#121216" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M0,-13 L0,5" stroke="#121216" stroke-width="1" opacity=".5"/></g></svg>`,
+  };
+  // where each pointer's hot spot sits inside its box
+  const HOT = { pebble: [20, 8], turn: [20, 8], bead: [10, 10], plane: [17, 17] };
+  const FOL = { pebble: 'rgba(140,140,150,.22)', turn: 'rgba(140,140,150,.22)', bead: 'rgba(140,140,150,.2)', plane: 'rgba(140,140,150,.2)' };
+  const FOL_HOT = { pebble: 'rgba(140,140,150,.32)', turn: 'rgba(140,140,150,.32)', bead: 'rgba(255,154,61,.35)', plane: 'rgba(140,140,150,.32)' };
+
+  let kind = null, x = -100, y = -100, fx = -100, fy = -100, px = 0, py = 0, ang = 0, hot = false;
+  const setKind = (k) => {
+    if (k === kind) return;
+    kind = k;
+    cur.innerHTML = k ? SVG[k] : '';
+    cur.classList.toggle('on', !!k); fol.classList.toggle('on', !!k);
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    const z = e.target.closest('[data-cur]');
+    setKind(z ? z.dataset.cur : null);
+    hot = !!e.target.closest('a,button');
+  });
+  document.documentElement.addEventListener('mouseleave', () => setKind(null));
+
+  const tick = () => {
+    // the follower drifts after the pointer
+    fx += (x - fx) * 0.16; fy += (y - fy) * 0.16;
+    fol.style.transform = `translate(${fx}px,${fy}px)`;
+    fol.classList.toggle('big', hot);
+    fol.style.background = kind ? (hot ? FOL_HOT[kind] : FOL[kind]) : '';
+    if (kind) {
+      const [hx, hy] = HOT[kind];
+      cur.style.transform = `translate(${x - hx}px,${y - hy}px)`;
+      const rot = cur.querySelector('[data-rot]');
+      if (rot) {
+        // turn towards the motion; with no motion ease back: the arrow to its resting tilt, the plane keeps its heading
+        const dx = x - px, dy = y - py, sp = Math.hypot(dx, dy);
+        let want = ang;
+        if (sp > 1.2) want = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        else if (kind === 'turn') want = -24;
+        let d = ((want - ang + 540) % 360) - 180;
+        ang += d * (sp > 1.2 ? 0.22 : 0.08);
+        rot.setAttribute('transform', `rotate(${ang.toFixed(1)})`);
+      }
+    }
+    px = x; py = y;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

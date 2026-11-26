@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Все услуги · папки · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* All services as a stack of card folders, the same folders as in the prices sheet: each category is a coloured
+     folder with its tab, a paper sheet inside. The folders behind show their tabs above the one in front. Swipe the
+     front folder away (or press the arrows, or the keyboard ones) and it goes to the back of the stack; tap a tab
+     behind and that folder comes to the front. */
+  :root { --night:#121216; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { min-height:100%; background:var(--night); color:var(--paper); font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { display:flex; flex-direction:column; align-items:center; padding:28px 16px calc(28px + env(safe-area-inset-bottom)); overflow-x:hidden; }
+  .head { width:min(100%, 560px); }
+  .lbl { font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  h1 { margin-top:12px; font-size:clamp(34px,5vw,52px); line-height:1; font-weight:800; letter-spacing:-.045em; }
+  .head p { margin-top:10px; color:var(--mute); font-size:16px; }
+
+  /* the stack */
+  .stack { position:relative; width:min(100%, 560px); height:var(--sh, 600px); margin-top:calc(var(--tabh) + 3 * var(--step) + 16px); --tabh:46px; --step:20px; }
+  .folder { position:absolute; left:0; right:0; top:0; height:100%; touch-action:pan-y; user-select:none;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), filter .5s; will-change:transform; }
+  .folder.drag { transition:none; cursor:grabbing; }
+  .folder.out { transition:transform .38s cubic-bezier(.4,0,1,1), opacity .38s; }
+  /* the folder's card with its tab; the tab is drawn in SVG to the tab's size (sloping sides, rounded top, a base that
+     flares into the folder's edge) */
+  .folder__tab { position:absolute; bottom:100%; height:var(--tabh); width:var(--tabw); left:var(--tabx); margin-bottom:-1px; cursor:pointer; }
+  .folder__tab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .folder__tab span { position:relative; display:flex; height:100%; align-items:center; justify-content:center; padding:4px 22px 0; font-size:14px; font-weight:800; color:var(--ink); white-space:nowrap; }
+  .folder__card { position:absolute; inset:0; border-radius:0 18px 18px 18px; background:linear-gradient(180deg, color-mix(in srgb, var(--c), #fff 22%), var(--c) 70px, color-mix(in srgb, var(--c), #000 6%));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 30px 50px -20px rgba(0,0,0,.6); padding:16px 14px 14px; }
+  .folder__card.r { border-radius:18px; }
+  /* the paper inside */
+  .sheet { position:relative; height:100%; border-radius:14px; background:var(--paper); color:var(--ink); padding:24px 22px 22px; display:flex; flex-direction:column;
+    box-shadow:0 2px 0 rgba(0,0,0,.06), 0 6px 14px rgba(0,0,0,.12);
+    background-image:repeating-linear-gradient(180deg, transparent 0 31px, rgba(18,18,22,.045) 31px 32px); background-position:0 150px; }
+  .sheet .lbl { color:#7a7a84; display:flex; justify-content:space-between; }
+  .sheet svg.ico { width:84px; height:84px; margin-top:22px; }
+  .sheet h2 { margin-top:18px; font-size:clamp(30px,4.6vw,40px); line-height:1; font-weight:800; letter-spacing:-.045em; }
+  .sheet p { margin-top:12px; font-size:17px; line-height:1.4; color:#4a4a55; max-width:22em; }
+  .sheet .acts { margin-top:auto; display:flex; gap:10px; }
+  .sheet .acts a { flex:1; height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; font-size:16px; font-weight:800; text-decoration:none; }
+  .sheet .more { background:var(--ink); color:var(--paper); }
+  .sheet .call { background:var(--call); color:#fff; }
+  .sheet .call svg { width:18px; height:18px; }
+
+  .nav { width:min(100%, 560px); margin-top:22px; display:flex; align-items:center; gap:14px; }
+  .nav button { width:52px; height:52px; flex:none; border:0; border-radius:50%; background:#1f1f26; color:var(--paper); font-size:22px; cursor:pointer; transition:background .2s, scale .2s; }
+  .nav button:hover { background:#2a2a33; }
+  .nav button:active { scale:.94; }
+  .nav .count { flex:1; display:flex; align-items:center; gap:12px; font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.14em; color:var(--mute); }
+  .nav .count i { flex:1; height:3px; border-radius:2px; background:#26262e; overflow:hidden; }
+  .nav .count b { display:block; height:100%; background:var(--paper); border-radius:2px; transition:width .4s cubic-bezier(.2,.8,.2,1); }
+  .hint { margin-top:14px; font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  @media (max-width:520px) {
+    .stack { --tabh:40px; --step:16px; }
+    .folder__tab span { font-size:12px; padding:4px 12px 0; letter-spacing:-.01em; }
+    .sheet { padding:20px 18px 18px; }
+    .sheet svg.ico { width:64px; height:64px; margin-top:16px; }
+    .sheet p { font-size:16px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .folder, .folder.out { transition:none; } }
+</style>
+</head>
+<body>
+<header class="head"><span class="lbl">Все услуги</span><h1>Чем поможем?</h1><p>Смахните папку или нажмите на ярлык позади.</p></header>
+<div class="stack" data-stack></div>
+<div class="nav"><button type="button" data-prev aria-label="Предыдущая">←</button><div class="count"><span data-n>01</span><i><b data-prog></b></i><span data-total>08</span></div><button type="button" data-next aria-label="Следующая">→</button></div>
+
+<script>
+(() => {
+  const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+  // line icons, drawn with the ink line of the site (as the wall's pills), 48-unit box
+  const ICO = {
+    visa: '<rect x="6" y="8" width="36" height="32" rx="5"/><circle cx="24" cy="22" r="7"/><path d="M14 34h20"/>',
+    pass: '<rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="20" r="6"/><path d="M17 34h14"/>',
+    card: '<rect x="4" y="11" width="40" height="27" rx="5"/><path d="M4 19h40M10 31h10"/>',
+    shield: '<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+    mail: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M7 13l17 13 17-13"/>',
+    globe: '<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36M9 15h30M9 33h30"/>',
+    id: '<rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="16" cy="22" r="5"/><path d="M9 33c2-4 5-5 7-5s5 1 7 5M28 19h10M28 25h10M28 31h6"/>',
+    tour: '<rect x="4" y="9" width="40" height="30" rx="5"/><path d="M7 35l11-12 8 8 5-5 10 9"/><circle cx="33" cy="17" r="3.5"/>',
+  };
+  // the categories of bestvisa.ru (their words and links), each in a colour of the palette
+  const CATS = [
+    ['Визы', 'Оформление виз', 'Визы в более чем 60 стран, надёжно и в срок.', 'oformlenie-viz', '#ffc145', 'visa'],
+    ['Паспорт', 'Оформление загранпаспортов', 'Подготовим документы для получения загранпаспорта, подача в день обращения.', 'poluchit-zagranpasport-v-moskve', '#ffb199', 'pass'],
+    ['Карты', 'Карты иностранных банков', 'Дистанционно и оперативно.', 'karty-inostrannykh-bankov', '#7fe3c1', 'card'],
+    ['Страховка', 'Страхование', 'Полисы российских страховых компаний для поездки и визы.', 'strakhovanie', '#b9b7ff', 'shield'],
+    ['Приглашения', 'Приглашения в РФ', 'Туристические и деловые приглашения.', 'priglasheniya-v-rf', '#f6a9cb', 'mail'],
+    ['ВНЖ', 'ВНЖ в Европе', 'Digital Nomad и другие программы.', 'vnzh-v-evrope', '#c8e86a', 'globe'],
+    ['АТЭС', 'Карта АТЭС', 'Оперативно подготовим документы для получения карты АТЭС.', 'karta-ates', '#8fd3ff', 'id'],
+    ['Туры', 'Туры за рубеж', 'Индивидуальный подбор туров по всему миру.', 'tury-za-rubezh', '#ffd27a', 'tour'],
+  ];
+  const N = CATS.length, SHOW = 4; // folders whose tabs are seen: the front one and three behind
+  const stack = document.querySelector('[data-stack]');
+  // the tab's outline: sloping sides with a rounded top, the base flaring out into the folder's edge
+  const tabPath = (w, h) => {
+    const f = 10, sl = 10, rt = 10, L = f, R = w - f;
+    return `M0 ${h} C${f * 0.6} ${h} ${L} ${h - f * 0.4} ${L + sl * 0.18} ${h - f} L${L + sl - rt * 0.35} ${rt * 0.9} Q${L + sl} 0 ${L + sl + rt} 0` +
+      ` L${R - sl - rt} 0 Q${R - sl} 0 ${R - sl + rt * 0.35} ${rt * 0.9} L${R - sl * 0.18} ${h - f} C${R} ${h - f * 0.4} ${w - f * 0.6} ${h} ${w} ${h} Z`;
+  };
+  const els = CATS.map(([tab, title, text, slug, c, ico], i) => {
+    const el = document.createElement('article');
+    el.className = 'folder';
+    el.style.setProperty('--c', c);
+    el.innerHTML = `<div class="folder__tab" data-tab><svg aria-hidden="true"><defs><linearGradient id="tg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${c}, #fff 40%)"/><stop offset="1" style="stop-color:color-mix(in srgb, ${c}, #fff 22%)"/></linearGradient></defs><path fill="url(#tg${i})"/><path fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/></svg><span>${tab}</span></div>
+      <div class="folder__card"><div class="sheet">
+        <span class="lbl"><span>№ ${String(i + 1).padStart(2, '0')} · ${tab}</span><span>BestVisa</span></span>
+        <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#121216" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICO[ico]}</svg>
+        <h2>${title}</h2><p>${text}</p>
+        <div class="acts"><a class="more" href="/uslugi/${slug}/">Подробнее →</a><a class="call" href="tel:+74950859997">${PHONE}Позвонить</a></div>
+      </div></div>`;
+    stack.append(el);
+    return el;
+  });
+  let order = CATS.map((_, i) => i); // order[0] is in front
+
+  // tabs: each folder's tab has its own place along the top edge, so the tabs of the folders behind stay visible
+  const layoutTabs = () => {
+    // tabs overlap a little, as real dividers
+    const W = stack.clientWidth, tw = Math.min(170, (W - 8) / SHOW * 1.32), th = parseFloat(getComputedStyle(stack).getPropertyValue('--tabh'));
+    els.forEach((el, i) => {
+      const slot = i % SHOW, x = 4 + slot * ((W - tw - 8) / (SHOW - 1));
+      el.style.setProperty('--tabw', `${tw}px`); el.style.setProperty('--tabx', `${x}px`);
+      el.querySelector('.folder__card').classList.toggle('r', slot !== 0); // the card's top-left corner is square only where its tab sits
+      el.querySelectorAll('.folder__tab path').forEach((p) => p.setAttribute('d', tabPath(tw, th + 1)));
+      el.querySelector('.folder__tab svg').setAttribute('viewBox', `0 0 ${tw} ${th + 1}`);
+    });
+    const phone = innerWidth < 520;
+    stack.style.setProperty('--sh', `${phone ? Math.min(520, innerHeight - 330) : 560}px`);
+  };
+
+  // each folder's place in the stack: the ones behind sit higher (their tabs above), a little smaller and darker
+  const place = () => {
+    const step = parseFloat(getComputedStyle(stack).getPropertyValue('--step'));
+    order.forEach((k, d) => {
+      const el = els[k];
+      el.style.zIndex = String(N - d);
+      if (el.classList.contains('drag') || el.classList.contains('out')) return;
+      const vis = d < SHOW;
+      el.style.transform = `translateY(${-d * step}px) scale(${1 - d * 0.035})`;
+      el.style.filter = d ? `brightness(${1 - d * 0.1})` : '';
+      el.style.opacity = vis ? '1' : '0';
+      el.style.pointerEvents = vis ? '' : 'none';
+      el.setAttribute('aria-hidden', String(d !== 0));
+    });
+    const k = order[0];
+    document.querySelector('[data-n]').textContent = String(k + 1).padStart(2, '0');
+    document.querySelector('[data-prog]').style.width = `${((k + 1) / N) * 100}%`;
+  };
+
+  // the front folder goes: flies off to a side, then slides in at the back of the stack
+  let busy = false;
+  const next = (dir = -1) => {
+    if (busy) return; busy = true;
+    const el = els[order[0]];
+    el.classList.add('out');
+    el.style.transform = `translate(${dir * 120}%, 40px) rotate(${dir * 16}deg)`;
+    el.style.opacity = '0';
+    setTimeout(() => { el.classList.remove('out'); order.push(order.shift()); place(); busy = false; }, 380);
+  };
+  const prev = () => {
+    if (busy) return;
+    order.unshift(order.pop());
+    const el = els[order[0]];
+    el.style.transition = 'none'; el.style.transform = 'translate(-120%, 40px) rotate(-16deg)'; el.style.opacity = '0';
+    void el.offsetWidth; el.style.transition = '';
+    place();
+  };
+  const bring = (k) => { // a tab behind was tapped: that folder to the front, the ones before it go round to the back
+    const d = order.indexOf(k);
+    if (d <= 0) return;
+    order = order.slice(d).concat(order.slice(0, d));
+    place();
+  };
+
+  // dragging the front folder: it follows the finger and tilts; far or fast enough and it goes
+  let drag = null;
+  stack.addEventListener('pointerdown', (e) => {
+    const f = e.target.closest('.folder');
+    if (!f || f !== els[order[0]] || e.target.closest('a, [data-tab]') || busy) return;
+    drag = { el: f, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, v: 0 };
+    f.setPointerCapture(e.pointerId); f.classList.add('drag');
+  });
+  stack.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, now = performance.now();
+    drag.v = (dx - drag.dx) / Math.max(8, now - drag.t); drag.dx = dx; drag.t = now;
+    drag.el.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+  });
+  const end = () => {
+    if (!drag) return;
+    const { el, dx, v } = drag; drag = null; el.classList.remove('drag');
+    if (Math.abs(dx) > stack.clientWidth * 0.28 || Math.abs(v) > 0.6) next(Math.sign(dx || v));
+    else place();
+  };
+  stack.addEventListener('pointerup', end); stack.addEventListener('pointercancel', end);
+  stack.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) bring(els.indexOf(t.closest('.folder'))); });
+  document.querySelector('[data-next]').addEventListener('click', () => next(-1));
+  document.querySelector('[data-prev]').addEventListener('click', prev);
+  addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') next(-1); if (e.key === 'ArrowLeft') prev(); });
+  addEventListener('resize', () => { layoutTabs(); place(); });
+  document.querySelector('[data-total]').textContent = String(N).padStart(2, '0');
+  layoutTabs(); place();
+})();
+</script>
+</body>
+</html>

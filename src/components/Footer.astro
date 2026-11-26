@@ -58,7 +58,7 @@ const year = new Date().getFullYear();
           {messengers.map((m) => (
             <a href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener"><Icon name={m.id as 'tg' | 'wa' | 'max'} /><span><b>{m.name}</b><small>откроется чат с менеджером</small></span></a>
           ))}
-          <a href="#zayavka" data-goal="click_cta_mobile"><Icon name="phone" /><span><b>Перезвоните мне</b><small>оставить телефон — позвоним сами</small></span></a>
+          <a href="#zayavka" data-goal="click_cta_mobile"><Icon name="phone" /><span><b>Перезвоните мне</b><small>оставить телефон, позвоним сами</small></span></a>
         </div>
       </details>
     </nav>

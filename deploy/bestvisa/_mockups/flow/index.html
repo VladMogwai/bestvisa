@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Как устроена главная · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* The whole home page in one look: every screen in the order a visitor meets it, each a live frame of the real
+     mockup opened at that point, with what happens between them. Phone or desktop. */
+  :root { --night:#121216; --paper:#f5f2ea; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:#0b0b0d; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 28px 80px; }
+  header { max-width:1500px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:20px; }
+  h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  header p { margin-top:8px; color:var(--mute); font-size:16px; max-width:44em; line-height:1.4; }
+  .seg { display:flex; padding:4px; border-radius:14px; background:#1b1b21; }
+  .seg button { height:40px; padding:0 18px; border:0; border-radius:10px; background:none; color:var(--mute); font:inherit; font-weight:700; font-size:15px; cursor:pointer; }
+  .seg button.on { background:var(--paper); color:#121216; }
+  .part { max-width:1500px; margin:44px auto 0; }
+  .part > h2 { font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); padding-bottom:14px; border-bottom:1px solid rgba(245,242,234,.1); }
+  .row { display:flex; flex-wrap:wrap; gap:18px 10px; margin-top:22px; align-items:flex-start; }
+  .step { display:flex; flex-direction:column; gap:10px; }
+  .frame { position:relative; overflow:hidden; border-radius:18px; background:var(--night); box-shadow:0 0 0 1px rgba(245,242,234,.08); }
+  .frame iframe { position:absolute; left:0; top:0; border:0; transform-origin:0 0; pointer-events:none; }
+  .frame a { position:absolute; inset:0; }
+  .step b { display:block; font-size:16px; font-weight:800; letter-spacing:-.02em; }
+  .step b em { font-style:normal; color:var(--sun); margin-right:6px; }
+  .step p { font-size:13.5px; line-height:1.4; color:var(--mute); }
+  .arrow { align-self:center; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--mute); font:500 11px/1.2 ui-monospace,Menlo,monospace; letter-spacing:.06em; text-align:center; text-transform:uppercase; }
+  .arrow svg { width:28px; height:28px; }
+  .arrow.tap { color:var(--sun); }
+  .open { display:inline-block; margin-top:2px; color:var(--sun); font-size:13px; font-weight:700; text-decoration:none; }
+  .q { max-width:1500px; margin:40px auto 0; padding:18px 22px; border-radius:18px; background:#1b1b21; font-size:15px; line-height:1.45; color:#c9c6be; }
+  .q b { color:var(--paper); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Как устроена главная</h1>
+    <p>Все экраны по порядку, как их видит человек, и что происходит между ними. Каждая картинка — живой макет, открытый в этом месте; нажмите, чтобы открыть его целиком.</p></div>
+  <div class="seg" data-seg><button class="on" data-mode="phone">Телефон</button><button data-mode="desk">Десктоп</button></div>
+</header>
+<main data-flow></main>
+<p class="q"><b>Открыто.</b> «Все услуги» (шаг 5) и шторка с ценами показывают почти одно и то же; я предлагал оставить один вход — ярлык «Цены» → папки, а кнопку «Все услуги» вести туда же. Ждёт вашего решения, как и 4 или 8 папок.</p>
+
+<script>
+  const H = '/_mockups/home-desktop/';
+  // [part title, steps]; a step: [title, what happens, url] or an arrow: ['→', text, tap?]
+  const FLOW = [
+    ['1 · Первый экран: кольца', [
+      ['Кольца и «BestVisa»', 'Кольца расходятся из центра, как на stryds, по ним плывут фото городов.', H + '?at=scene:0.05'],
+      ['→', 'листаете вниз'],
+      ['Три короткие фразы', '«Справки бесконечные», «Консульства строгие», «Анкеты на чужом языке». Кольца приближаются.', H + '?at=scene:0.3'],
+      ['→', 'дальше'],
+      ['Манифест и звонок', '«BestVisa там, где виза перестаёт быть квестом». Номер и мессенджеры.', H + '?at=scene:0.9'],
+    ]],
+    ['2 · Сетка услуг', [
+      ['Сетка печатается', 'Кольца уезжают вверх, под ними сетка: средний ряд набирается слева направо.', H + '?at=mosaic:0.2'],
+      ['→', 'листаете'],
+      ['Вся сетка', 'Ряды приезжают парами, 41 услуга, популярные в центре. Нажатие на ячейку открывает услугу.', H + '?at=mosaic:0.41'],
+      ['→', 'дальше'],
+      ['Камера ныряет', 'Ряды гаснут, камера приближается к центральной ячейке, пока она не заполнит кадр.', H + '?at=mosaic:0.62'],
+      ['→', 'дальше'],
+      ['Ячейка становится ярлыком', 'Ячейка уменьшается и уезжает вниз, круглые концы становятся верхом ярлыка папки, «Япония» сменяется на «Цены».', H + '?at=mosaic:0.7'],
+      ['→', 'дальше'],
+      ['«Не нашли свою страну?»', 'Звонок и кнопка «Все услуги». Снизу из края экрана уже торчит ярлык «Цены».', H + '?at=mosaic:0.9'],
+    ]],
+    ['3 · Доверие и контакты', [
+      ['Отзывы и что если откажут', '5,0 и 132 отзыва, лента отзывов, четыре карточки про отказ. Ярлык «Цены» внизу.', H + '?at=trust:0.75'],
+      ['→', 'листаете'],
+      ['Контакты и заявка', '«Позвоните, оформим визу или загранпаспорт», форма заявки, адрес, часы. Ярлык уходит вниз.', H + '?at=contact:1'],
+    ]],
+    ['4 · Ярлык «Цены» → папки', [
+      ['Ярлык у нижнего края', 'Стопка ярлыков папок торчит снизу: впереди «Цены» цвета сетки. Видна от конца сетки до контактов.', H + '?at=trust:0.75'],
+      ['→', 'нажать или потянуть вверх', true],
+      ['Стопка папок: визы', 'Открытая папка спереди, края и ярлыки следующих лесенкой. Внутри цены и сроки, поиск по всем папкам.', H + '?at=trust:0.75&sheet=1'],
+      ['→', 'свайп или ярлык', true],
+      ['Папка: загранпаспорта', 'Каждая папка отдельно: смахнуть вбок или нажать на ярлык.', H + '?at=trust:0.75&sheet=2'],
+      ['→', 'вариант'],
+      ['Вариант: 8 папок', 'Каждая категория своей папкой; видны ярлыки открытой и трёх следующих. Раздела «О нас» здесь нет.', H + '?folders=8&at=trust:0.75&sheet=3'],
+    ]],
+    ['5 · Кнопка «Все услуги» (экран «Не нашли свою страну?»)', [
+      ['Панель «Все услуги»', 'Выезжает снизу поверх главной, с ярлыком папки. Внутри стена ячеек: плоский цвет, тёмный контур, тянется рукой. Здесь показана сама стена.', '/_mockups/cells/'],
+    ]],
+  ];
+  const SIZES = { phone: [375, 812, 0.42], desk: [1440, 900, 0.3] };
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const TAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L5 15a2 2 0 0 1 3.2-2.4L9 13.5"/></svg>';
+  const render = (mode) => {
+    const [w, h, k] = SIZES[mode];
+    document.querySelector('[data-flow]').innerHTML = FLOW.map(([title, steps]) => `<section class="part"><h2>${title}</h2><div class="row">${steps.map((s, i) => s[0] === '→'
+      ? `<div class="arrow ${s[2] ? 'tap' : ''}">${s[2] ? TAP : ARROW}${s[1]}</div>`
+      : `<div class="step" style="width:${Math.round(w * k)}px"><div class="frame" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px">
+          <iframe loading="lazy" src="${s[2]}" width="${w}" height="${h}" style="transform:scale(${k})" title="${s[0]}"></iframe><a href="${s[2]}" target="_blank" rel="noopener" aria-label="Открыть: ${s[0]}"></a></div>
+          <b><em>${String(i / 2 + 1)}</em>${s[0]}</b><p>${s[1]}</p></div>`).join('')}</div></section>`).join('');
+  };
+  document.querySelectorAll('[data-seg] button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-seg] button').forEach((x) => x.classList.toggle('on', x === b));
+    render(b.dataset.mode);
+  }));
+  render('phone');
+</script>
+</body>
+</html>

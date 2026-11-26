@@ -135,7 +135,20 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     root.querySelector('[data-read]').addEventListener('click', () => {
       let next = root.nextElementSibling;
       while (next && next.offsetParent === null) next = next.nextElementSibling; // skip the desktop-only first screen
-      if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!next) return;
+      // our own glide instead of scrollIntoView: it ignores the header's scroll-padding and lands exactly on the next
+      // screen (the rings sit dead centre there), re-aiming every frame because phone toolbars change the height
+      const from = scrollY, dur = 1100, t0 = performance.now();
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      document.documentElement.style.scrollBehavior = 'auto';
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const to = next.getBoundingClientRect().top + scrollY;
+        scrollTo(0, from + (to - from) * ease(t));
+        if (t < 1) requestAnimationFrame(step);
+        else { scrollTo(0, next.getBoundingClientRect().top + scrollY); document.documentElement.style.scrollBehavior = ''; }
+      };
+      requestAnimationFrame(step);
     });
     // the call itself is a plain tel: link; the "connecting" screen is only a picture over the page
     const dialing = root.querySelector('[data-dialing]');

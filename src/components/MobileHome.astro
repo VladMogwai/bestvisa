@@ -1,108 +1,144 @@
 ---
-// bestvisa home on phones, below the call screen: four short dark screens (what we do, how it goes,
-// if refused, reviews), then "Подробнее" opens the regular home blocks (kept once in the HTML for search engines).
+// bestvisa home on phones, below the call screen and the rings: big rounded cards that slide up over each other
+// (stryds.com manner) — what we do, can we be trusted, if refused, the other services; then "Подробнее" opens the regular
+// home blocks (kept once in the HTML for search engines).
 // Desktop never shows this (CSS, max-width: 860px). Prices and terms are the service pages' own figures.
 import { company } from '../data/site.js';
+import CardStack from './CardStack.astro';
+import PricesFolders from './PricesFolders.astro';
+import ReviewRows from './ReviewRows.astro';
 import { refusalRows } from '../data/bestvisa/refusal.js';
-import { reviews } from '../data/bestvisa/reviews.js';
 
+// round photos on the left of each pill (Unsplash, free licence; deploy/bestvisa/media/cities)
 const tiles = [
-  { title: 'Шенген', price: 'от 9 900 ₽', term: '4–5 недель', href: '/uslugi/shengenskaya-zona/' },
-  { title: 'Япония', price: 'от 5 900 ₽', term: '5–6 рабочих дней', href: '/uslugi/viza-v-yaponiyu/' },
-  { title: 'США', price: 'от 10 900 ₽', term: 'от 2–4 недель', href: '/uslugi/viza-v-ssha/' },
-  { title: 'Загранпаспорт', price: 'от 16 000 ₽', term: '+ госпошлина', href: '/uslugi/poluchit-zagranpasport-v-moskve/' },
+  { title: 'Шенген', price: 'от 9 900 ₽', term: '4–5 недель', photo: 'paris', href: '/uslugi/shengenskaya-zona/' },
+  { title: 'Япония', price: 'от 5 900 ₽', term: '5–6 рабочих дней', photo: 'tokyo', href: '/uslugi/viza-v-yaponiyu/' },
+  { title: 'США', price: 'от 10 900 ₽', term: 'от 2–4 недель', photo: 'new-york', href: '/uslugi/viza-v-ssha/' },
+  { title: 'Загранпаспорт', price: 'от 16 000 ₽', term: '+ госпошлина', photo: 'passport', href: '/uslugi/poluchit-zagranpasport-v-moskve/' },
 ];
-const countries = [
-  ['Франция', 'viza-vo-francziyu'], ['Испания', 'viza-v-ispaniyu'], ['Италия', 'viza-v-italiyu'], ['Германия', 'viza-v-germaniyu'],
-  ['Великобритания', 'viza-v-britaniyu'], ['Канада', 'viza-v-kanadu'], ['Греция', 'viza-v-greciyu'], ['Португалия', 'viza-v-portugaliyu'],
-  ['Швейцария', 'viza-v-shveytsariyu'], ['Венгрия', 'viza-v-vengriyu'], ['Словения', 'viza-v-sloveniyu'], ['Болгария', 'viza-v-bolgariyu'],
-  ['Польша', 'viza-v-polshe'], ['Латвия', 'viza-v-latviyu'], ['Литва', 'viza-v-litvu'], ['Эстония', 'viza-v-estoniyu'],
+// "Остальные услуги": a plain, still card of links grouped by kind; every link is a page of this site
+const more = [
+  { title: 'Шенген', links: [['Франция', 'viza-vo-francziyu'], ['Испания', 'viza-v-ispaniyu'], ['Италия', 'viza-v-italiyu'], ['Германия', 'viza-v-germaniyu'],
+    ['Греция', 'viza-v-greciyu'], ['Португалия', 'viza-v-portugaliyu'], ['Швейцария', 'viza-v-shveytsariyu'], ['Нидерланды', 'viza-v-niderlandy'],
+    ['Чехия', 'viza-v-chehiyu'], ['Австрия', 'viza-v-avstriyu'], ['Финляндия', 'viza-v-finlyandiyu'], ['Венгрия', 'viza-v-vengriyu'],
+    ['Хорватия', 'viza-v-khorvatiyu'], ['Болгария', 'viza-v-bolgariyu'], ['Все страны Шенгена', 'shengenskaya-zona']] },
+  { title: 'Другие страны', links: [['Великобритания', 'viza-v-britaniyu'], ['Канада', 'viza-v-kanadu'], ['Австралия', 'viza-v-avstraliyu'],
+    ['Новая Зеландия', 'viza-v-novuyu-zelandiyu'], ['Китай', 'viza-v-kitay'], ['Южная Корея', 'viza-v-yuzhnuyu-koreyu'], ['Индия', 'viza-v-indiyu'],
+    ['Таиланд', 'viza-v-tailand'], ['Сингапур', 'viza-v-singapur'], ['Тайвань', 'viza-v-taivan'], ['Кипр', 'viza-na-kipr'], ['Мальта', 'viza-na-maltu']] },
+  { title: 'Загранпаспорт', links: [['Срочный загранпаспорт', 'ekspress-zagranpasport'], ['Новый, на 10 лет', 'zagranpasport-10-lev-novogo-obrazca'],
+    ['Старый, на 5 лет', 'zagran-starogo-obrazca-5-let']] },
+  { title: 'Ещё', links: [['Приглашения в РФ', 'priglasheniya-v-rf'], ['Страхование', 'strakhovanie'], ['ВНЖ в Европе', 'vnzh-v-evrope'],
+    ['Туры за рубеж', 'tury-za-rubezh'], ['Карты иностранных банков', 'karty-inostrannykh-bankov']] },
 ];
-const steps = [
-  ['Звонок', 'Расскажите, куда и когда летите. Скажем, какие документы нужны именно вам.'],
-  ['Документы и запись', 'Заполняем анкету, проверяем справки, записываем в визовый центр.'],
-  ['Подача', 'Вас ведёт менеджер: от заявки до получения визы.'],
-  ['Готово', 'Сообщаем, когда виза готова.'],
-];
+// "can we be trusted?": the review rows (ReviewRows.astro), then the official Yandex Maps reviews widget as proof
+const yaOrg = company.rating.url.match(/org\/(\d+)/)?.[1];
 // no long dashes on the phone home (owner's request); the policy wording itself stays the same
 const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ — /g, ', ') }));
-const quoted = reviews.slice(0, 3);
 ---
 
+
 <div class="mhome" data-mhome>
-  <section class="mhome__screen">
-    <p class="mhome__label">01 · Что делаем</p>
-    <h2 class="mhome__title">Визы и загранпаспорта под ключ</h2>
-    <div class="mhome__tiles">
-      {tiles.map((t) => (
-        <a class="mhome__tile" href={t.href}>
-          <b>{t.title}</b>
+  <section class="mhome__card" data-card>
+    <h2 class="mhome__title">Визы и&nbsp;загран&shy;паспорта под&nbsp;ключ</h2>
+    <p class="mhome__sub">Анкета, справки, запись и&nbsp;подача. Вы звоните, мы делаем остальное.</p>
+    <div class="mhome__tiles" data-conveyor>
+      {tiles.map((t, i) => (
+        <a class="mhome__tile" href={t.href} data-tone={i}>
+          <img class="mhome__face" src={`/media/cities/${t.photo}.jpg`} alt="" width="72" height="72" loading="lazy" />
           <span class="mhome__price">{t.price}</span>
+          <b>{t.title}</b>
           <span class="mhome__term">{t.term}</span>
         </a>
       ))}
     </div>
-    <details class="mhome__all">
-      <summary>Другие страны</summary>
-      <div class="mhome__chips">
-        {countries.map(([n, slug]) => <a href={`/uslugi/${slug}/`}>{n}</a>)}
-        <a href="/uslugi/oformlenie-viz/">Все страны →</a>
+  </section>
+
+  <section class="mhome__card mhome__card--trust" data-card>
+    <h2 class="mhome__title">Всё ещё не&nbsp;уверены, можно&nbsp;ли нам доверять?</h2>
+    <p class="mhome__sub">Проверьте отзывы о&nbsp;нас на&nbsp;Яндекс Картах.</p>
+    <ReviewRows />
+    {yaOrg && (
+      <div class="mhome__widget">
+        <iframe src={`https://yandex.ru/maps-reviews-widget/${yaOrg}?comments`} title="Отзывы о BestVisa на Яндекс Картах" loading="lazy"></iframe>
       </div>
-    </details>
+    )}
+    <a class="mhome__ya" href={company.rating.url} target="_blank" rel="noopener nofollow" data-goal="click_reviews">Все отзывы на&nbsp;Яндекс Картах →</a>
   </section>
 
-  <section class="mhome__screen mhome__screen--dusk">
-    <p class="mhome__label">02 · Как это работает</p>
-    <h2 class="mhome__title">Вы звоните, остальное на нас</h2>
-    <ol class="mhome__steps">
-      {steps.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
-    </ol>
-  </section>
-
-  <div class="mhome__dawn" aria-hidden="true" data-dawn>
-    <video class="mhome__dawnvideo" muted playsinline loop preload="none" poster="/media/dawn-poster.jpg" data-src="/media/dawn.mp4"></video>
-    <span></span><span></span><span></span><span></span>
-    <svg class="mhome__plane" viewBox="0 0 80 80"><path d="M4 36L76 4 54 74 36 50z" fill="#3a36e0" /><path d="M36 50L76 4 26 42z" fill="#ff7a55" /><path d="M36 50l-4 22 12-14z" fill="#3a36e0" /></svg>
-  </div>
-  <section class="mhome__screen mhome__screen--dawn">
-    <p class="mhome__label">03 · Если откажут</p>
-    <h2 class="mhome__title">Честно о рисках</h2>
+  <section class="mhome__card" data-card>
+    <h2 class="mhome__title">А&nbsp;если откажут?</h2>
+    <p class="mhome__sub">Решение принимает консульство. Говорим честно, как есть.</p>
     <div class="mhome__risks">
       {refusal.map((r) => <div class="mhome__risk"><b>{r.title}</b><p>{r.text}</p></div>)}
     </div>
   </section>
 
-  <section class="mhome__screen mhome__screen--light">
-    <p class="mhome__label">04 · Отзывы</p>
-    <h2 class="mhome__title"><span class="mhome__stars">★★★★★</span> {company.rating.value} на Яндекс Картах</h2>
-    <p class="mhome__sub">{company.rating.count} отзывов · данные на {company.rating.asOf}</p>
-    <div class="mhome__reviews">
-      {quoted.map((r) => (
-        <blockquote class="mhome__review">
-          <p>{r.text}</p>
-          <footer>{r.author} · {r.date}</footer>
-        </blockquote>
-      ))}
-    </div>
-    <a class="mhome__link" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на Яндекс Картах →</a>
+  <section class="mhome__card mhome__card--more" data-card>
+    <h2 class="mhome__title">Остальные услуги</h2>
+    {more.map((g) => (
+      <div class="mhome__group">
+        <h3>{g.title}</h3>
+        <div class="mhome__chips">{g.links.map(([n, slug]) => <a href={`/uslugi/${slug}/`}>{n}</a>)}</div>
+      </div>
+    ))}
+    <a class="mhome__allv" href="/uslugi/oformlenie-viz/">Все страны и услуги →</a>
   </section>
 
-  <section class="mhome__screen mhome__screen--light mhome__screen--more">
+  <div class="mhome__end">
     <button class="mhome__more" type="button" aria-expanded="false" data-more>Подробнее об услугах и компании</button>
-  </section>
+  </div>
 </div>
 
+<CardStack />
+<PricesFolders />
+
 <script is:inline>
-  // dawn: the background video loads only when the dawn comes near the screen; the logo plane flies through it once
+  // services conveyor: the stryds card_01 Lottie in numbers — the column rides up 1980 units in 369 frames at 60 fps
+  // (about 1.04 pill heights a second), pills stand 330 units apart (1.065 pill heights), and each pill grows from
+  // 49.7% to 100% as it reaches the middle and shrinks again over 3.36 pill heights (ease .333,0,.667,1).
+  // Our four pills go round and round (copies are added here, the HTML keeps each link once). A finger on the column
+  // stops it so a pill is easy to tap.
   (() => {
-    const dawn = document.querySelector('[data-dawn]');
-    if (!dawn || !('IntersectionObserver' in window)) return;
-    const video = dawn.querySelector('video');
-    new IntersectionObserver((es, io) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      if (!video.src) { video.src = video.dataset.src; video.play().catch(() => {}); }
-      if (e.intersectionRatio > 0.45) { dawn.classList.add('is-flying'); io.disconnect(); }
-    }), { rootMargin: '300px 0px', threshold: [0, 0.45] }).observe(dawn);
+    const box = document.querySelector('[data-conveyor]');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches || getComputedStyle(box).display === 'none') return;
+    const originals = [...box.children];
+    for (const t of originals) { const c = t.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; box.append(c); }
+    const pills = [...box.children];
+    box.classList.add('is-moving');
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const bez = (x) => { // cubic-bezier(.333,0,.667,1)
+      let t = x;
+      for (let k = 0; k < 6; k++) { const f = 3 * 0.333 * t * (1 - t) ** 2 + 3 * 0.667 * t * t * (1 - t) + t ** 3 - x; const d = 3 * 0.333 * (1 - t) ** 2 + 6 * 0.334 * t * (1 - t) + 3 * 0.333 * t * t; t = clamp(t - f / d); }
+      return 3 * t * t - 2 * t * t * t;
+    };
+    let H = 0, held = false, resumeAt = 0, shift = 0, prev = performance.now();
+    const size = () => {
+      const w = Math.min(box.clientWidth, 360);
+      H = w / 2.42; // the Lottie pill is 750 × 310
+      box.style.setProperty('--pw', `${w}px`);
+      box.style.setProperty('--ph', `${H}px`);
+    };
+    const draw = (now) => {
+      const dt = Math.min(64, now - prev); prev = now;
+      if (!held && now > resumeAt) shift += (dt / 1000) * 60 * (1980 / 369) / 310 * H; // px moved up
+      const S = 1.065 * H, loop = S * pills.length;
+      pills.forEach((p, k) => {
+        let y = (((k * S - shift) % loop) + loop) % loop - loop / 2;
+        const s = 0.497 + 0.503 * bez(clamp(1 - Math.abs(y) / (3.36 * H)));
+        p.style.transform = `translate(-50%, calc(-50% + ${y.toFixed(1)}px)) scale(${s.toFixed(4)})`;
+        p.style.zIndex = String(1000 - Math.round(Math.abs(y)));
+      });
+    };
+    let on = false;
+    const loop = (now) => { if (!on) return; draw(now); requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { prev = performance.now(); requestAnimationFrame(loop); } }).observe(box);
+    box.addEventListener('pointerdown', () => { held = true; });
+    const release = () => { held = false; resumeAt = performance.now() + 1200; };
+    box.addEventListener('pointerup', release);
+    box.addEventListener('pointercancel', release);
+    box.addEventListener('pointerleave', release);
+    addEventListener('resize', size);
+    size(); draw(performance.now());
   })();
   (() => {
     const btn = document.querySelector('[data-more]');
@@ -121,96 +157,54 @@ const quoted = reviews.slice(0, 3);
 </script>
 
 <style>
-  /* the further down, the lighter: dark call screen -> dark navy -> a dawn into light grey -> white (the regular site) */
-  .mhome { display: none; background: #0b0e14; color: #fff; }
-  .mhome__screen { background: linear-gradient(#0b0e14, #121723); }
-  .mhome__screen--dusk { background: linear-gradient(#121723, #1c2232); }
-  .mhome__screen--dawn { background: #eef0f4; }
-  /* dawn: the night melts into the light side of the site — drifting warm glows and slow rays from below */
-  .mhome__dawn { position: relative; height: 480px; overflow: hidden; background: linear-gradient(#1c2232 0%, #262b42 22%, #4a4766 42%, #8f86a3 60%, #d6d1dd 80%, #eef0f4 100%); }
-  .mhome__dawnvideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* over the video the drifting glows only warm it up a little; the rays are not needed */
-  .mhome__dawn:has(video[src]) span { display: none; }
-  .mhome__dawn:has(video[src]) span:nth-of-type(4) { display: none; }
-  /* the video dissolves into the dark screen above and the light screen below */
-  .mhome__dawn::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(#1c2232 0%, rgba(28, 34, 50, 0) 16%, rgba(238, 240, 244, 0) 84%, #eef0f4 100%); }
-  .mhome__plane { position: absolute; left: 0; top: 0; z-index: 2; width: 46px; height: 46px; opacity: 0;
-    /* rises out of the light haze, loops the loop over the Kremlin, leaves up-right under the dark fade */
-    offset-path: path('M -60 470 C 40 410, 120 360, 190 290 C 240 230, 270 150, 220 115 C 170 85, 115 135, 140 195 C 160 250, 230 265, 285 215 S 390 50, 490 -80'); offset-rotate: auto; offset-distance: 0%; }
-  .mhome__plane path { transform: rotate(45deg); transform-origin: 40px 40px; }
-  .is-flying .mhome__plane { animation: mh-fly 5.2s cubic-bezier(0.4, 0.05, 0.4, 1) forwards; }
-  @keyframes mh-fly {
-    0% { offset-distance: 0%; opacity: 0; transform: scale(0.6); }
-    6% { opacity: 1; }
-    45% { transform: scale(1); }
-    94% { opacity: 1; }
-    100% { offset-distance: 100%; opacity: 0; transform: scale(1.3); }
-  }
-  .mhome__dawn span { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
-  .mhome__dawn span:nth-of-type(1) { width: 340px; height: 340px; left: -90px; top: 120px; background: radial-gradient(circle, rgba(255, 178, 102, 0.55), transparent 65%); animation: mh-drift-a 11s ease-in-out infinite alternate; }
-  .mhome__dawn span:nth-of-type(2) { width: 300px; height: 300px; right: -80px; top: 170px; background: radial-gradient(circle, rgba(255, 140, 150, 0.45), transparent 65%); animation: mh-drift-b 13s ease-in-out infinite alternate; }
-  .mhome__dawn span:nth-of-type(3) { width: 260px; height: 260px; left: 30%; top: 230px; background: radial-gradient(circle, rgba(255, 244, 214, 0.7), transparent 65%); animation: mh-glow 7s ease-in-out infinite alternate; }
-  .mhome__dawn span:nth-of-type(4) { inset: auto -40% -60% -40%; height: 120%; border-radius: 0; opacity: 0.5;
-    background: repeating-conic-gradient(from 0deg at 50% 100%, rgba(255, 236, 200, 0.22) 0deg 4deg, transparent 4deg 14deg);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%);
-    animation: mh-rays 40s linear infinite; transform-origin: 50% 100%; }
-  @keyframes mh-drift-a { to { transform: translate(70px, -40px) scale(1.15); } }
-  @keyframes mh-drift-b { to { transform: translate(-60px, -60px) scale(0.9); } }
-  @keyframes mh-glow { from { opacity: 0.55; transform: scale(0.9); } to { opacity: 1; transform: scale(1.2); } }
-  @keyframes mh-rays { to { transform: rotate(14deg); } }
-  @media (prefers-reduced-motion: reduce) { .mhome__dawn span, .mhome__plane { animation: none !important; } }
-  .mhome__screen--light { background: #f4f5f8; }
-  .mhome__screen--more { background: linear-gradient(#f4f5f8, #fff); }
-  .mhome__screen--dawn, .mhome__screen--light { color: #111827; }
-  .mhome__screen--dawn .mhome__title, .mhome__screen--light .mhome__title { color: #111827; }
-  .mhome__screen--dawn .mhome__label, .mhome__screen--light .mhome__label, .mhome__screen--light .mhome__sub { color: #64748b; }
-  .mhome__screen--dawn .mhome__risk, .mhome__screen--light .mhome__review { background: #fff; border-color: rgba(17, 24, 39, 0.06); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04); }
-  .mhome__screen--dawn .mhome__risk p { color: #4b5563; }
-  .mhome__screen--light .mhome__review p { color: #1f2937; }
-  .mhome__screen--light .mhome__review footer { color: #6b7280; }
-  .mhome__screen--light .mhome__link { color: #111827; text-decoration-color: rgba(17, 24, 39, 0.3); }
-  .mhome__screen--light .mhome__more { border-color: rgba(17, 24, 39, 0.16); color: #111827; }
+  /* palette: night #121216, card #1b1b21, paper #f5f2ea, plane #3a36e0, sky #7b78ff, fold #ff7a55, sun #ffc145, call #10b981 */
+  .mhome { display: none; background: #121216; color: #f5f2ea; padding: 12px 10px 0; }
   @media (max-width: 860px) { .mhome { display: block; } }
-  .mhome__screen { padding: 64px 22px 8px; }
-  .mhome__screen--more { padding: 48px 22px 56px; }
-  .mhome__label { margin: 0; font: 500 11px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; }
-  .mhome__title { margin: 14px 0 0; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; color: #fff; }
-  .mhome__sub { margin: 8px 0 0; font-size: 14px; color: #94a3b8; }
-  .mhome__stars { color: #ffc531; letter-spacing: 0.04em; }
 
-  .mhome__tiles { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .mhome__tile { min-height: 128px; padding: 18px 16px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s ease; }
-  .mhome__tile:active { transform: scale(0.97); }
-  .mhome__tile b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-  .mhome__price { margin-top: auto; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-  .mhome__term { margin-top: 2px; font-size: 13px; color: #94a3b8; }
+  .mhome__card { position: sticky; top: 12px; min-height: calc(100svh - 24px); margin-bottom: 28px; padding: 34px 22px 30px; border-radius: 34px;
+    background: #1b1b21; border: 1px solid rgba(255, 255, 255, 0.06); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.45);
+    transform-origin: 50% 0; will-change: transform; overflow: hidden; }
+  .mhome__title { margin: 0; font-size: clamp(38px, 11vw, 54px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; color: #f5f2ea; }
+  .mhome__sub { margin: 16px 0 0; font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: #6e6e7a; }
 
-  .mhome__all { margin-top: 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); }
-  .mhome__all summary { list-style: none; cursor: pointer; padding: 16px 18px; font-size: 16px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
-  .mhome__all summary::-webkit-details-marker { display: none; }
-  .mhome__all summary::after { content: '+'; font-size: 22px; color: #94a3b8; line-height: 1; }
-  .mhome__all[open] summary::after { content: '−'; }
-  .mhome__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 16px; }
-  .mhome__chips a { padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; text-decoration: none; font-size: 14px; }
+  /* services: gradient pills with a round photo on the left, like the stryds goal pills */
+  .mhome__tiles { display: grid; gap: 12px; margin-top: 28px; }
+  .mhome__tile { position: relative; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; column-gap: 8px; min-height: 92px;
+    padding: 14px 22px 14px 94px; border-radius: 999px; color: #fff; text-decoration: none; }
+  .mhome__face { position: absolute; left: 10px; top: 50%; width: 72px; height: 72px; translate: 0 -50%; border-radius: 50%; object-fit: cover; }
+  .mhome__tile[data-tone='0'] { background: linear-gradient(90deg, #3a36e0, #7b78ff); }
+  .mhome__tile[data-tone='1'] { background: linear-gradient(90deg, #b06cff, #7b78ff); }
+  .mhome__tile[data-tone='2'] { background: linear-gradient(90deg, #e0619a, #ff7a55); }
+  .mhome__tile[data-tone='3'] { background: linear-gradient(90deg, #ff7a55, #ffc145); color: #1a1206; }
+  /* the conveyor (stryds "Achieve your goals", card_01 Lottie): pills ride up all the time, grow to full size in the
+     middle and shrink again; the column fades out at both ends. Sizes come from the script (--pw, --ph). */
+  .mhome__tiles.is-moving { position: relative; display: block; height: calc(var(--ph) * 4.6); margin-top: 18px;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .mhome__tiles.is-moving .mhome__tile { position: absolute; left: 50%; top: 50%; width: var(--pw); height: var(--ph); min-height: 0; margin: 0;
+    padding: 0 20px 0 calc(var(--ph) * 0.93); will-change: transform; }
+  .mhome__tiles.is-moving .mhome__face { left: calc(var(--ph) * 0.08); width: calc(var(--ph) * 0.76); height: calc(var(--ph) * 0.76); }
+  .mhome__price { flex-basis: 100%; font-size: 28px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; }
+  .mhome__tile b { font-size: 16px; font-weight: 700; }
+  .mhome__term { font-size: 14px; opacity: 0.75; }
+  .mhome__group { margin-top: 26px; }
+  .mhome__group h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a96; }
+  .mhome__allv { display: inline-flex; margin-top: 28px; padding: 16px 24px; border-radius: 999px; background: #f5f2ea; color: #121216; font-weight: 800; text-decoration: none; }
+  .mhome__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mhome__chips a { padding: 9px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #f5f2ea; text-decoration: none; font-size: 15px; }
 
-  .mhome__steps { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: s; }
-  .mhome__steps li { counter-increment: s; position: relative; padding: 0 0 26px 52px; }
-  .mhome__steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); font-size: 15px; font-weight: 600; }
-  .mhome__steps li:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: 38px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.12); }
-  .mhome__steps b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-  .mhome__steps span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: #b6bfcc; }
+  /* the Yandex reviews widget in a light frame, with its own scroll */
+  .mhome__widget { margin-top: 22px; height: min(440px, 52svh); border-radius: 24px; overflow: hidden; background: #fff; }
+  .mhome__widget iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .mhome__ya { display: inline-flex; margin-top: 18px; color: #7b78ff; font-weight: 700; text-decoration: none; }
 
-  .mhome__risks { margin-top: 24px; display: grid; gap: 10px; }
-  .mhome__risk { padding: 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
-  .mhome__risk b { display: block; font-size: 16px; font-weight: 600; }
-  .mhome__risk p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #b6bfcc; }
 
-  .mhome__reviews { margin-top: 22px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -22px; padding: 0 22px 4px; scrollbar-width: none; }
-  .mhome__reviews::-webkit-scrollbar { display: none; }
-  .mhome__review { flex: 0 0 86%; scroll-snap-align: start; margin: 0; padding: 20px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
-  .mhome__review p { margin: 0; font-size: 15px; line-height: 1.55; color: #e5e9f0; }
-  .mhome__review footer { margin-top: 14px; font-size: 13px; color: #94a3b8; }
-  .mhome__link { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; color: #fff; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 4px; }
+  /* refusal: the light card, like a printed policy */
+  .mhome__risks { display: grid; gap: 10px; margin-top: 26px; }
+  .mhome__risk { padding: 18px 20px; border-radius: 24px; background: #f5f2ea; color: #121216; }
+  .mhome__risk b { display: block; font-size: 16px; font-weight: 800; }
+  .mhome__risk p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: #3f3f48; }
 
-  .mhome__more { all: unset; box-sizing: border-box; width: 100%; min-height: 56px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; font-weight: 500; text-align: center; cursor: pointer; }
+
+  .mhome__end { position: relative; z-index: 1; display: grid; place-items: center; padding: 30px 0 120px; background: #121216; }
+  .mhome__more { padding: 18px 26px; border-radius: 999px; border: 0; background: #f5f2ea; color: #121216; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }
 </style>

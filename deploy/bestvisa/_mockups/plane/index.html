@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Самолётик · макет</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,sans-serif;background:#f5f2ea;color:#121216;overflow-x:hidden}
+  .row{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:32px 16px}
+  .card{display:grid;place-items:center;gap:10px;padding:24px;border-radius:28px;background:#fff}
+  .card small{color:#6b6b75}
+  .sky{position:relative;height:60vh;min-height:360px;overflow:hidden;border-top:1px solid #e3ddcf}
+  .sky svg{position:absolute;inset:0;width:100%;height:100%}
+  .sky .bg{z-index:0} .sky .air{z-index:3;pointer-events:none}
+  /* content the plane flies over: a panel and the country photo */
+  .panel{position:absolute;z-index:1;left:8%;top:34%;width:min(360px,44%);padding:22px;border-radius:26px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08);font-size:30px;font-weight:800;line-height:1}
+  .photo{position:absolute;z-index:1;right:7%;top:16%;width:min(300px,36vw);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 18px 50px rgba(18,18,22,.2)}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  /* the photo "takes" the plane: a slight push in and a soft glint across it */
+  .photo i{position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+  .photo.hit{animation:take .9s cubic-bezier(.2,.8,.2,1)}
+  .photo.hit i{animation:glint .9s ease-out}
+  @keyframes take{40%{transform:scale(1.04)}}
+  @keyframes glint{to{transform:translateX(120%)}}
+  /* the near wing beats a little, as paper does in the air */
+  .wing-near{transform-box:view-box;transform-origin:48px 62px;animation:beat 1.6s ease-in-out infinite}
+  .wing-far{transform-box:view-box;transform-origin:48px 62px;animation:beat2 1.6s ease-in-out infinite}
+  @keyframes beat{50%{transform:scaleY(.93)}}
+  @keyframes beat2{50%{transform:scaleY(1.05)}}
+</style>
+</head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- paper: a fine grain over the whole plane -->
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0" result="grain"/>
+      <feComposite in="grain" in2="SourceGraphic" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
+    </filter>
+    <!-- each wing is folded once more along its length: an inner and an outer face in two tones, as real paper -->
+    <linearGradient id="nearIn" x1="200" y1="50" x2="40" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9b98ff"/><stop offset="1" stop-color="#5b57f2"/>
+    </linearGradient>
+    <linearGradient id="nearOut" x1="200" y1="50" x2="10" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b57f2"/><stop offset="1" stop-color="#2f2bc9"/>
+    </linearGradient>
+    <linearGradient id="farIn" x1="200" y1="50" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb35a"/><stop offset="1" stop-color="#ff7a55"/>
+    </linearGradient>
+    <!-- only the centre strip is orange, as the fold on the logo; the rest of the plane is blue -->
+    <linearGradient id="farOut" x1="200" y1="50" x2="70" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6d6af8"/><stop offset="1" stop-color="#3a36e0"/>
+    </linearGradient>
+    <linearGradient id="keel" x1="200" y1="50" x2="96" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a27b0"/><stop offset="1" stop-color="#14125c"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#121216" stop-opacity=".28"/><stop offset="1" stop-color="#121216" stop-opacity="0"/></radialGradient>
+
+    <!-- the plane: nose to the right at (200,50), the tail of the centre fold at (48,62) -->
+    <symbol id="plane" viewBox="0 0 210 110" overflow="visible">
+      <g filter="url(#paper)" stroke-linejoin="round" stroke-linecap="round">
+        <!-- far wing, up and away: blue outer flap, the orange centre strip by the fold (as the logo) -->
+        <g data-far><g class="wing-far">
+          <path d="M200 50 L70 6 L60 33 Z" fill="url(#farOut)"/>
+          <path d="M200 50 L60 33 L48 62 Z" fill="url(#farIn)"/>
+          <path d="M200 50 Q131 40 60 33" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+          <!-- the paper's edge: a thin light rim -->
+          <path d="M200 50 L70 6 L60 33 L48 62" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/>
+        </g></g>
+        <!-- the keel hanging under the centre fold, in shadow -->
+        <path d="M200 50 L48 62 L96 100 Z" fill="url(#keel)"/>
+        <path d="M48 62 L96 100 L200 50" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2"/>
+        <!-- near wing, towards us: the big blue face, its flap darker, light along the creases -->
+        <g data-near><g class="wing-near">
+          <path d="M200 50 L48 62 L28 86 Z" fill="url(#nearIn)"/>
+          <path d="M200 50 L28 86 L10 104 Z" fill="url(#nearOut)"/>
+          <path d="M200 50 Q113 66 28 86" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>
+          <path d="M200 50 L10 104 L28 86 L48 62" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>
+        </g></g>
+        <!-- the centre fold, not quite straight, as a fold made by hand -->
+        <path d="M200 50 Q125 54.5 48 62" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="row">
+  <div class="card"><svg width="420" height="220" viewBox="0 0 210 110"><ellipse cx="110" cy="104" rx="80" ry="6" fill="url(#shadow)"/><use href="#plane"/></svg><small>крупно</small></div>
+  <div class="card"><svg width="160" height="84" viewBox="0 0 210 110"><use href="#plane"/></svg><small>как в полёте на компьютере</small></div>
+  <div class="card"><svg width="96" height="50" viewBox="0 0 210 110"><use href="#plane"/></svg><small>как в полёте на телефоне</small></div>
+</div>
+
+<div class="sky" data-sky>
+  <svg class="bg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path data-trail fill="#e0619a" opacity=".85"/></svg>
+  <div class="panel">Виза во&nbsp;Францию</div>
+  <div class="photo" data-plane-target><img src="/media/countries/france.jpg" alt=""><i></i></div>
+  <svg class="air" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g data-plane></g></svg>
+</div>
+
+<script>
+  // demo flight: in from the left over the panel and away into the photo
+  const sky = document.querySelector('[data-sky]'), air = sky.querySelector('.air');
+  const trail = sky.querySelector('[data-trail]'), plane = sky.querySelector('[data-plane]'), photo = sky.querySelector('[data-plane-target]');
+  // the flying plane is a full copy of the drawing, so its wings can bank on their own
+  plane.innerHTML = '<g data-body transform="translate(-48 -62)">' + document.getElementById('plane').innerHTML + '</g>';
+  const body = plane.querySelector('[data-body]'), near = plane.querySelector('[data-near]'), far = plane.querySelector('[data-far]');
+  const toSvg = (x, y) => { const m = air.getScreenCTM().inverse(); return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; };
+  const target = () => { const r = photo.getBoundingClientRect(); return toSvg(r.left + r.width / 2, r.top + r.height / 2); };
+  const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const FROM = { x: -150, y: 150 }, FLY = 7000, WOB = 110, SIZE = 0.43;
+  const at = (k) => {
+    const to = target(), dx = to.x - FROM.x, dy = to.y - FROM.y, len = Math.hypot(dx, dy);
+    const off = WOB * Math.sin(Math.PI * 1.6 * k) * (1 - k);
+    return { x: FROM.x + dx * k - (dy / len) * off, y: FROM.y + dy * k + (dx / len) * off };
+  };
+  const heading = (k) => { const a = at(Math.max(0, k - 0.004)), b = at(Math.min(1, k + 0.004)); return Math.atan2(b.y - a.y, b.x - a.x); };
+  // the line: thin at the plane's tail, gaining its full width over the first stretch behind it
+  const ribbon = (pts, W = 6, GROW = 140) => {
+    let run = 0; const L = [], R = [];
+    for (let i = pts.length - 1; i >= 0; i--) {
+      if (i < pts.length - 1) run += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      const w = (W / 2) * Math.min(1, run / GROW);
+      L.push((pts[i].x + nx * w).toFixed(1) + ' ' + (pts[i].y + ny * w).toFixed(1));
+      R.push((pts[i].x - nx * w).toFixed(1) + ' ' + (pts[i].y - ny * w).toFixed(1));
+    }
+    return 'M' + L.join('L') + 'L' + R.reverse().join('L') + 'Z';
+  };
+  let t0 = performance.now(), hit = false;
+  const frame = (now) => {
+    let k = (now - t0) / FLY;
+    if (k > 1.3) { t0 = now; k = 0; hit = false; photo.classList.remove('hit'); }
+    k = Math.min(1, k);
+    const p = at(k), pts = [];
+    for (let kk = 0; kk < k; kk += 0.004) pts.push(at(kk));
+    pts.push(p);
+    trail.setAttribute('d', pts.length > 2 ? ribbon(pts) : '');
+    // bank: on a turn one wing shows wider and the other narrower; pitch: a light bob of the nose
+    const ang = heading(k), turn = Math.max(-1, Math.min(1, (heading(Math.min(1, k + 0.02)) - ang) * 6));
+    const pitch = 3.5 * Math.sin((now / 1300) * Math.PI * 2);
+    const flip = Math.cos(ang) < 0 ? ' scale(1 -1)' : '';
+    near.setAttribute('transform', `translate(48 62) scale(1 ${(1 + 0.3 * turn).toFixed(3)}) translate(-48 -62)`);
+    far.setAttribute('transform', `translate(48 62) scale(1 ${(1 - 0.3 * turn).toFixed(3)}) translate(-48 -62)`);
+    // into the photo it shrinks and fades
+    const size = SIZE * (1 - 0.9 * smooth(0.6, 1, k));
+    plane.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(ang * 180 / Math.PI + pitch).toFixed(1)})${flip} scale(${size.toFixed(3)})`);
+    plane.style.opacity = (1 - smooth(0.85, 1, k)).toFixed(3);
+    // its shadow falls on whatever it flies over, further below the higher (bigger) it is
+    const s = size / SIZE;
+    plane.style.filter = `drop-shadow(${(10 * s).toFixed(1)}px ${(26 * s).toFixed(1)}px ${(7 * s).toFixed(1)}px rgba(18,18,22,${(0.22 * s).toFixed(2)}))`;
+    if (!hit && k > 0.93) { hit = true; photo.classList.add('hit'); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+</script>
+</body></html>

@@ -74,15 +74,19 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                 const t = packageTable(s.tabs);
                 const short = (n: string) => n.replace(/^Подача без присутствия/, 'Подаём за вас').replace(/^Подготовка документов/, 'Готовим документы');
                 return (
-                  <div class="ptable-wrap">
+                  <div class="ptable-wrap" data-ptable>
+                    <p class="ptable__hint">Нажмите на тариф, чтобы выбрать</p>
                     <table class="ptable">
                       <thead>
                         <tr>
                           <th class="ptable__corner"></th>
-                          {t.cols.map((c: any) => (
-                            <th class="ptable__col">
-                              <span class="ptable__name">{short(c.name)}</span>
-                              <span class="ptable__price">{c.total}</span>
+                          {t.cols.map((c: any, i: number) => (
+                            <th class:list={['ptable__col', { 'is-on': i === t.cols.length - 1 }]}>
+                              <button type="button" class="ptable__pick" data-pick={i} data-name={short(c.name)} data-full={c.name} data-total={c.total} aria-pressed={i === t.cols.length - 1 ? 'true' : 'false'}>
+                                <span class="ptable__name">{short(c.name)}</span>
+                                <span class="ptable__price">{c.total}</span>
+                                <span class="ptable__radio" aria-hidden="true"></span>
+                              </button>
                             </th>
                           ))}
                         </tr>
@@ -91,25 +95,23 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
                         {t.rows.map((r: any) => (
                           <tr>
                             <th scope="row">{r.label}</th>
-                            {r.has.map((h: boolean | string) => (
-                              <td class:list={{ 'is-yes': h === true, 'is-note': typeof h === 'string' }} aria-label={h === true ? 'входит' : typeof h === 'string' ? h : 'не входит'}>
+                            {r.has.map((h: boolean | string, i: number) => (
+                              <td class:list={{ 'is-yes': h === true, 'is-note': typeof h === 'string', 'is-on': i === t.cols.length - 1 }} aria-label={h === true ? 'входит' : typeof h === 'string' ? h : 'не входит'}>
                                 {h === true ? '✓' : typeof h === 'string' ? h : '—'}
                               </td>
                             ))}
                           </tr>
                         ))}
                       </tbody>
-                      <tfoot>
-                        <tr>
-                          <td></td>
-                          {t.cols.map((c: any, i: number) => (
-                            <td>
-                              <a class:list={['btn', i === t.cols.length - 1 && t.cols.length > 1 ? 'btn--accent' : 'btn--light']} href="#zayavka" data-order={`Тариф «${c.name}» — ${c.total}`}>Выбрать</a>
-                            </td>
-                          ))}
-                        </tr>
-                      </tfoot>
                     </table>
+                    {(() => {
+                      const last = t.cols[t.cols.length - 1];
+                      return (
+                        <a class="btn btn--accent ptable__cta" href="#zayavka" data-order={`Тариф «${last.name}» — ${last.total}`} data-cta>
+                          Выбрать «<span data-cta-name>{short(last.name)}</span>» <small>· <span data-cta-total>{last.total}</span></small>
+                        </a>
+                      );
+                    })()}
                   </div>
                 );
               })()}
@@ -428,3 +430,26 @@ const richest = (tabs: any[]) => tabs.reduce((best, t, i) => (t.rows.length > ta
     }
   })
 }
+
+<script is:inline>
+  // price table: tap a package in the header to pick it — its column lights up and the one call to action below
+  // the table names it (and carries it into the request form via data-order)
+  (() => {
+    if (window.__ptablePick) return;
+    window.__ptablePick = true;
+    document.addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-pick]');
+      if (!pick) return;
+      const box = pick.closest('[data-ptable]');
+      const i = +pick.dataset.pick;
+      box.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b === pick)));
+      box.querySelectorAll('.ptable tr').forEach((tr) => {
+        [...tr.children].slice(1).forEach((cell, j) => cell.classList.toggle('is-on', j === i));
+      });
+      const cta = box.querySelector('[data-cta]');
+      cta.querySelector('[data-cta-name]').textContent = pick.dataset.name;
+      cta.querySelector('[data-cta-total]').textContent = pick.dataset.total;
+      cta.dataset.order = `Тариф «${pick.dataset.full}» — ${pick.dataset.total}`;
+    });
+  })();
+</script>
