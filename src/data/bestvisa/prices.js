@@ -1,6 +1,6 @@
 // The phone prices screen («Цены и услуги»): folders of rows, each row a page of this site.
-// Prices and terms are the service pages' own figures (checked 25.11.2026); an empty price means "назовём по телефону".
-// A row: [name, term, price, page slug, icon (only for rows without a country photo)].
+// Prices and terms are the service pages' own figures (checked against bestvisa.ru 26.11.2026); an empty price means "назовём по телефону".
+// A row: [name, term, price, page slug, icon (only for rows without a country photo), a note under the price].
 
 export const FOLDERS = [
   { name: 'Чаще всего', color: '#dff26a', more: ['Все страны', '/uslugi/oformlenie-viz/'], rows: [
@@ -17,8 +17,24 @@ export const FOLDERS = [
     ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'],
     ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'],
     ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'],
-    ['Чехия', '', '', 'viza-v-chehiyu'],
     ['Австрия', '', '', 'viza-v-avstriyu'],
+    ['Бельгия', '', '', 'viza-v-belgiyu'],
+    ['Латвия', '', '', 'viza-v-latviyu'],
+    ['Литва', '', '', 'viza-v-litvu'],
+    ['Мальта', '', '', 'viza-na-maltu'],
+    ['Нидерланды', '', '', 'viza-v-niderlandy'],
+    ['Норвегия', '', '', 'viza-v-norvegiyu'],
+    ['Польша', '', '', 'viza-v-polshe'],
+    ['Португалия', '', '', 'viza-v-portugaliyu'],
+    ['Румыния', '', '', 'viza-v-rumyniyu'],
+    ['Словакия', '', '', 'viza-v-slovakiyu'],
+    ['Словения', '', '', 'viza-v-sloveniyu'],
+    ['Финляндия', '', '', 'viza-v-finlyandiyu'],
+    ['Хорватия', '', '', 'viza-v-khorvatiyu'],
+    ['Чехия', '', '', 'viza-v-chehiyu'],
+    ['Швейцария', '', '', 'viza-v-shveytsariyu'],
+    ['Швеция', '', '', 'viza-v-shvetsiyu'],
+    ['Эстония', '', '', 'viza-v-estoniyu'],
   ] },
   { name: 'Другие страны', color: '#ff8f73', more: ['Все страны', '/uslugi/oformlenie-viz/'], rows: [
     ['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'],
@@ -27,21 +43,24 @@ export const FOLDERS = [
     ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'],
     ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'],
     ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu'],
+    ['Новая Зеландия', '1,5–2 месяца', '43 000 ₽', 'viza-v-novuyu-zelandiyu'],
+    ['Сингапур', '4–6 рабочих дней', '15 000 ₽', 'viza-v-singapur'],
+    ['Тайвань', '5–7 рабочих дней', 'от 18 000 ₽', 'viza-v-taivan'],
   ] },
   { name: 'Загранпаспорт', color: '#ffc145', more: ['Все сроки и цены', '/uslugi/poluchit-zagranpasport-v-moskve/'], rows: [
-    ['Взрослый, 10 лет', 'за 20 дней', '16 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'],
-    ['Взрослый, 10 лет', 'за 8 дней', '67 000 ₽', 'zagran-passport-srochno', 'pass'],
-    ['Детский, 10 лет', 'за 10 дней', '20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'],
-    ['Детский, 5 лет', 'за 1 день', '25 000 ₽', 'zagran-passport-srochno', 'pass'],
+    ['Взрослый, 10 лет', '4–20 рабочих дней, биометрический', 'от 16 000 ₽', 'zagranpasport-10-lev-novogo-obrazca', 'pass', '+ пошлина 6\u00a0000\u00a0₽'],
+    ['Взрослый, 5 лет', '4–20 рабочих дней, старого образца', 'от 16 000 ₽', 'zagran-starogo-obrazca-5-let', 'pass', '+ пошлина 2\u00a0000\u00a0₽'],
+    ['Детский, 10 лет', '2–10 рабочих дней, биометрический', 'от 20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 3\u00a0000\u00a0₽'],
+    ['Детский, 5 лет', 'от 2–3 часов до 10 дней, старого образца', 'от 14 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 1\u00a0000\u00a0₽'],
   ] },
   // every service of the site besides visas and passports is here, so this folder has no «all» link
   { name: 'Другие услуги', color: '#b9b7ff', more: null, rows: [
-    ['Карты иностранных банков', 'дистанционно', '', 'karty-inostrannykh-bankov', 'card'],
-    ['Страхование', 'полисы РФ', '', 'strakhovanie', 'shield'],
-    ['Приглашения в РФ', 'туристические и деловые', '', 'priglasheniya-v-rf', 'mail'],
-    ['ВНЖ в Европе', 'Digital Nomad', '', 'vnzh-v-evrope', 'globe'],
-    ['Карта АТЭС', 'деловые поездки', '', 'karta-ates', 'id'],
-    ['Туры за рубеж', 'подбор по миру', '', 'tury-za-rubezh', 'tour'],
+    ['Карты иностранных банков', 'банки Казахстана, Киргизии, Грузии, Турции', '', 'karty-inostrannykh-bankov', 'card'],
+    ['Страхование', 'покрытие 30 000–100 000 €, полис за несколько минут', '', 'strakhovanie', 'shield'],
+    ['Приглашения в РФ', 'деловые, рабочие и частные', '', 'priglasheniya-v-rf', 'mail'],
+    ['ВНЖ в Европе', 'Испания, Португалия, Венгрия и другие', '', 'vnzh-v-evrope', 'globe'],
+    ['Карта АТЭС', 'на 5 лет, оформление 3–6 месяцев', '', 'karta-ates', 'id'],
+    ['Туры за рубеж', 'Турция, Египет, ОАЭ, Таиланд, Мальдивы', '', 'tury-za-rubezh', 'tour'],
   ] },
 ];
 

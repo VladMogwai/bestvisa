@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Цены на десктопе · три варианта · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* «Цены и услуги» on a computer, in the language of the phone screen (dark, wave-tabbed folders, the country's
+     photo in a ring), three ways to use the width: A the phone stack, centred; B all folders side by side;
+     C the tabs in a column on the left, the open folder wide on the right. Same data, each frame live. */
+  :root { --night:#0e0e11; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Manrope',system-ui,sans-serif; background:#070709; color:var(--paper); -webkit-font-smoothing:antialiased; padding:40px 28px 80px; }
+  header.page { max-width:1260px; margin:0 auto 28px; }
+  header.page h1 { font-size:clamp(30px,3vw,44px); font-weight:800; letter-spacing:-.04em; }
+  header.page p { margin-top:8px; color:var(--mute); font-size:16px; max-width:52em; line-height:1.45; }
+  .v { max-width:1260px; margin:0 auto 54px; }
+  .v > h2 { font-size:24px; font-weight:800; letter-spacing:-.03em; }
+  .v > p { margin-top:6px; color:var(--mute); font-size:15px; line-height:1.45; max-width:56em; }
+  .frame { margin-top:16px; height:720px; border-radius:28px; background:var(--night); overflow:hidden; position:relative; box-shadow:0 0 0 1px rgba(245,242,234,.08), 0 40px 80px rgba(0,0,0,.5); }
+  .scroll { position:absolute; inset:0; overflow-y:auto; scrollbar-width:thin; }
+  .head { display:flex; align-items:center; gap:24px; padding:30px 40px 0; }
+  .head h3 { font-size:40px; line-height:1; font-weight:800; letter-spacing:-.045em; white-space:nowrap; }
+  .q { flex:1; max-width:520px; height:52px; border-radius:16px; background:#1b1b21; display:flex; align-items:center; gap:10px; padding:0 16px; color:var(--mute); font-size:16px; }
+  .q svg { width:19px; height:19px; }
+  .x { margin-left:auto; width:44px; height:44px; border-radius:50%; background:#1f1f26; display:grid; place-items:center; font-size:22px; }
+
+  /* shared: a folder (wave tab drawn to its width + body), rows with a photo ring */
+  .fold { position:relative; color:var(--ink); }
+  .fold__tab { position:relative; height:76px; }
+  .fold__tab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .fold__tab span { position:absolute; left:24px; top:16px; display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .fold__tab i { font:600 12px/1 ui-monospace,Menlo,monospace; font-style:normal; opacity:.6; }
+  .fold__body { margin-top:-1px; padding:0 22px 18px; border-radius:0 0 30px 30px; background:var(--c); }
+  .rows { display:grid; gap:0 28px; }
+  .row { display:flex; align-items:center; gap:14px; padding:10px 0; color:inherit; text-decoration:none; }
+  .row .t { min-width:0; }
+  .row b { display:block; font-size:16.5px; font-weight:800; letter-spacing:-.02em; }
+  .row small { display:block; margin-top:2px; font-size:13px; font-weight:600; opacity:.62; }
+  .row .p { margin-left:auto; font-size:18px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
+  .ico { position:relative; width:56px; height:56px; flex:none; display:grid; place-items:center; }
+  .ico .ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .ico .ring circle { fill:none; stroke-width:5.5; }
+  .ico .ring .tr { stroke:rgba(18,18,22,.16); }
+  .ico .ring .arc { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:calc(var(--len) * (1 - var(--p))); transition:stroke-dashoffset .7s cubic-bezier(.305,0,0,1); }
+  .row:hover .arc { stroke-dashoffset:0; }
+  .face { width:40px; height:40px; border-radius:50%; overflow:hidden; background:var(--ink); color:var(--c); display:grid; place-items:center; font-size:13px; font-weight:800; }
+  .face img { width:100%; height:100%; object-fit:cover; display:block; }
+  .face svg { width:20px; height:20px; }
+  .more { display:inline-block; margin-top:8px; padding-top:12px; font-size:14px; font-weight:800; color:inherit; text-decoration:none; }
+
+  /* A · the phone stack, centred, its list in two columns */
+  .A .stack { width:min(780px, 100% - 80px); margin:26px auto 30px; }
+  .A .fold { margin-top:-26px; cursor:pointer; }
+  .A .fold:first-child { margin-top:0; }
+  .A .fold:not(.front) .fold__body { height:0; overflow:hidden; padding:0; }
+  .A .fold:not(.front) .fold__body > * { visibility:hidden; }
+  .A .fold { filter:drop-shadow(0 -6px 14px rgba(0,0,0,.35)); }
+  .A .rows { grid-template-columns:1fr 1fr; }
+  .A .fold__body > .rows { margin-top:-14px; }
+
+  /* B · all folders side by side: each a column, its own list scrolls */
+  .B .cols { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; padding:30px 24px 24px; height:calc(100% - 82px); }
+  .B .fold { display:flex; flex-direction:column; min-height:0; }
+  .B .fold__tab { height:64px; flex:none; }
+  .B .fold__tab span { left:18px; top:14px; font-size:15px; }
+  .B .fold__body { flex:1; min-height:0; overflow-y:auto; padding:0 14px 14px; scrollbar-width:none; }
+  .B .rows { margin-top:-10px; }
+  .B .row { gap:10px; padding:8px 0; flex-wrap:wrap; }
+  .B .ico { width:46px; height:46px; }
+  .B .face { width:32px; height:32px; font-size:11px; }
+  .B .row b { font-size:14.5px; }
+  .B .row small { font-size:12px; }
+  .B .row .p { margin-left:56px; font-size:15px; flex-basis:100%; }
+
+  /* C · the tabs in a column on the left (each a wave tab turned on its side), the open folder wide on the right */
+  .C .body { display:grid; grid-template-columns:250px minmax(0,1fr); gap:0; padding:30px 40px 30px; height:calc(100% - 82px); }
+  .C .side { display:flex; flex-direction:column; gap:0; padding-top:10px; }
+  .C .side button { position:relative; height:62px; margin-bottom:-6px; border:0; background:none; text-align:left; cursor:pointer; font:inherit; color:var(--ink); }
+  .C .side button svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); transition:transform .35s cubic-bezier(.34,1.6,.5,1); }
+  .C .side button span { position:relative; padding-left:22px; font-size:16px; font-weight:800; letter-spacing:-.02em; display:flex; gap:8px; align-items:center; }
+  .C .side button i { font:600 12px/1 ui-monospace,Menlo,monospace; font-style:normal; opacity:.6; }
+  .C .side button:not(.on) svg { transform:translateX(-14px); }
+  .C .side button:not(.on):hover svg { transform:translateX(-6px); }
+  .C .panel { min-height:0; border-radius:0 30px 30px 30px; background:var(--c); color:var(--ink); padding:26px 30px; overflow-y:auto; scrollbar-width:none; transition:background .3s; }
+  .C .panel h4 { font-size:30px; font-weight:800; letter-spacing:-.04em; }
+  .C .rows { grid-template-columns:1fr 1fr; margin-top:12px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>«Цены и услуги» на десктопе: три варианта</h1>
+  <p>Тот же язык, что на телефоне: тёмный экран, папки с ярлыками-волнами, фото страны в кольце, при наведении кольцо заполняется. Разница — как использовать ширину. Каждая рамка живая: папки переключаются, списки листаются.</p>
+</header>
+<section class="v"><h2>A · Стопка, как на телефоне</h2><p>Та же стопка папок по центру, только шире: список в открытой папке в две колонки. Ближе всего к телефону, один в один по ощущению. По бокам много пустого места.</p><div class="frame A"><div class="scroll" data-a></div></div></section>
+<section class="v"><h2>B · Все папки рядом</h2><p>Пять папок стоят колонками, всё видно сразу, ничего не надо переключать: взгляд идёт по колонкам. У каждой свой список с прокруткой. Самый быстрый для сравнения цен, но папки узкие.</p><div class="frame B"><div class="scroll" data-b></div></div></section>
+<section class="v"><h2>C · Ярлыки слева, папка справа</h2><p>Ярлыки-волны лежат столбиком слева, как закладки в картотеке; открытая папка выдвигается и занимает всю правую часть, список в две колонки. Похоже на телефон, но удобнее для мыши и экрана.</p><div class="frame C"><div class="scroll" data-c></div></div></section>
+<script>
+(() => {
+  const I = {
+    card: '<rect x="4" y="11" width="40" height="27" rx="5"/><path d="M4 19h40M10 31h10"/>', shield: '<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+    mail: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M7 13l17 13 17-13"/>', globe: '<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36"/>',
+    id: '<rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="16" cy="22" r="5"/><path d="M28 19h10M28 25h10"/>', tour: '<path d="M7 35l11-12 8 8 5-5 10 9"/><circle cx="33" cy="17" r="3.5"/>',
+    pass: '<rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="20" r="6"/><path d="M17 34h14"/>',
+  };
+  const F = [
+    ['Чаще всего', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽'], ['Франция', '4–5 недель', 'от 9 900 ₽'], ['США', 'от 2–4 недель', 'от 10 900 ₽'], ['Испания', '4–5 недель', 'от 9 900 ₽'], ['Германия', '3–4 недели', 'от 9 900 ₽']]],
+    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽'], ['Венгрия', '2–3 недели', 'от 9 900 ₽'], ['Болгария', '4–6 недель', 'от 9 900 ₽'], ['Кипр', '2–3 недели', 'от 9 900 ₽'], ['Греция', '3–4 недели', 'от 9 900 ₽'], ['Чехия', '', ''], ['Австрия', '', '']]],
+    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽'], ['Канада', '2–4 месяца', 'от 29 000 ₽'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽'], ['Австралия', '5–6 недель', '29 000 ₽']]],
+    ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', 'за 20 дней', '16 000 ₽', 'pass'], ['Взрослый, 10 лет', 'за 8 дней', '67 000 ₽', 'pass'], ['Детский, 10 лет', 'за 10 дней', '20 000 ₽', 'pass'], ['Детский, 5 лет', 'за 1 день', '25 000 ₽', 'pass']]],
+    ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'дистанционно', '', 'card'], ['Страхование', 'полисы РФ', '', 'shield'], ['Приглашения в РФ', 'туристические и деловые', '', 'mail'], ['ВНЖ в Европе', 'Digital Nomad', '', 'globe'], ['Карта АТЭС', 'деловые поездки', '', 'id'], ['Туры за рубеж', 'подбор по миру', '', 'tour']]],
+  ];
+  const PHOTO = { 'Япония': 'tokyo', 'Таиланд': 'bangkok', 'Франция': 'paris', 'США': 'new-york', 'Испания': 'barcelona', 'Италия': 'rome', 'Греция': 'santorini', 'Великобритания': 'london', 'Австрия': 'alps', 'Германия': 'alps' };
+  const GR = [['#2ed158', '#00c7be'], ['#0584ff', '#00c7be'], ['#bf59f2', '#5d5bff'], ['#bf59f2', '#ff375e'], ['#fe9f05', '#ff453a'], ['#2ed158', '#fed709']];
+  let gid = 0;
+  const badge = (n, b, k) => {
+    const id = 'g' + gid++, [c1, c2] = GR[k % 6], r = 25.5, len = (2 * Math.PI * r).toFixed(1), p = [0.3, 0.42, 0.22, 0.55, 0.36, 0.48][k % 6];
+    const face = b ? `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${I[b]}</svg>` : PHOTO[n] ? `<img src="/media/cities/${PHOTO[n]}.jpg" alt="">` : n.slice(0, 2).toUpperCase();
+    return `<span class="ico"><svg class="ring" viewBox="0 0 56 56" style="--len:${len}px;--p:${p}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle class="tr" cx="28" cy="28" r="${r}"/><circle class="arc" cx="28" cy="28" r="${r}" stroke="url(#${id})"/></svg><span class="face">${face}</span></span>`;
+  };
+  const rows = (list) => `<div class="rows">${list.map(([n, t, p, b], k) => `<a class="row" href="#">${badge(n, b, k)}<span class="t"><b>${n}</b><small>${p ? t : t ? t + ' · цена по телефону' : 'срок и цена по телефону'}</small></span>${p ? `<span class="p">${p}</span>` : ''}</a>`).join('')}</div>`;
+  const wave = (W, T = 44, R = 30, H = 76) => { const a = Math.min(W * 0.5, 230), b = a + 70; return `M0 ${H + 6} L0 ${R} Q0 0 ${R} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R} L${W} ${H + 6} Z`; };
+  const head = `<div class="head"><h3>Цены и&nbsp;услуги</h3><div class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Куда едете? Например, Испания</div><span class="x">×</span></div>`;
+  const fold = ([n, c, l], i) => `<section class="fold" data-i="${i}" style="--c:${c}"><div class="fold__tab"><svg><path fill="${c}"/></svg><span>${n}<i>${l.length}</i></span></div><div class="fold__body">${rows(l)}</div></section>`;
+  const shape = (root) => root.querySelectorAll('.fold').forEach((f) => { const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth, H = f.querySelector('.fold__tab').clientHeight; if (!W) return; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.querySelector('path').setAttribute('d', wave(W, H * 0.58, 26, H)); });
+  // A
+  const A = document.querySelector('[data-a]'); let frontA = 0;
+  const drawA = () => {
+    const order = F.map((_, i) => i).filter((i) => i !== frontA).concat(frontA);
+    A.innerHTML = head + `<div class="stack">${order.map((i) => fold(F[i], i)).join('')}</div>`;
+    A.querySelector('.stack').lastElementChild.classList.add('front');
+    shape(A);
+  };
+  A.addEventListener('click', (e) => { const f = e.target.closest('.fold'); if (f && !f.classList.contains('front')) { frontA = +f.dataset.i; drawA(); } });
+  // B
+  const B = document.querySelector('[data-b]');
+  B.innerHTML = head + `<div class="cols">${F.map(fold).join('')}</div>`;
+  // C
+  const C = document.querySelector('[data-c]'); let cur = 0;
+  const sideWave = (W, H) => `M0 0 L${W * 0.72} 0 C${W * 0.82} 0 ${W * 0.84} ${H * 0.18} ${W * 0.9} ${H * 0.18} L${W - 14} ${H * 0.18} Q${W} ${H * 0.18} ${W} ${H * 0.18 + 14} L${W} ${H} L0 ${H} Z`;
+  const drawC = () => {
+    C.innerHTML = head + `<div class="body"><nav class="side">${F.map(([n, c, l], i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}" style="--c:${c};z-index:${i === cur ? 9 : 5 - i}"><svg viewBox="0 0 250 62" preserveAspectRatio="none"><path d="M0 8 Q0 0 8 0 L182 0 C200 0 206 14 220 14 L242 14 Q250 14 250 22 L250 62 L0 62 Z" fill="${c}"/></svg><span>${n}<i>${l.length}</i></span></button>`).join('')}</nav>
+      <div class="panel" style="--c:${F[cur][1]}"><h4>${F[cur][0]}</h4>${rows(F[cur][2])}</div></div>`;
+  };
+  C.addEventListener('click', (e) => { const b = e.target.closest('.side button'); if (b) { cur = +b.dataset.i; drawC(); } });
+  const all = () => { drawA(); shape(B); drawC(); };
+  addEventListener('resize', () => { shape(A); shape(B); });
+  document.fonts.ready.then(all); all();
+})();
+</script>
+</body>
+</html>

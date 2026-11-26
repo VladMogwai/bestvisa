@@ -1,35 +1,16 @@
 ---
 // bestvisa home on phones, below the call screen and the rings: big rounded cards that slide up over each other
-// (stryds.com manner) — what we do, can we be trusted, if refused, the other services; then "Подробнее" opens the regular
+// (stryds.com manner) — what we do and for how much (the price folders, the first rows of each; «Ещё N →» opens them
+// all), can we be trusted, if refused; then "Подробнее" opens the regular
 // home blocks (kept once in the HTML for search engines).
 // Desktop never shows this (CSS, max-width: 860px). Prices and terms are the service pages' own figures.
 import { company } from '../data/site.js';
 import CardStack from './CardStack.astro';
 import PricesFolders from './PricesFolders.astro';
+import PriceStack from './PriceStack.astro';
 import ReviewRows from './ReviewRows.astro';
 import { refusalRows } from '../data/bestvisa/refusal.js';
 
-// round photos on the left of each pill (Unsplash, free licence; deploy/bestvisa/media/cities)
-const tiles = [
-  { title: 'Шенген', price: 'от 9 900 ₽', term: '4–5 недель', photo: 'paris', href: '/uslugi/shengenskaya-zona/' },
-  { title: 'Япония', price: 'от 5 900 ₽', term: '5–6 рабочих дней', photo: 'tokyo', href: '/uslugi/viza-v-yaponiyu/' },
-  { title: 'США', price: 'от 10 900 ₽', term: 'от 2–4 недель', photo: 'new-york', href: '/uslugi/viza-v-ssha/' },
-  { title: 'Загранпаспорт', price: 'от 16 000 ₽', term: '+ госпошлина', photo: 'passport', href: '/uslugi/poluchit-zagranpasport-v-moskve/' },
-];
-// "Остальные услуги": a plain, still card of links grouped by kind; every link is a page of this site
-const more = [
-  { title: 'Шенген', links: [['Франция', 'viza-vo-francziyu'], ['Испания', 'viza-v-ispaniyu'], ['Италия', 'viza-v-italiyu'], ['Германия', 'viza-v-germaniyu'],
-    ['Греция', 'viza-v-greciyu'], ['Португалия', 'viza-v-portugaliyu'], ['Швейцария', 'viza-v-shveytsariyu'], ['Нидерланды', 'viza-v-niderlandy'],
-    ['Чехия', 'viza-v-chehiyu'], ['Австрия', 'viza-v-avstriyu'], ['Финляндия', 'viza-v-finlyandiyu'], ['Венгрия', 'viza-v-vengriyu'],
-    ['Хорватия', 'viza-v-khorvatiyu'], ['Болгария', 'viza-v-bolgariyu'], ['Все страны Шенгена', 'shengenskaya-zona']] },
-  { title: 'Другие страны', links: [['Великобритания', 'viza-v-britaniyu'], ['Канада', 'viza-v-kanadu'], ['Австралия', 'viza-v-avstraliyu'],
-    ['Новая Зеландия', 'viza-v-novuyu-zelandiyu'], ['Китай', 'viza-v-kitay'], ['Южная Корея', 'viza-v-yuzhnuyu-koreyu'], ['Индия', 'viza-v-indiyu'],
-    ['Таиланд', 'viza-v-tailand'], ['Сингапур', 'viza-v-singapur'], ['Тайвань', 'viza-v-taivan'], ['Кипр', 'viza-na-kipr'], ['Мальта', 'viza-na-maltu']] },
-  { title: 'Загранпаспорт', links: [['Срочный загранпаспорт', 'ekspress-zagranpasport'], ['Новый, на 10 лет', 'zagranpasport-10-lev-novogo-obrazca'],
-    ['Старый, на 5 лет', 'zagran-starogo-obrazca-5-let']] },
-  { title: 'Ещё', links: [['Приглашения в РФ', 'priglasheniya-v-rf'], ['Страхование', 'strakhovanie'], ['ВНЖ в Европе', 'vnzh-v-evrope'],
-    ['Туры за рубеж', 'tury-za-rubezh'], ['Карты иностранных банков', 'karty-inostrannykh-bankov']] },
-];
 // "can we be trusted?": the review rows (ReviewRows.astro), then the official Yandex Maps reviews widget as proof
 const yaOrg = company.rating.url.match(/org\/(\d+)/)?.[1];
 // no long dashes on the phone home (owner's request); the policy wording itself stays the same
@@ -40,18 +21,7 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
 <div class="mhome" data-mhome>
   <section class="mhome__card" data-card>
     <h2 class="mhome__title">Визы и&nbsp;загран&shy;паспорта под&nbsp;ключ</h2>
-    <p class="mhome__sub">Анкета, справки, запись и&nbsp;подача. Вы звоните, мы делаем остальное.</p>
-    <div class="mhome__tiles" data-conveyor>
-      {tiles.map((t, i) => (
-        <a class="mhome__tile" href={t.href} data-tone={i}>
-          <img class="mhome__face" src={`/media/cities/${t.photo}.jpg`} alt="" width="72" height="72" loading="lazy" />
-          <span class="mhome__price">{t.price}</span>
-          <b>{t.title}</b>
-          <span class="mhome__term">{t.term}</span>
-        </a>
-      ))}
-    </div>
-    <a class="mhome__allv" href="/uslugi/oformlenie-viz/" data-pf-open>Все цены и&nbsp;сроки →</a>
+    <PriceStack limit={4} compact />
   </section>
 
   <section class="mhome__card mhome__card--trust" data-card>
@@ -72,17 +42,6 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
     <div class="mhome__risks">
       {refusal.map((r) => <div class="mhome__risk"><b>{r.title}</b><p>{r.text}</p></div>)}
     </div>
-  </section>
-
-  <section class="mhome__card mhome__card--more" data-card>
-    <h2 class="mhome__title">Остальные услуги</h2>
-    {more.map((g) => (
-      <div class="mhome__group">
-        <h3>{g.title}</h3>
-        <div class="mhome__chips">{g.links.map(([n, slug]) => <a href={`/uslugi/${slug}/`}>{n}</a>)}</div>
-      </div>
-    ))}
-    <a class="mhome__allv" href="/uslugi/oformlenie-viz/" data-pf-open>Все страны и услуги →</a>
   </section>
 
   <div class="mhome__end">
@@ -135,7 +94,7 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
     const blocked = () => document.documentElement.classList.contains('pf-open');
     const inZone = (dir) => scrollY <= last() + 2 && !(scrollY >= last() - 2 && dir > 0); // below the last card: ordinary scrolling
     const nearest = (y) => stops.reduce((b, s, i) => (Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b), 0);
-    let moving = false, cur = 0, run = 0, quietUntil = 0;
+    let moving = false, cur = 0, run = 0;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const go = (i) => {
       cur = Math.max(0, Math.min(stops.length - 1, i));
@@ -148,7 +107,7 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
         if (id !== run) return;
         const t = Math.min(1, (now - t0) / dur);
         scrollTo(0, from + d * ease(t));
-        if (t < 1) requestAnimationFrame(tick); else { moving = false; quietUntil = performance.now() + 120; document.documentElement.style.scrollBehavior = ''; }
+        if (t < 1) requestAnimationFrame(tick); else { moving = false; document.documentElement.style.scrollBehavior = ''; }
       };
       requestAnimationFrame(tick);
     };
@@ -175,18 +134,27 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
     }, { passive: false });
     addEventListener('touchend', () => { ty = null; }, { passive: true });
     // wheel / trackpad: a gesture is the run of events until a pause of 220 ms; it makes one step as soon as its
-    // movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed
-    let lastWheel = 0, acc = 0, wheelUsed = false;
+    // movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed. A Mac trackpad
+    // keeps sending fading events for a second or two after the fingers leave, so a new swipe often comes with no pause
+    // at all: it is told by its events growing again where the coasting ones only fade
+    let lastWheel = 0, acc = 0, wheelUsed = false, prevAbs = 0, low = Infinity, fading = false, down = 0;
     addEventListener('wheel', (e) => {
       if (blocked() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const now = performance.now();
-      if (now - lastWheel > 220) { acc = 0; wheelUsed = false; }
-      lastWheel = now;
+      const now = performance.now(), a = Math.abs(e.deltaY);
+      let fresh = now - lastWheel > 220;
+      if (!fresh && wheelUsed) {
+        down = a <= prevAbs ? down + 1 : 0;
+        if (down >= 6) fading = true; // coasting: six events in a row that do not grow (a finger is never that even)
+        if (fading) low = Math.min(low, a);
+        if (fading && a >= low * 2.5 && a - low >= 12) fresh = true;
+      }
+      if (fresh) { acc = 0; wheelUsed = false; fading = false; low = Infinity; down = 0; }
+      lastWheel = now; prevAbs = a;
       if (!(moving || inZone(e.deltaY))) return;
       e.preventDefault();
-      if (moving || now < quietUntil) { wheelUsed = true; return; }
+      if (wheelUsed) return;
       acc += e.deltaY;
-      if (!wheelUsed && Math.abs(acc) >= 6) { wheelUsed = true; stepBy(Math.sign(acc)); }
+      if (Math.abs(acc) >= 6) { wheelUsed = true; stepBy(Math.sign(acc)); }
     }, { passive: false });
     // any other scroll that stops between two steps settles on the nearest one
     let idle = 0;
@@ -207,69 +175,6 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
   })();
 </script>
 
-<script is:inline>
-  // services conveyor: the stryds card_01 Lottie in numbers — the column rides up 1980 units in 369 frames at 60 fps
-  // (about 1.04 pill heights a second), pills stand 330 units apart (1.065 pill heights), and each pill grows from
-  // 49.7% to 100% as it reaches the middle and shrinks again over 3.36 pill heights (ease .333,0,.667,1).
-  // Our four pills go round and round (copies are added here, the HTML keeps each link once). A finger on the column
-  // stops it so a pill is easy to tap.
-  (() => {
-    const box = document.querySelector('[data-conveyor]');
-    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches || getComputedStyle(box).display === 'none') return;
-    const originals = [...box.children];
-    for (const t of originals) { const c = t.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; box.append(c); }
-    const pills = [...box.children];
-    box.classList.add('is-moving');
-    const clamp = (v) => Math.min(1, Math.max(0, v));
-    const bez = (x) => { // cubic-bezier(.333,0,.667,1)
-      let t = x;
-      for (let k = 0; k < 6; k++) { const f = 3 * 0.333 * t * (1 - t) ** 2 + 3 * 0.667 * t * t * (1 - t) + t ** 3 - x; const d = 3 * 0.333 * (1 - t) ** 2 + 6 * 0.334 * t * (1 - t) + 3 * 0.333 * t * t; t = clamp(t - f / d); }
-      return 3 * t * t - 2 * t * t * t;
-    };
-    let H = 0, held = false, resumeAt = 0, shift = 0, prev = performance.now();
-    const size = () => {
-      const w = Math.min(box.clientWidth, 360);
-      H = w / 2.42; // the Lottie pill is 750 × 310
-      box.style.setProperty('--pw', `${w}px`);
-      box.style.setProperty('--ph', `${H}px`);
-    };
-    const draw = (now) => {
-      const dt = Math.min(64, now - prev); prev = now;
-      if (!held && now > resumeAt) shift += (dt / 1000) * 60 * (1980 / 369) / 310 * H; // px moved up
-      const S = 1.065 * H, loop = S * pills.length;
-      pills.forEach((p, k) => {
-        let y = (((k * S - shift) % loop) + loop) % loop - loop / 2;
-        const s = 0.497 + 0.503 * bez(clamp(1 - Math.abs(y) / (3.36 * H)));
-        p.style.transform = `translate(-50%, calc(-50% + ${y.toFixed(1)}px)) scale(${s.toFixed(4)})`;
-        p.style.zIndex = String(1000 - Math.round(Math.abs(y)));
-      });
-    };
-    let on = false;
-    const loop = (now) => { if (!on) return; draw(now); requestAnimationFrame(loop); };
-    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { prev = performance.now(); requestAnimationFrame(loop); } }).observe(box);
-    box.addEventListener('pointerdown', () => { held = true; });
-    const release = () => { held = false; resumeAt = performance.now() + 1200; };
-    box.addEventListener('pointerup', release);
-    box.addEventListener('pointercancel', release);
-    box.addEventListener('pointerleave', release);
-    addEventListener('resize', size);
-    size(); draw(performance.now());
-  })();
-  (() => {
-    const btn = document.querySelector('[data-more]');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      // the regular blocks come later in the page than this script: look them up on tap
-      const rest = document.querySelector('.home-rest');
-      if (!rest) return;
-      const open = !rest.classList.contains('is-open');
-      rest.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Свернуть' : 'Подробнее об услугах и компании';
-      if (open) rest.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  })();
-</script>
 
 <style>
   /* palette: night #121216, card #1b1b21, paper #f5f2ea, plane #3a36e0, sky #7b78ff, fold #ff7a55, sun #ffc145, call #10b981 */
@@ -282,30 +187,6 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
   .mhome__title { margin: 0; font-size: clamp(38px, 11vw, 54px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; color: #f5f2ea; }
   .mhome__sub { margin: 16px 0 0; font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; color: #6e6e7a; }
 
-  /* services: gradient pills with a round photo on the left, like the stryds goal pills */
-  .mhome__tiles { display: grid; gap: 12px; margin-top: 28px; }
-  .mhome__tile { position: relative; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; column-gap: 8px; min-height: 92px;
-    padding: 14px 22px 14px 94px; border-radius: 999px; color: #fff; text-decoration: none; }
-  .mhome__face { position: absolute; left: 10px; top: 50%; width: 72px; height: 72px; translate: 0 -50%; border-radius: 50%; object-fit: cover; }
-  .mhome__tile[data-tone='0'] { background: linear-gradient(90deg, #3a36e0, #7b78ff); }
-  .mhome__tile[data-tone='1'] { background: linear-gradient(90deg, #b06cff, #7b78ff); }
-  .mhome__tile[data-tone='2'] { background: linear-gradient(90deg, #e0619a, #ff7a55); }
-  .mhome__tile[data-tone='3'] { background: linear-gradient(90deg, #ff7a55, #ffc145); color: #1a1206; }
-  /* the conveyor (stryds "Achieve your goals", card_01 Lottie): pills ride up all the time, grow to full size in the
-     middle and shrink again; the column fades out at both ends. Sizes come from the script (--pw, --ph). */
-  .mhome__tiles.is-moving { position: relative; display: block; height: calc(var(--ph) * 4.6); margin-top: 18px;
-    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
-  .mhome__tiles.is-moving .mhome__tile { position: absolute; left: 50%; top: 50%; width: var(--pw); height: var(--ph); min-height: 0; margin: 0;
-    padding: 0 20px 0 calc(var(--ph) * 0.93); will-change: transform; }
-  .mhome__tiles.is-moving .mhome__face { left: calc(var(--ph) * 0.08); width: calc(var(--ph) * 0.76); height: calc(var(--ph) * 0.76); }
-  .mhome__price { flex-basis: 100%; font-size: 28px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; }
-  .mhome__tile b { font-size: 16px; font-weight: 700; }
-  .mhome__term { font-size: 14px; opacity: 0.75; }
-  .mhome__group { margin-top: 26px; }
-  .mhome__group h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a96; }
-  .mhome__allv { display: inline-flex; margin-top: 28px; padding: 16px 24px; border-radius: 999px; background: #f5f2ea; color: #121216; font-weight: 800; text-decoration: none; }
-  .mhome__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mhome__chips a { padding: 9px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #f5f2ea; text-decoration: none; font-size: 15px; }
 
   /* the Yandex reviews widget in a light frame, with its own scroll */
   .mhome__widget { margin-top: 22px; height: min(440px, 52svh); border-radius: 24px; overflow: hidden; background: #fff; }

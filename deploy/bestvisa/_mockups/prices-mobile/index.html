@@ -56,6 +56,7 @@
   @media (prefers-reduced-motion:reduce) { .ico .ring .arc { transition:none; } }
   .row b { display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; }
   .row small { display:block; margin-top:3px; font-size:13.5px; font-weight:600; opacity:.62; }
+  .row .pr small { display:block; white-space:normal; margin-top:3px; font-size:12.5px; font-weight:600; letter-spacing:0; opacity:.62; }
   .row .pr { margin-left:auto; text-align:right; font-size:19px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
   .row > span:nth-child(2) { min-width:0; } /* no fixed price: «цена по телефону» goes under the name, which keeps the width */
   @media (max-width:350px) { .ico { width:54px; height:54px; } .ico .face { width:38px; height:38px; } .row b { font-size:16px; } .row .pr { font-size:17px; } }
@@ -75,12 +76,37 @@
 
   .empty { margin:20px 22px; color:var(--mute); font-size:15px; display:none; }
   @media (prefers-reduced-motion:reduce) { .stack .fold, .stack .fold.come { transition:none; animation:none; } }
+  /* ---------- on a computer (inside the home page, the window 760 px or wider): the same stack, made for a wide
+     screen — the title, search and cross in one row; the folders behind show only their tab (46 px each, the stack
+     about 180 px); the open folder takes the rest of the height and its list scrolls inside it, in three columns
+     (two on a laptop); a folder behind lifts under the mouse ---------- */
+  html.desk .scroll { display:flex; flex-direction:column; overflow:hidden; padding:28px 0 28px; }
+  html.desk .top { padding:0 48px; align-items:center; min-height:52px; }
+  html.desk h1 { font-size:40px; white-space:nowrap; } html.desk h1 br { display:none; }
+  html.desk .q { position:absolute; top:28px; left:420px; right:120px; max-width:660px; margin:0; }
+  html.desk .stack { flex:1; min-height:0; display:flex; flex-direction:column; width:min(1240px, 100% - 96px); margin:26px auto 0; padding:0; }
+  html.desk .fold__tab { height:58px; flex:none; }
+  html.desk .fold__tab span { left:26px; top:12px; font-size:16px; }
+  html.desk .stack .fold { transition:transform .3s cubic-bezier(.34,1.6,.5,1); }
+  html.desk .stack .fold.front { flex:1; min-height:0; display:flex; flex-direction:column; }
+  html.desk .fold.front .fold__body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); align-content:start; gap:0 40px; padding:6px 34px 26px; scrollbar-width:thin; }
+  html.desk .fold__body > .row:first-child { margin-top:0; }
+  html.desk .row { padding:12px 0; }
+  /* on a computer the labels stand in a row along the top, as tabs of real folders: the open folder joins its own label,
+     the others peek from behind it */
+  html.desk .stack { position:relative; }
+  html.desk .stack .fold { margin-top:0; }
+  html.desk .stack .fold:not(.front) { position:absolute; left:0; right:0; top:0; }
+  html.desk .stack .fold:not(.front) .fold__body { display:none; }
+  html.desk .stack .fold:not(.front):hover { transform:translateY(-4px); }
+  html.desk .more { grid-column:1 / -1; }
+  @media (max-width:1199px) { html.desk .fold.front .fold__body { grid-template-columns:repeat(2, minmax(0,1fr)); } }
 </style>
 </head>
 <body>
 <div class="phone" data-phone>
   <div class="scroll">
-    <div class="top"><h1>Цены<br>и&nbsp;услуги</h1><button class="x" type="button" data-close aria-label="Закрыть">×</button></div>
+    <div class="top"><h1>Цены <br>и&nbsp;услуги</h1><button class="x" type="button" data-close aria-label="Закрыть">×</button></div>
     <label class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input data-q placeholder="Куда едете? Например, Испания"></label>
     <div class="stack" data-stack></div>
     <p class="empty" data-empty>Ничего не нашли. Позвоните, подскажем.</p>
@@ -92,6 +118,17 @@
   const EMBED = new URLSearchParams(location.search).has('embed');
   if (EMBED) {
     document.documentElement.classList.add('embed');
+    // a wide window: the computer layout; keys: ↑ ↓ the folder before / after, Esc closes
+    const desk = () => document.documentElement.classList.toggle('desk', innerWidth >= 760);
+    desk(); addEventListener('resize', desk);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') parent.postMessage('prices:close', '*');
+      if (!document.documentElement.classList.contains('desk') || e.target.closest('input')) return;
+      const k = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!k) return;
+      e.preventDefault();
+      front = (front + k + FOLDERS.length) % FOLDERS.length; drawStack(true);
+    });
     document.querySelector('[data-close]').addEventListener('click', () => parent.postMessage('prices:close', '*'));
     document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="/"]'); if (a) { e.preventDefault(); parent.location.href = a.href; } });
   }
@@ -108,15 +145,25 @@
   // the prices of bestvisa.ru (service pages); a row: [name, term, price, href, badge]
   const FOLDERS = [
     ['Чаще всего', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'], ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'], ['США', 'от 2–4 недель', 'от 10 900 ₽', 'viza-v-ssha'], ['Испания', '4–5 недель', 'от 9 900 ₽', 'viza-v-ispaniyu'], ['Германия', '3–4 недели', 'от 9 900 ₽', 'viza-v-germaniyu']]],
-    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'], ['Чехия', '', '', 'viza-v-chehiyu'], ['Австрия', '', '', 'viza-v-avstriyu']]],
-    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu']]],
-    ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', 'за 20 дней', '16 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Взрослый, 10 лет', 'за 8 дней', '67 000 ₽', 'zagran-passport-srochno', 'pass'], ['Детский, 10 лет', 'за 10 дней', '20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Детский, 5 лет', 'за 1 день', '25 000 ₽', 'zagran-passport-srochno', 'pass']]],
-    ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'дистанционно', '', 'karty-inostrannykh-bankov', 'card'], ['Страхование', 'полисы РФ', '', 'strakhovanie', 'shield'], ['Приглашения в РФ', 'туристические и деловые', '', 'priglasheniya-v-rf', 'mail'], ['ВНЖ в Европе', 'Digital Nomad', '', 'vnzh-v-evrope', 'globe'], ['Карта АТЭС', 'деловые поездки', '', 'karta-ates', 'id'], ['Туры за рубеж', 'подбор по миру', '', 'tury-za-rubezh', 'tour']]],
+    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'], ['Австрия', '', '', 'viza-v-avstriyu'], ['Бельгия', '', '', 'viza-v-belgiyu'], ['Латвия', '', '', 'viza-v-latviyu'], ['Литва', '', '', 'viza-v-litvu'], ['Мальта', '', '', 'viza-na-maltu'], ['Нидерланды', '', '', 'viza-v-niderlandy'], ['Норвегия', '', '', 'viza-v-norvegiyu'], ['Польша', '', '', 'viza-v-polshe'], ['Португалия', '', '', 'viza-v-portugaliyu'], ['Румыния', '', '', 'viza-v-rumyniyu'], ['Словакия', '', '', 'viza-v-slovakiyu'], ['Словения', '', '', 'viza-v-sloveniyu'], ['Финляндия', '', '', 'viza-v-finlyandiyu'], ['Хорватия', '', '', 'viza-v-khorvatiyu'], ['Чехия', '', '', 'viza-v-chehiyu'], ['Швейцария', '', '', 'viza-v-shveytsariyu'], ['Швеция', '', '', 'viza-v-shvetsiyu'], ['Эстония', '', '', 'viza-v-estoniyu']]],
+    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu'], ['Новая Зеландия', '1,5–2 месяца', '43 000 ₽', 'viza-v-novuyu-zelandiyu'], ['Сингапур', '4–6 рабочих дней', '15 000 ₽', 'viza-v-singapur'], ['Тайвань', '5–7 рабочих дней', 'от 18 000 ₽', 'viza-v-taivan']]],
+    ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', '4–20 рабочих дней, биометрический', 'от 16 000 ₽', 'zagranpasport-10-lev-novogo-obrazca', 'pass', '+ пошлина 6\u00a0000\u00a0₽'], ['Взрослый, 5 лет', '4–20 рабочих дней, старого образца', 'от 16 000 ₽', 'zagran-starogo-obrazca-5-let', 'pass', '+ пошлина 2\u00a0000\u00a0₽'], ['Детский, 10 лет', '2–10 рабочих дней, биометрический', 'от 20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 3\u00a0000\u00a0₽'], ['Детский, 5 лет', 'от 2–3 часов до 10 дней, старого образца', 'от 14 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 1\u00a0000\u00a0₽']]],
+    ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'банки Казахстана, Киргизии, Грузии, Турции', '', 'karty-inostrannykh-bankov', 'card'], ['Страхование', 'покрытие 30 000–100 000 €, полис за несколько минут', '', 'strakhovanie', 'shield'], ['Приглашения в РФ', 'деловые, рабочие и частные', '', 'priglasheniya-v-rf', 'mail'], ['ВНЖ в Европе', 'Испания, Португалия, Венгрия и другие', '', 'vnzh-v-evrope', 'globe'], ['Карта АТЭС', 'на 5 лет, оформление 3–6 месяцев', '', 'karta-ates', 'id'], ['Туры за рубеж', 'Турция, Египет, ОАЭ, Таиланд, Мальдивы', '', 'tury-za-rubezh', 'tour']]],
   ];
   // the wave tab: a raised part on the left with a rounded corner, an S-curve down to the body's top edge
   const tabPath = (W, T = 44, R = 30) => {
     const a = Math.min(W * 0.5, 230), b = a + 70;
     return `M0 ${T + R + 6} L0 ${R} Q0 0 ${R} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R} L${W} ${T + R + 6} Z`; // runs a little past the box: no seam between tab and body
+  };
+  // on a computer: the labels in a row. A label's place in the row; a folder behind is its label alone, the open one is
+  // its label grown into the body's top edge
+  const GAP = 8, r = 14;
+  const slot = (W, i) => { const w = Math.min(240, (W - GAP * (FOLDERS.length - 1)) / FOLDERS.length); return [i * (w + GAP), i * (w + GAP) + w]; };
+  const labelPath = (x0, x1, H) => `M${x0} ${H + 6} L${x0} ${r} Q${x0} 0 ${x0 + r} 0 L${x1 - r} 0 Q${x1} 0 ${x1} ${r} L${x1} ${H + 6} Z`;
+  const rowTabPath = (W, x0, x1, T, R, H) => {
+    const left = x0 < R ? `M0 ${H + 6} L0 ${r} Q0 0 ${r} 0` : `M0 ${H + 6} L0 ${T + R} Q0 ${T} ${R} ${T} L${x0 - r} ${T} Q${x0} ${T} ${x0} ${T - r} L${x0} ${r} Q${x0} 0 ${x0 + r} 0`;
+    const right = x1 > W - R ? `L${W - r} 0 Q${W} 0 ${W} ${r}` : `L${x1 - r} 0 Q${x1} 0 ${x1} ${r} L${x1} ${T - r} Q${x1} ${T} ${x1 + r} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R}`;
+    return `${left} ${right} L${W} ${H + 6} Z`;
   };
   // the photos we have (Unsplash, free licence, in /media): a city for its country; no photo → its letters
   const PHOTO = { 'Япония': 'cities/tokyo', 'Таиланд': 'cities/bangkok', 'Франция': 'cities/paris', 'США': 'cities/new-york', 'Испания': 'cities/barcelona',
@@ -139,9 +186,9 @@
   };
   const folderHtml = ([name, c, rows], i) => `<section class="fold" data-i="${i}" style="--c:${c}">
     <div class="fold__tab"><svg aria-hidden="true"><path fill="${c}"/></svg><span>${name}<i>${rows.length}</i></span></div>
-    <div class="fold__body">${rows.map(([n, t, p, href, b], k) => `<a class="row" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
+    <div class="fold__body">${rows.map(([n, t, p, href, b, extra], k) => `<a class="row" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
       ${badge(n, b, k)}<span><b>${n}</b><small>${p ? t : t ? `${t} · цена по&nbsp;телефону` : 'срок и&nbsp;цена по&nbsp;телефону'}</small></span>
-      ${p ? `<span class="pr">${p}</span>` : ''}</a>`).join('')}
+      ${p ? `<span class="pr">${p}${extra ? `<small>${extra}</small>` : ''}</span>` : ''}</a>`).join('')}
       ${MORE[name] ? `<a class="more" href="${MORE[name][1]}">${MORE[name][0]} →</a>` : ''}</div></section>`; // «Другие услуги» lists them all: no link
   const stack = document.querySelector('[data-stack]');
   // the stack: the open folder last (in front), the others above it in their order
@@ -153,8 +200,13 @@
     shapes(); filter();
   };
   const shapes = () => document.querySelectorAll('.fold').forEach((f) => {
-    const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth; if (!W) return;
-    svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('path').setAttribute('d', tabPath(W));
+    const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth, H = f.querySelector('.fold__tab').clientHeight; if (!W) return;
+    // the wave follows the tab's height (76 px on a phone, 58 px on a computer)
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const T = Math.round(H * 0.58), R = Math.min(30, Math.round(H * 0.42)), span = f.querySelector('.fold__tab span');
+    if (!document.documentElement.classList.contains('desk')) { span.style.left = ''; svg.querySelector('path').setAttribute('d', tabPath(W, T, R)); return; }
+    const [x0, x1] = slot(W, Number(f.dataset.i));
+    span.style.left = `${x0 + 22}px`;
+    svg.querySelector('path').setAttribute('d', f.classList.contains('front') ? rowTabPath(W, x0, x1, T, R, H) : labelPath(x0, x1, H));
   });
   // the folder whose painted shape is on top at a point (the same test the eye makes); a tap that lands on a hairline
   // seam between a tab and its body still finds its folder

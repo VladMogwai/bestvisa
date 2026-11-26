@@ -1107,7 +1107,7 @@
     const nearest = (y) => stops.reduce((b, s, i) => (Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b), 0);
     const blocked = () => !!document.querySelector('.mosaic.is-open, .mosaic.is-going, .sheet.on, .drawer.on, .pmob.on');
     // the move: eased, its length growing a little with the distance
-    let moving = false, cur = 0, quietUntil = 0, run = 0;
+    let moving = false, cur = 0, run = 0;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const go = (i) => {
       i = Math.max(0, Math.min(stops.length - 1, i));
@@ -1121,24 +1121,33 @@
         if (id !== run) return;
         const t = Math.min(1, (now - t0) / dur);
         scrollTo(0, from + d * ease(t));
-        if (t < 1) requestAnimationFrame(step); else { moving = false; quietUntil = performance.now() + 120; }
+        if (t < 1) requestAnimationFrame(step); else moving = false;
       };
       requestAnimationFrame(step);
     };
     const stepBy = (dir) => { if (blocked()) return; go((moving ? cur : nearest(scrollY)) + dir); };
     // the wheel (and a trackpad): a gesture is the run of events until a pause of 220 ms; it makes one step as soon as
-    // its movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed
-    let lastWheel = 0, acc = 0, used = false;
+    // its movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed. A Mac
+    // trackpad keeps sending fading events for a second or two after the fingers leave, so a new swipe often comes with
+    // no pause at all: it is told by its events growing again where the coasting ones only fade
+    let lastWheel = 0, acc = 0, used = false, prev = 0, low = Infinity, fading = false, down = 0;
     addEventListener('wheel', (e) => {
       if (blocked() || e.ctrlKey) return; // pinch-zoom stays the browser's
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a sideways scroll (the review rows) stays theirs
       e.preventDefault();
-      const now = performance.now();
-      if (now - lastWheel > 220) { acc = 0; used = false; }
-      lastWheel = now;
-      if (moving || now < quietUntil) { used = true; return; }
+      const now = performance.now(), a = Math.abs(e.deltaY);
+      let fresh = now - lastWheel > 220;
+      if (!fresh && used) {
+        down = a <= prev ? down + 1 : 0;
+        if (down >= 6) fading = true; // coasting: six events in a row that do not grow (a finger is never that even)
+        if (fading) low = Math.min(low, a);
+        if (fading && a >= low * 2.5 && a - low >= 12) fresh = true;
+      }
+      if (fresh) { acc = 0; used = false; fading = false; low = Infinity; down = 0; }
+      lastWheel = now; prev = a;
+      if (used) return;
       acc += e.deltaY;
-      if (!used && Math.abs(acc) >= 6) { used = true; stepBy(Math.sign(acc)); }
+      if (Math.abs(acc) >= 6) { used = true; stepBy(Math.sign(acc)); }
     }, { passive: false });
     // a finger: a vertical swipe of 30 px or more is one step; sideways swipes (the review rows) are left alone
     let ty = null, tx = null, decided = false;
@@ -1256,11 +1265,14 @@
       window.dispatchEvent(new Event('scroll')); // the bar decides again whether to show
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     };
-    // on a phone the tab opens the phone prices screen (stacked wave folders) over the page; on a computer, this sheet
+    // the tab opens the prices screen (stacked wave folders) over the page: on a phone its phone layout, on a computer
+    // its wide one (the screen itself switches by the window's width)
     const pmob = document.querySelector('[data-pmob]');
     const openPhone = () => {
-      if (!pmob.querySelector('iframe')) { const f = document.createElement('iframe'); f.src = '/_mockups/prices-mobile/?embed'; f.title = 'Цены и услуги'; pmob.append(f); }
+      let f = pmob.querySelector('iframe');
+      if (!f) { f = document.createElement('iframe'); f.src = '/_mockups/prices-mobile/?embed'; f.title = 'Цены и услуги'; pmob.append(f); f.addEventListener('load', () => f.focus()); }
       pmob.classList.add('on'); pmob.setAttribute('aria-hidden', 'false');
+      setTimeout(() => f.focus(), 50); // keys (↑ ↓, Esc) go to the screen
       document.documentElement.classList.add('sheet-open');
       bar.classList.add('gone');
     };
@@ -1271,7 +1283,7 @@
     };
     addEventListener('message', (e) => { if (e.data === 'prices:close') closePhone(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && pmob.classList.contains('on')) closePhone(); });
-    bar.addEventListener('click', (e) => { e.preventDefault(); if (innerWidth < 760) openPhone(); else open(); });
+    bar.addEventListener('click', (e) => { e.preventDefault(); openPhone(); });
     sheet.querySelectorAll('[data-sheet-close]').forEach((el) => el.addEventListener('click', close));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('on')) close(); });
     // search: rows and cards whose name has the words typed; sections with nothing left are hidden

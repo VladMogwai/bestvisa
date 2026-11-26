@@ -1,15 +1,8 @@
 ---
-// Phone home: «Цены и услуги». Any [data-pf-open] link on the page (the prices card's «Все цены и сроки», the other
-// services card's «Все страны и услуги»; their href is the fallback) opens a screen over the page with the price
-// folders stacked one on another: each folder a
-// soft wave tab, the front one open as a list (the country's photo in a ring, name and term, the price); a tap on a
-// folder behind brings it to the front. Only the painted shapes take taps, so a tap never opens the folder lying
-// over the one that shows. Phones only (desktop keeps its own home). Data: src/data/bestvisa/prices.js.
-import { FOLDERS, PHOTO, ICONS, RINGS } from '../data/bestvisa/prices.js';
-
-const R = 27.25, LEN = +(2 * Math.PI * R).toFixed(1);
-const START = [0.3, 0.42, 0.22, 0.55, 0.36, 0.48]; // how far round each ring already is, as in the rings of the home page
-const initials = (n: string) => n.slice(0, 2).toUpperCase();
+// Phone home: «Цены и услуги». Any [data-pf-open] link on the page opens a screen over the page with the price folders
+// (PriceStack.astro, every row) and a search; its value, a folder number, is the folder put in front («Ещё 19 стран →»
+// on the home's prices screen opens on «Шенген»); its href is the fallback. Phones only (desktop keeps its own home).
+import PriceStack from './PriceStack.astro';
 ---
 
 <div class="pf" data-pf role="dialog" aria-modal="true" aria-label="Цены и услуги" hidden>
@@ -19,39 +12,7 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
       <input type="search" data-pf-q placeholder="Куда едете? Например, Испания" aria-label="Поиск страны или услуги" />
     </label>
-    <div class="pf-stack" data-pf-stack>
-      {FOLDERS.map((f, i) => (
-        <section class="pf-fold" data-name={f.name} data-i={i} style={`--c:${f.color}`}>
-          <div class="pf-fold__tab"><svg aria-hidden="true"><path fill={f.color} /></svg><span>{f.name}<i>{f.rows.length}</i></span></div>
-          <div class="pf-fold__body">
-            {f.rows.map(([n, t, p, slug, icon], k) => {
-              const [c1, c2] = RINGS[k % RINGS.length], id = `pfg${i}-${k}`;
-              const note = p ? t : t ? `${t} · цена по телефону` : 'срок и цена по телефону';
-              return (
-                <a class="pf-row" href={`/uslugi/${slug}/`} data-find={`${f.name} ${n}`.toLowerCase()}>
-                  <span class="pf-ico">
-                    <svg class="pf-ring" viewBox="0 0 60 60" aria-hidden="true" style={`--len:${LEN}px;--p:${START[k % START.length]}`}>
-                      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color={c1} /><stop offset="1" stop-color={c2} /></linearGradient></defs>
-                      <circle class="pf-track" cx="30" cy="30" r={R} /><circle class="pf-arc" cx="30" cy="30" r={R} stroke={`url(#${id})`} />
-                    </svg>
-                    <span class="pf-face">
-                      {icon ? (
-                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[icon]} />
-                      ) : PHOTO[n] ? (
-                        <img src={`/media/cities/${PHOTO[n]}.jpg`} alt="" width="42" height="42" loading="lazy" />
-                      ) : initials(n)}
-                    </span>
-                  </span>
-                  <span class="pf-row__t"><b>{n}</b><small>{note}</small></span>
-                  {p && <span class="pf-row__p">{p}</span>}
-                </a>
-              );
-            })}
-            {f.more && <a class="pf-more" href={f.more[1]}>{f.more[0]} →</a>}
-          </div>
-        </section>
-      ))}
-    </div>
+    <PriceStack />
     <p class="pf__empty" data-pf-empty hidden>Ничего не нашли. Позвоните, подскажем.</p>
   </div>
 </div>
@@ -74,42 +35,7 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
     .pf__q input::placeholder { color: #8a8a96; }
     .pf__empty { margin: 20px 22px; color: #8a8a96; font-size: 15px; }
 
-    /* the folders: each a wave tab drawn to its width and a body; only painted shapes take taps */
-    .pf-stack { position: relative; margin-top: 26px; padding: 0 12px; }
-    .pf-fold, .pf-fold__tab { pointer-events: none; }
-    .pf-fold { position: relative; margin-top: -26px; color: #121216; }
-    .pf-fold:first-child { margin-top: 0; }
-    .pf-fold__tab { position: relative; height: 76px; }
-    .pf-fold__tab svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .pf-fold__tab svg path { pointer-events: visiblePainted; cursor: pointer; }
-    .pf-fold__tab span { position: absolute; left: 24px; top: 16px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; pointer-events: none; }
-    .pf-fold__tab i { font: 600 12px/1 ui-monospace, Menlo, monospace; font-style: normal; opacity: 0.6; }
-    .pf-fold__body { margin-top: -1px; padding: 4px 20px 18px; border-radius: 0 0 30px 30px; background: var(--c); pointer-events: auto; }
-    .pf-fold:not(.front) .pf-fold__body { height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; }
-    .pf-fold:not(.front) .pf-fold__body > * { visibility: hidden; }
-    .pf-fold:not(.front) { filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.35)); }
-    .pf-fold.front { filter: drop-shadow(0 -8px 20px rgba(0, 0, 0, 0.45)); }
-    .pf-fold.come { animation: pf-come 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes pf-come { from { transform: translateY(-60px) scale(0.97); } }
-    .pf-row { position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 0; color: inherit; text-decoration: none; }
-    .pf-fold__body > .pf-row:first-child { margin-top: -14px; }
-    .pf-row__t { min-width: 0; }
-    .pf-row b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-    .pf-row small { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 600; opacity: 0.62; }
-    .pf-row__p { margin-left: auto; text-align: right; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
-    .pf-more { display: block; margin-top: 8px; padding: 14px 0 2px; border-top: 1.5px solid rgba(18, 18, 22, 0.15); font-size: 14px; font-weight: 800; color: inherit; text-decoration: none; }
-    /* the badge: the country's photo in a ring; the arc runs full round when the row is pressed */
-    .pf-ico { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; }
-    .pf-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-    .pf-ring circle { fill: none; stroke-width: 5.5; }
-    .pf-track { stroke: rgba(18, 18, 22, 0.16); }
-    .pf-arc { stroke-linecap: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: calc(var(--len) * (1 - var(--p))); transition: stroke-dashoffset 0.7s cubic-bezier(0.305, 0, 0, 1); }
-    .pf-row:hover .pf-arc, .pf-row:focus-visible .pf-arc, .pf-row:active .pf-arc { stroke-dashoffset: 0; }
-    .pf-face { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #121216; color: var(--c); display: grid; place-items: center; font-size: 13.5px; font-weight: 800; }
-    .pf-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pf-face svg { width: 21px; height: 21px; }
-    @media (max-width: 350px) { .pf-ico { width: 54px; height: 54px; } .pf-face { width: 38px; height: 38px; } .pf-row b { font-size: 16px; } .pf-row__p { font-size: 17px; } }
-    @media (prefers-reduced-motion: reduce) { .pf, .pf-fold.come { animation: none; } .pf-arc { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .pf { animation: none; } }
   }
 </style>
 
@@ -119,80 +45,41 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
     if (!pf) return;
     const stack = pf.querySelector('[data-pf-stack]'), sc = pf.querySelector('[data-pf-scroll]'), q = pf.querySelector('[data-pf-q]');
     const folds = [...stack.querySelectorAll('.pf-fold')];
-
-    addEventListener('resize', () => shapes());
-
-    // the folders: a wave tab per folder, drawn to its width
-    const tabPath = (W, T = 44, r = 30) => {
-      const a = Math.min(W * 0.5, 230), b = a + 70;
-      return `M0 ${T + r + 6} L0 ${r} Q0 0 ${r} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - r} ${T} Q${W} ${T} ${W} ${T + r} L${W} ${T + r + 6} Z`;
-    };
-    const shapes = () => folds.forEach((f) => {
-      const svg = f.querySelector('.pf-fold__tab svg'), W = f.clientWidth;
-      if (!W) return;
-      svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('path').setAttribute('d', tabPath(W));
-    });
-    // the open folder lies last (in front), the others above it in their own order
-    let front = 0;
-    const order = (animate) => {
-      folds.filter((f) => +f.dataset.i !== front).concat(folds[front]).forEach((f) => stack.append(f));
-      folds.forEach((f) => f.classList.toggle('front', +f.dataset.i === front));
-      if (animate) { const f = folds[front]; f.classList.remove('come'); void f.offsetWidth; f.classList.add('come'); }
-    };
-    // which folder's painted shape is on top at a point: a tap on a hairline seam still finds its folder
-    const foldAt = (x, y) => {
-      const fs = [...stack.querySelectorAll('.pf-fold')];
-      for (let i = fs.length - 1; i >= 0; i--) {
-        const svg = fs[i].querySelector('.pf-fold__tab svg'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, pt = svg.createSVGPoint();
-        pt.x = (x - r.left) * vb.width / r.width; pt.y = (y - r.top) * vb.height / r.height;
-        if (pt.x >= 0 && pt.y >= 0 && svg.querySelector('path').isPointInFill(pt)) return fs[i];
-        const b = fs[i].querySelector('.pf-fold__body').getBoundingClientRect();
-        if (b.height && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return fs[i];
-      }
-      return null;
-    };
-    stack.addEventListener('click', (e) => {
-      const f = e.target.closest('.pf-fold') || foldAt(e.clientX, e.clientY);
-      if (!f || f.classList.contains('front') || q.value.trim()) return;
-      e.preventDefault();
-      front = +f.dataset.i; order(true);
-      // the opened folder comes into view: its tab near the top, the one behind it just peeking above
-      sc.scrollTo({ top: sc.scrollTop + f.getBoundingClientRect().top - sc.getBoundingClientRect().top - 56, behavior: 'smooth' });
-    });
     // search: rows with the words typed; every folder with a match is open while searching
     q.addEventListener('input', () => {
       const t = q.value.trim().toLowerCase();
       let any = false;
+      stack.classList.toggle('is-search', !!t);
       folds.forEach((f) => {
         let has = false;
         f.querySelectorAll('.pf-row').forEach((r) => { const ok = !t || r.dataset.find.includes(t); r.hidden = !ok; has = has || ok; });
         f.hidden = !has; any = any || has;
-        f.classList.toggle('front', t ? has : +f.dataset.i === front);
+        if (t) f.classList.toggle('front', has);
       });
+      if (!t && stack.pfFront) stack.pfFront(+(stack.lastElementChild.dataset.i)); // back to the folder that was open
       pf.querySelector('[data-pf-empty]').hidden = !t || any;
     });
 
-    // open and close
+    // open (on a folder, when the link names one) and close
     let last = null;
-    const open = () => {
+    const open = (i) => {
       last = document.activeElement;
       pf.hidden = false; document.documentElement.classList.add('pf-open');
-      requestAnimationFrame(shapes);
+      if (stack.pfFront && i !== '' && i !== undefined && !Number.isNaN(+i)) stack.pfFront(+i);
+      sc.scrollTop = 0;
+      requestAnimationFrame(() => stack.pfShapes && stack.pfShapes());
     };
     const close = () => {
       pf.hidden = true; document.documentElement.classList.remove('pf-open');
       if (last) last.focus({ preventScroll: true });
     };
     // a link marked [data-pf-open] opens the screen (on a phone; elsewhere it goes to its page)
-    document.querySelectorAll('[data-pf-open]').forEach((a) => a.addEventListener('click', (e) => {
-      if (getComputedStyle(pf).display === 'none' && !pf.hidden) return;
-      if (!matchMedia('(max-width: 860px)').matches) return;
-      e.preventDefault(); open();
-    }));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-pf-open]');
+      if (!a || pf.contains(a) || !matchMedia('(max-width: 860px)').matches) return;
+      e.preventDefault(); open(a.dataset.pfOpen);
+    });
     pf.querySelector('[data-pf-close]').addEventListener('click', close);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pf.hidden) close(); });
-
-    order(false);
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(shapes);
   })();
 </script>

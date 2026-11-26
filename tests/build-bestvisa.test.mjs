@@ -333,21 +333,28 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   assert.doesNotMatch(c.text(), /Анна/);
 });
 
-test('home on phones below the call screen: tiles with real prices, the Yandex reviews link, refusal policy, other services, the rest behind "Подробнее"', async () => {
+test('home on phones below the call screen: the price folders as a screen, the Yandex reviews link, refusal policy, the rest behind "Подробнее"', async () => {
   const { existsSync } = await import('node:fs');
   const $ = load('/');
   const m = $('.mhome');
   assert.equal(m.length, 1);
-  const tiles = m.find('.mhome__tile').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
-  assert.deepEqual(tiles, ['от 9 900 ₽ Шенген 4–5 недель', 'от 5 900 ₽ Япония 5–6 рабочих дней', 'от 10 900 ₽ США от 2–4 недель', 'от 16 000 ₽ Загранпаспорт + госпошлина']);
+  // the first card is the price folders themselves (no pills, no conveyor): four rows of each, the first folder in front
+  assert.equal(m.find('.mhome__tile, [data-conveyor]').length, 0);
+  const home = m.find('[data-card]').first().find('[data-pf-stack]');
+  assert.equal(home.find('.pf-fold').length, 5);
+  home.find('.pf-fold').each((_, f) => assert.ok($(f).find('.pf-row').length <= 4));
+  const first = home.find('.pf-fold[data-name="Чаще всего"] .pf-row').first();
+  assert.equal(first.find('b').text(), 'Япония');
+  assert.equal(first.find('.pf-row__p').text().trim(), 'от 5 900 ₽');
+  assert.match(home.find('.pf-fold[data-name="Загранпаспорт"] .pf-note').text(), /госпошлина/);
   assert.match(m.find('.mhome__card--trust .mhome__title').text(), /доверять/);
   assert.equal(m.find('.mhome__ya').attr('href'), 'https://yandex.ru/maps/org/42347843733/reviews');
   assert.equal(m.find('.mhome__widget iframe').attr('src'), 'https://yandex.ru/maps-reviews-widget/42347843733?comments');
   assert.equal(m.find('.mhome__risk').length, 4);
-  // every link of "Остальные услуги" leads to a page of this build
-  const more = m.find('.mhome__card--more a').map((_, el) => $(el).attr('href')).get();
-  assert.ok(more.length > 20);
-  for (const h of more) assert.ok(existsSync('dist' + h + 'index.html'), h);
+  // no «Остальные услуги» card: every service is in the prices folders (opened from the prices card)
+  assert.equal(m.find('.mhome__card--more').length, 0);
+  assert.doesNotMatch(m.find('[data-card]').text(), /Остальные услуги/);
+  void existsSync;
   assert.equal(m.find('[data-more]').length, 1);
   assert.equal($('.home-rest').length, 1);
   assert.doesNotMatch(m.text(), / — /);
@@ -393,8 +400,9 @@ test('france pilot in the new look: country photo over the rings, stacked cards,
 test('phone home: prices folders open from the cards, every row goes to a page of this site', () => {
   const $ = load('/');
   assert.equal($('[data-pf-tab]').length, 0, 'no folder tab sticking up on the phone');
-  assert.ok($('.mhome [data-card] [data-pf-open]').length >= 2, 'the prices card and the other-services card open the prices');
-  assert.match($('.mhome [data-pf-open]').first().text(), /Все цены и\s+сроки/);
+  // «Ещё N →» on each folder longer than the home shows opens the full screen on that folder
+  const more = $('.mhome [data-card] [data-pf-open]').map((i, a) => `${$(a).attr('data-pf-open')} ${$(a).text().trim()}`).get();
+  assert.deepEqual(more, ['0 Ещё 2 страны →', '1 Ещё 19 стран →', '2 Ещё 5 стран →', '4 Ещё 2 услуги →']);
   const folds = $('[data-pf] .pf-fold');
   assert.deepEqual(folds.map((i, f) => $(f).attr('data-name')).get(), ['Чаще всего', 'Шенген', 'Другие страны', 'Загранпаспорт', 'Другие услуги']);
   const hrefs = $('[data-pf] a[href^="/uslugi/"]').map((i, a) => $(a).attr('href')).get();
