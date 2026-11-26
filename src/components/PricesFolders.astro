@@ -1,6 +1,7 @@
 ---
-// Phone home: «Цены и услуги». A tab sticks up from the bottom edge (three folders lying under the page, wave-edged);
-// a tap, or pulling it up, opens a screen over the page with the price folders stacked one on another: each folder a
+// Phone home: «Цены и услуги». Any [data-pf-open] link on the page (the prices card's «Все цены и сроки», the other
+// services card's «Все страны и услуги»; their href is the fallback) opens a screen over the page with the price
+// folders stacked one on another: each folder a
 // soft wave tab, the front one open as a list (the country's photo in a ring, name and term, the price); a tap on a
 // folder behind brings it to the front. Only the painted shapes take taps, so a tap never opens the folder lying
 // over the one that shows. Phones only (desktop keeps its own home). Data: src/data/bestvisa/prices.js.
@@ -10,10 +11,6 @@ const R = 27.25, LEN = +(2 * Math.PI * R).toFixed(1);
 const START = [0.3, 0.42, 0.22, 0.55, 0.36, 0.48]; // how far round each ring already is, as in the rings of the home page
 const initials = (n: string) => n.slice(0, 2).toUpperCase();
 ---
-
-<a class="pf-tab" href="#ceny" data-pf-tab aria-label="Цены и услуги" hidden>
-  <svg aria-hidden="true" data-pf-tab-svg></svg><span>Цены</span>
-</a>
 
 <div class="pf" data-pf role="dialog" aria-modal="true" aria-label="Цены и услуги" hidden>
   <div class="pf__scroll" data-pf-scroll>
@@ -60,17 +57,8 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
 </div>
 
 <style is:global>
-  .pf-tab, .pf { display: none; }
+  .pf { display: none; }
   @media (max-width: 860px) {
-    /* the tab: three wave-edged folders at the bottom right, under the thumb */
-    .pf-tab:not([hidden]) { display: block; }
-    .pf-tab { position: fixed; right: 16px; bottom: 0; z-index: 60; width: 176px; height: calc(54px + env(safe-area-inset-bottom)); color: #121216; text-decoration: none;
-      transform: translateY(calc(100% + 20px)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); touch-action: none; -webkit-tap-highlight-color: transparent; }
-    .pf-tab.on { transform: none; }
-    .pf-tab svg { position: absolute; left: 0; top: -14px; width: 100%; height: calc(100% + 14px); overflow: visible; }
-    .pf-tab span { position: absolute; left: 18px; top: 0; height: 40px; display: flex; align-items: center; gap: 8px; padding-top: 2px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-    .pf-tab span::after { content: ''; width: 7px; height: 7px; border-top: 2.5px solid currentColor; border-left: 2.5px solid currentColor; transform: translateY(2px) rotate(45deg); opacity: 0.55; }
-
     /* the screen */
     .pf:not([hidden]) { display: block; }
     .pf { position: fixed; inset: 0; z-index: 70; background: #0e0e11; color: #f5f2ea; animation: pf-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -121,40 +109,18 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
     .pf-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pf-face svg { width: 21px; height: 21px; }
     @media (max-width: 350px) { .pf-ico { width: 54px; height: 54px; } .pf-face { width: 38px; height: 38px; } .pf-row b { font-size: 16px; } .pf-row__p { font-size: 17px; } }
-    @media (prefers-reduced-motion: reduce) { .pf, .pf-fold.come { animation: none; } .pf-arc, .pf-tab { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .pf, .pf-fold.come { animation: none; } .pf-arc { transition: none; } }
   }
 </style>
 
 <script is:inline>
   (() => {
-    const tab = document.querySelector('[data-pf-tab]'), pf = document.querySelector('[data-pf]');
-    if (!tab || !pf) return;
+    const pf = document.querySelector('[data-pf]');
+    if (!pf) return;
     const stack = pf.querySelector('[data-pf-stack]'), sc = pf.querySelector('[data-pf-scroll]'), q = pf.querySelector('[data-pf-q]');
     const folds = [...stack.querySelectorAll('.pf-fold')];
 
-    // the tab's look: three folders under the page, wave-edged; the ones behind a little higher
-    const wave = (W, H, top, drop = 20, r = 22) => {
-      const a = W * 0.42, b = a + W * 0.26;
-      return `M0 ${H} L0 ${top + r} Q0 ${top} ${r} ${top} L${a} ${top} C${a + W * 0.13} ${top} ${b - W * 0.13} ${top + drop} ${b} ${top + drop}` +
-        ` L${W - r} ${top + drop} Q${W} ${top + drop} ${W} ${top + drop + r} L${W} ${H} Z`;
-    };
-    const drawTab = () => {
-      const svg = tab.querySelector('[data-pf-tab-svg]'), W = tab.offsetWidth, H = tab.offsetHeight + 14;
-      if (!W) return;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.innerHTML = `<path d="${wave(W, H, 0)}" fill="#ff8f73" style="filter:drop-shadow(0 -3px 8px rgba(0,0,0,.25))"/>` +
-        `<path d="${wave(W, H, 8)}" fill="#9fdc6a" style="filter:drop-shadow(0 -3px 8px rgba(0,0,0,.25))"/>` +
-        `<path d="${wave(W, H, 16)}" fill="#dff26a" style="filter:drop-shadow(0 -4px 10px rgba(0,0,0,.3))"/>`;
-    };
-    // the tab shows once the cards of the phone home begin, and goes away at the footer (its contacts)
-    tab.hidden = false;
-    const first = document.querySelector('.mhome [data-card]'), foot = document.querySelector('footer');
-    const place = () => {
-      const on = first && first.getBoundingClientRect().top < innerHeight * 0.85 && (!foot || foot.getBoundingClientRect().top > innerHeight - 40) && pf.hidden;
-      tab.classList.toggle('on', !!on);
-    };
-    addEventListener('scroll', place, { passive: true });
-    addEventListener('resize', () => { drawTab(); place(); shapes(); });
+    addEventListener('resize', () => shapes());
 
     // the folders: a wave tab per folder, drawn to its width
     const tabPath = (W, T = 44, r = 30) => {
@@ -210,22 +176,23 @@ const initials = (n: string) => n.slice(0, 2).toUpperCase();
     let last = null;
     const open = () => {
       last = document.activeElement;
-      pf.hidden = false; document.documentElement.classList.add('pf-open'); place();
+      pf.hidden = false; document.documentElement.classList.add('pf-open');
       requestAnimationFrame(shapes);
     };
     const close = () => {
-      pf.hidden = true; document.documentElement.classList.remove('pf-open'); place();
+      pf.hidden = true; document.documentElement.classList.remove('pf-open');
       if (last) last.focus({ preventScroll: true });
     };
-    tab.addEventListener('click', (e) => { e.preventDefault(); open(); });
-    let pull = null; // pulling the tab up opens it too
-    tab.addEventListener('pointerdown', (e) => { pull = e.clientY; });
-    tab.addEventListener('pointerup', (e) => { if (pull !== null && e.clientY - pull < -30) open(); pull = null; });
+    // a link marked [data-pf-open] opens the screen (on a phone; elsewhere it goes to its page)
+    document.querySelectorAll('[data-pf-open]').forEach((a) => a.addEventListener('click', (e) => {
+      if (getComputedStyle(pf).display === 'none' && !pf.hidden) return;
+      if (!matchMedia('(max-width: 860px)').matches) return;
+      e.preventDefault(); open();
+    }));
     pf.querySelector('[data-pf-close]').addEventListener('click', close);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pf.hidden) close(); });
 
     order(false);
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { drawTab(); shapes(); });
-    drawTab(); place();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(shapes);
   })();
 </script>

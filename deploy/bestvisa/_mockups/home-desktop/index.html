@@ -1080,64 +1080,102 @@
     draw();
   })();
 
-  // finishing a half-done move between screens: when the scroll stops with the next screen only partly in view,
-  // the page glides on by itself in the direction it was going — down opens the new screen fully, up brings the
-  // previous one back (the rings, the services…). Works at every seam: rings ↔ services ↔ reviews ↔ contacts.
+  // one gesture, one step: the home is a row of states (each line of the rings scene, the wall typed, the whole wall,
+  // the dive, the prices tab, the closing line, the reviews, the contacts). However hard the wheel, the trackpad or the
+  // finger goes, the page moves to the next state (or the one before) and stops there; the rest of that gesture —
+  // a trackpad's long tail, a fast flick — is swallowed. Keys do the same. A scroll by other means (the scrollbar,
+  // find on page) settles on the nearest state when it stops. Off while a sheet, a panel or a service screen is open.
   (() => {
-    // a seam is the bottom edge of a screen that slides away (rings, services, reviews): while it is inside the window
-    // the change of screens is half done
-    if (new URLSearchParams(location.search).has('at')) return; // a still frame for the flow page: no gliding
-    const seams = ['[data-scene]', '[data-mosaic]', '[data-stage="trust"]'].map((q) => document.querySelector(q)).filter(Boolean);
+    if (new URLSearchParams(location.search).has('at')) return; // a still frame for the flow page
+    const H = () => innerHeight;
+    const el = (q) => document.querySelector(q);
+    const top = (n) => n.getBoundingClientRect().top + scrollY;
+    // the states, as scroll positions (recomputed on resize: they depend on the window's height)
+    let stops = [];
+    const build = () => {
+      const scene = el('[data-scene]'), mosaic = el('[data-mosaic]');
+      const sRun = scene.offsetHeight - H(), mTop = top(mosaic), mRun = mosaic.offsetHeight - 2 * H();
+      const mEnd = mTop + mosaic.offsetHeight;
+      const at = (p) => mTop + H() + mRun * p; // the wall's own progress, as its script reads it
+      stops = [
+        0, sRun * 0.3, sRun * 0.5, sRun * 0.7, sRun * 0.94, // «BestVisa», the three lines, the manifesto
+        at(0), at(0.2), at(0.56), at(0.9),                  // the wall typed, the whole wall, the dive, the closing line (the prices tab is in by then)
+        mEnd + H() * 0.5,                                    // the reviews, held
+        document.documentElement.scrollHeight - H(),          // the contacts
+      ].map(Math.round);
+    };
+    const nearest = (y) => stops.reduce((b, s, i) => (Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b), 0);
+    const blocked = () => !!document.querySelector('.mosaic.is-open, .mosaic.is-going, .sheet.on, .drawer.on, .pmob.on');
+    // the move: eased, its length growing a little with the distance
+    let moving = false, cur = 0, quietUntil = 0, run = 0;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    // the direction is the whole move since the scroll started (where it began → where it stopped), not the last
-    // tiny step, which can point back (a trackpad's bounce, events merged into one)
-    let lastY = scrollY, startY = null, dir = 0, timer = 0, gliding = false, run = 0, glideDir = 0;
-    const glide = (to) => {
-      const from = scrollY, dist = to - from, dur = Math.min(900, 350 + Math.abs(dist) * 0.5), t0 = performance.now();
-      if (Math.abs(dist) < 2) return;
-      gliding = true;
-      glideDir = Math.sign(dist);
-      const id = ++run;
-      const stepF = (now) => {
-        if (id !== run) return; // cancelled by a wheel or a touch
+    const go = (i) => {
+      i = Math.max(0, Math.min(stops.length - 1, i));
+      cur = i;
+      const from = scrollY, to = stops[i], d = to - from;
+      if (Math.abs(d) < 2) return;
+      const dur = Math.min(1100, 650 + Math.abs(d) * 0.25), t0 = performance.now(), id = ++run;
+      moving = true;
+      document.documentElement.style.scrollBehavior = 'auto';
+      const step = (now) => {
+        if (id !== run) return;
         const t = Math.min(1, (now - t0) / dur);
-        scrollTo(0, from + dist * ease(t));
-        if (t < 1) requestAnimationFrame(stepF);
-        else setTimeout(() => { gliding = false; lastY = scrollY; startY = null; }, 60);
+        scrollTo(0, from + d * ease(t));
+        if (t < 1) requestAnimationFrame(step); else { moving = false; quietUntil = performance.now() + 120; }
       };
-      requestAnimationFrame(stepF);
+      requestAnimationFrame(step);
     };
-    const settle = () => {
-      dir = Math.sign(scrollY - (startY ?? scrollY)) || dir;
-      startY = null;
-      if (gliding || document.querySelector('.mosaic.is-open, .mosaic.is-going, .sheet.on, .drawer.on, .pmob.on')) return;
-      for (const el of seams) {
-        const edge = el.getBoundingClientRect().bottom;
-        if (edge > 2 && edge < innerHeight - 2) {
-          const y = scrollY + edge; // here the leaving screen is fully gone
-          glide(dir >= 0 ? y : y - innerHeight);
-          return;
-        }
-      }
-    };
-    addEventListener('scroll', () => {
-      if (gliding) return;
-      const y = scrollY;
-      if (startY === null) startY = lastY;
-      lastY = y;
-      clearTimeout(timer);
-      timer = setTimeout(settle, 160);
-    }, { passive: true });
-    // during the glide, the tail of a trackpad's inertia (small wheel steps) is swallowed instead of fighting it —
-    // that is what left the page hanging between two screens; a real push the other way, or a touch, hands control
-    // back to the person
-    const stop = () => { gliding = false; run++; lastY = scrollY; startY = null; };
+    const stepBy = (dir) => { if (blocked()) return; go((moving ? cur : nearest(scrollY)) + dir); };
+    // the wheel (and a trackpad): a gesture is the run of events until a pause of 220 ms; it makes one step as soon as
+    // its movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed
+    let lastWheel = 0, acc = 0, used = false;
     addEventListener('wheel', (e) => {
-      if (!gliding) return;
-      if (Math.sign(e.deltaY) !== glideDir && Math.abs(e.deltaY) > 25) stop();
-      else e.preventDefault();
+      if (blocked() || e.ctrlKey) return; // pinch-zoom stays the browser's
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a sideways scroll (the review rows) stays theirs
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastWheel > 220) { acc = 0; used = false; }
+      lastWheel = now;
+      if (moving || now < quietUntil) { used = true; return; }
+      acc += e.deltaY;
+      if (!used && Math.abs(acc) >= 6) { used = true; stepBy(Math.sign(acc)); }
     }, { passive: false });
-    addEventListener('touchstart', () => { if (gliding) stop(); }, { passive: true });
+    // a finger: a vertical swipe of 30 px or more is one step; sideways swipes (the review rows) are left alone
+    let ty = null, tx = null, decided = false;
+    addEventListener('touchstart', (e) => { if (blocked()) return; ty = e.touches[0].clientY; tx = e.touches[0].clientX; decided = false; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (ty === null || blocked()) return;
+      const dy = e.touches[0].clientY - ty, dx = e.touches[0].clientX - tx;
+      if (!decided && Math.abs(dx) > Math.abs(dy) + 4) { ty = null; return; } // a sideways swipe
+      decided = true;
+      e.preventDefault(); // the page does not scroll by itself under the finger
+    }, { passive: false });
+    addEventListener('touchend', (e) => {
+      if (ty === null) return;
+      const dy = e.changedTouches[0].clientY - ty; ty = null;
+      if (Math.abs(dy) < 30 || moving) return;
+      stepBy(dy < 0 ? 1 : -1);
+    }, { passive: true });
+    // keys
+    addEventListener('keydown', (e) => {
+      if (blocked() || e.target.closest('input, textarea, select, [contenteditable]')) return;
+      const k = e.key, dir = k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey) ? 1 : k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey) ? -1 : 0;
+      if (k === 'Home' || k === 'End') { e.preventDefault(); go(k === 'Home' ? 0 : stops.length - 1); return; }
+      if (!dir) return;
+      e.preventDefault();
+      if (!moving) stepBy(dir);
+    });
+    // any other scroll (the scrollbar, find on page): when it stops, settle on the nearest state
+    let idle = 0;
+    addEventListener('scroll', () => {
+      if (moving) return;
+      clearTimeout(idle);
+      idle = setTimeout(() => { if (!moving && !blocked()) { const i = nearest(scrollY); if (Math.abs(stops[i] - scrollY) > 4) go(i); } }, 180);
+    }, { passive: true });
+    addEventListener('resize', () => { build(); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(build, 200));
+    build();
+    window.__stops = () => stops; // for checks
   })();
 
   // the request form: checks the phone and the name; in this mockup nothing is sent (on the site it goes to the

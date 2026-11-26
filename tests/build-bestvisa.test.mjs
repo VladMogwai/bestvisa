@@ -390,9 +390,11 @@ test('france pilot in the new look: country photo over the rings, stacked cards,
   assert.equal($('title').text().trim().startsWith('Виза во Францию'), true);
 });
 
-test('phone home: prices folders open from the «Цены» tab, every row goes to a page of this site', () => {
+test('phone home: prices folders open from the cards, every row goes to a page of this site', () => {
   const $ = load('/');
-  assert.equal($('[data-pf-tab]').length, 1, 'the bottom tab');
+  assert.equal($('[data-pf-tab]').length, 0, 'no folder tab sticking up on the phone');
+  assert.ok($('.mhome [data-card] [data-pf-open]').length >= 2, 'the prices card and the other-services card open the prices');
+  assert.match($('.mhome [data-pf-open]').first().text(), /Все цены и\s+сроки/);
   const folds = $('[data-pf] .pf-fold');
   assert.deepEqual(folds.map((i, f) => $(f).attr('data-name')).get(), ['Чаще всего', 'Шенген', 'Другие страны', 'Загранпаспорт', 'Другие услуги']);
   const hrefs = $('[data-pf] a[href^="/uslugi/"]').map((i, a) => $(a).attr('href')).get();
@@ -402,4 +404,17 @@ test('phone home: prices folders open from the «Цены» tab, every row goes 
   assert.equal(other.find('.pf-row').length, 6);
   assert.equal(other.find('.pf-more').length, 0, 'the other services folder lists them all: no «Все услуги» link');
   assert.equal($('[data-pf] .pf-fold[data-name="Загранпаспорт"] .pf-more').text().trim(), 'Все сроки и цены →');
+});
+
+test('phone home: one step scroller for the whole page (call screen, rings, every card)', () => {
+  const html = raw('/');
+  assert.equal((html.match(/__phoneSteps/g) || []).length >= 1, true, 'the page-wide step scroller is there');
+  assert.doesNotMatch(html, /Step-by-step scrolling: inside the scene/, 'the old scene-only stepper is gone (two would fight)');
+});
+
+test('home: every inline script parses (one syntax error silently kills a whole feature)', () => {
+  const $ = load('/');
+  const scripts = $('script:not([src]):not([type="application/ld+json"])').map((i, s) => $(s).html()).get();
+  assert.ok(scripts.length > 3);
+  for (const code of scripts) assert.doesNotThrow(() => new Function(code), code.slice(0, 120));
 });

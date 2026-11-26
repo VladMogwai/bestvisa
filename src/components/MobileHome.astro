@@ -51,6 +51,7 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
         </a>
       ))}
     </div>
+    <a class="mhome__allv" href="/uslugi/oformlenie-viz/" data-pf-open>Все цены и&nbsp;сроки →</a>
   </section>
 
   <section class="mhome__card mhome__card--trust" data-card>
@@ -81,7 +82,7 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
         <div class="mhome__chips">{g.links.map(([n, slug]) => <a href={`/uslugi/${slug}/`}>{n}</a>)}</div>
       </div>
     ))}
-    <a class="mhome__allv" href="/uslugi/oformlenie-viz/">Все страны и услуги →</a>
+    <a class="mhome__allv" href="/uslugi/oformlenie-viz/" data-pf-open>Все страны и услуги →</a>
   </section>
 
   <div class="mhome__end">
@@ -91,6 +92,120 @@ const refusal = refusalRows('all').map((r) => ({ ...r, text: r.text.replace(/ �
 
 <CardStack />
 <PricesFolders />
+
+<script is:inline>
+  // One gesture, one step, over the whole phone home: the call screen, the rings scene's three steps («BestVisa», the
+  // short lines, the closing screen), then every card (a card taller than the screen: its top, then its bottom).
+  // However hard the finger or the trackpad goes, the page moves to the next step (or the one before) and stops; the
+  // rest of the gesture is swallowed. Sideways swipes (the review rows) are left alone. Below the last card, and when
+  // «Подробнее» has opened the long blocks, scrolling is ordinary. A scroll by other means (scrollbar, keys, find on
+  // page) that stops between two steps settles on the nearest one. Off while the prices screen is open.
+  (() => {
+    const home = document.querySelector('[data-mhome]');
+    if (!home || getComputedStyle(home).display === 'none') return;
+    const H = () => innerHeight;
+    const docTop = (e) => { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    let stops = [];
+    const build = () => {
+      const s = [];
+      const call = document.querySelector('.callhero');
+      if (call && call.offsetParent) s.push(docTop(call));
+      const scene = document.querySelector('[data-rscene]'), track = scene && scene.querySelector('.rscene__track');
+      if (track && scene.offsetParent) { const t = docTop(scene), run = track.offsetHeight - H(); [0, 0.5, 1].forEach((p) => s.push(t + run * p)); }
+      // a sticky card reports where it is stuck now, not its place in the page: measure each one unstuck for a moment
+      const cards = [...home.querySelectorAll('[data-card]')];
+      const flow = cards.map((c) => { const p = c.style.position; c.style.position = 'relative'; const y = docTop(c); c.style.position = p; return y; });
+      cards.forEach((c, k) => {
+        const t = flow[k], st = parseFloat(getComputedStyle(c).top) || 0;
+        if (st < -8) s.push(t);   // a tall card: first its top at the top of the screen
+        s.push(t - st);           // then where it stays (its bottom in view for a tall one)
+      });
+      // stops closer than a third of the screen are one step (a card only a little taller than the screen)
+      const sorted = s.map(Math.round).sort((a, b) => a - b), out = [];
+      sorted.forEach((y) => { if (out.length && y - out[out.length - 1] < H() / 3) out[out.length - 1] = y; else out.push(y); });
+      // never more than a screen at a time: a long stretch gets steps of under a screen, so nothing is skipped unread
+      stops = [];
+      out.forEach((y, k) => {
+        const prev = out[k - 1];
+        if (k && y - prev > H() * 1.05) { const n = Math.ceil((y - prev) / (H() * 0.85)); for (let j = 1; j < n; j++) stops.push(Math.round(prev + ((y - prev) * j) / n)); }
+        stops.push(y);
+      });
+    };
+    const last = () => stops[stops.length - 1];
+    const blocked = () => document.documentElement.classList.contains('pf-open');
+    const inZone = (dir) => scrollY <= last() + 2 && !(scrollY >= last() - 2 && dir > 0); // below the last card: ordinary scrolling
+    const nearest = (y) => stops.reduce((b, s, i) => (Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b), 0);
+    let moving = false, cur = 0, run = 0, quietUntil = 0;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const go = (i) => {
+      cur = Math.max(0, Math.min(stops.length - 1, i));
+      const from = scrollY, to = stops[cur], d = to - from;
+      if (Math.abs(d) < 2) return;
+      const dur = Math.min(1000, 550 + Math.abs(d) * 0.25), t0 = performance.now(), id = ++run;
+      moving = true;
+      document.documentElement.style.scrollBehavior = 'auto';
+      const tick = (now) => {
+        if (id !== run) return;
+        const t = Math.min(1, (now - t0) / dur);
+        scrollTo(0, from + d * ease(t));
+        if (t < 1) requestAnimationFrame(tick); else { moving = false; quietUntil = performance.now() + 120; document.documentElement.style.scrollBehavior = ''; }
+      };
+      requestAnimationFrame(tick);
+    };
+    // the step from where the page is: down → the first stop below, up → the first stop above
+    const stepBy = (dir) => {
+      if (!moving) build(); // card heights can change (fonts, an accordion): measure again
+      const y = moving ? stops[cur] : scrollY;
+      let i = dir > 0 ? stops.findIndex((s) => s > y + 2) : stops.length - 1 - [...stops].reverse().findIndex((s) => s < y - 2);
+      if (i < 0 || i >= stops.length) return;
+      go(i);
+    };
+    // a finger: the first clear move decides; the page does not follow the finger inside the zone
+    let ty = null, tx = null, used = false, side = false;
+    addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; used = false; side = false; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (ty === null || side || blocked()) return;
+      const dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
+      if (!used && Math.abs(dx) > Math.abs(dy) + 4) { side = true; return; } // a sideways swipe: the review rows
+      if (!(moving || inZone(dy))) return;
+      e.preventDefault();
+      if (used || moving || Math.abs(dy) < 24) return;
+      used = true;
+      stepBy(Math.sign(dy));
+    }, { passive: false });
+    addEventListener('touchend', () => { ty = null; }, { passive: true });
+    // wheel / trackpad: a gesture is the run of events until a pause of 220 ms; it makes one step as soon as its
+    // movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed
+    let lastWheel = 0, acc = 0, wheelUsed = false;
+    addEventListener('wheel', (e) => {
+      if (blocked() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const now = performance.now();
+      if (now - lastWheel > 220) { acc = 0; wheelUsed = false; }
+      lastWheel = now;
+      if (!(moving || inZone(e.deltaY))) return;
+      e.preventDefault();
+      if (moving || now < quietUntil) { wheelUsed = true; return; }
+      acc += e.deltaY;
+      if (!wheelUsed && Math.abs(acc) >= 6) { wheelUsed = true; stepBy(Math.sign(acc)); }
+    }, { passive: false });
+    // any other scroll that stops between two steps settles on the nearest one
+    let idle = 0;
+    addEventListener('scroll', () => {
+      if (moving) return;
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        if (moving || ty !== null || blocked() || scrollY > last() + 2) return;
+        const i = nearest(scrollY);
+        if (Math.abs(stops[i] - scrollY) > 4) go(i);
+      }, 160);
+    }, { passive: true });
+    addEventListener('resize', build);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(build, 300));
+    addEventListener('load', build);
+    build();
+    window.__phoneSteps = () => stops; // for checks
+  })();
+</script>
 
 <script is:inline>
   // services conveyor: the stryds card_01 Lottie in numbers — the column rides up 1980 units in 369 frames at 60 fps
