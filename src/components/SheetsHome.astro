@@ -10,9 +10,30 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/roboto-flex';
 import { company, messengers } from '../data/site.js';
 import { FOLDERS } from '../data/bestvisa/prices.js';
+import { pages } from '../data/pages.js';
+import { sloganFor, FALLBACK } from '../data/bestvisa/slogans.js';
 import Icon from './Icon.astro';
 const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 const MSG_COLOR: Record<string, string> = { tg: '--blu', wa: '--grn', max: '--pur' };
+// every service page of the site, for the search: [name, path, price, term, words to search by]
+// passport pages have no hero price or term: take them from their own price table (cheapest price, range of working days)
+const fromTable = (p: any) => {
+  const rows = p.sections?.find((x: any) => x.kind === 'passportPricing')?.categories?.flatMap((c: any) => c.types.flatMap((t: any) => t.rows)) || [];
+  if (!rows.length) return ['', ''];
+  const rub = rows.map((r: any) => +r.price.replace(/\D/g, '')), days = rows.flatMap((r: any) => r.period.match(/\d+/g).map(Number));
+  return [`от ${Math.min(...rub).toLocaleString('ru-RU').replace(/\s/g, ' ')} ₽`, `${Math.min(...days)}–${Math.max(...days)} рабочих дней`];
+};
+const SERVICES = pages.filter((p: any) => p.path.startsWith('/uslugi/')).map((p: any) => {
+  const [tPrice, tTerm] = fromTable(p), slogan = sloganFor(p);
+  return [
+    p.h1.replace(/\s+—\s+оформление$/, ''),
+    p.path,
+    (p.hero?.price || '').replace(/\s*руб\.?$/, ' ₽') || tPrice,
+    (p.hero?.term || '').replace(/^Срок оформления\s*/, '').replace(/(\d)-(\d)/g, '$1–$2') || tTerm,
+    [p.title.replace(/\s*\|\s*BestVisa$/, ''), p.breadcrumbs?.at(-1)?.name || ''].join(' '),
+    slogan === FALLBACK ? '' : slogan,
+  ];
+});
 ---
 
 <div class="shome" data-shome>
@@ -22,7 +43,7 @@ const MSG_COLOR: Record<string, string> = { tg: '--blu', wa: '--grn', max: '--pu
   <div class="top"><div class="logo">Best<i>Visa</i></div><div class="rate">Яндекс <b>{company.rating.value}</b> · {company.rating.count} {plural(company.rating.count, ['отзыв', 'отзыва', 'отзывов'])}</div></div>
   <div class="h1">Визы и загранпаспорта под ключ</div>
   <p class="lead">{company.clients} клиента с {company.since} года. Соберём документы, запишем на подачу и проведём до результата. Офис в Москве на Тверской.</p>
-  <label class="search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5c6370" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5 13 13"/></svg><input id="sh-q" type="search" placeholder="Куда едем?" autocomplete="off" aria-label="Поиск услуги"><kbd>⌘K</kbd></label>
+  <label class="search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5c6370" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5 13 13"/></svg><input id="sh-q" type="search" placeholder="Как мы можем помочь?" autocomplete="off" aria-label="Поиск услуги"><kbd>⌘K</kbd></label>
   <div class="segs" id="sh-segs" role="tablist" aria-label="Услуги"></div>
   <nav class="list" id="sh-list" aria-label="Услуги и цены">
     {FOLDERS.flatMap((f) => f.rows).filter((r, i, a) => a.findIndex((x) => x[0] === r[0]) === i).map(([name, term, price, slug]) => (
@@ -30,6 +51,7 @@ const MSG_COLOR: Record<string, string> = { tg: '--blu', wa: '--grn', max: '--pu
     ))}
   </nav>
   <script type="application/json" data-folders set:html={JSON.stringify(FOLDERS)} />
+  <script type="application/json" data-services set:html={JSON.stringify(SERVICES)} />
   <a class="pick" id="sh-pick" href="#"><span class="pick__t" id="sh-pkT"></span><span class="pick__m" id="sh-pkM"></span><span class="pick__go">Открыть →</span></a>
   <div class="acts"><a class="btn btn--call call" href={company.phoneHref} data-goal="click_phone">Позвонить<span class="hrs">&nbsp;· 10:00–18:00</span></a>
     {messengers.map((m) => <a class="msg" href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" style={`--c:var(${MSG_COLOR[m.id] || '--blu'})`}><Icon name={m.id} /><span>{m.name}</span></a>)}</div>
@@ -119,21 +141,30 @@ const MSG_COLOR: Record<string, string> = { tg: '--blu', wa: '--grn', max: '--pu
 .shome.shome .search:focus-within{border-color:var(--blu)}
 .shome.shome .search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font:15px var(--mono);color:var(--fg2)}.shome.shome .search input::placeholder{color:var(--com)}
 .shome.shome .search kbd{font:11px var(--mono);color:var(--com);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
-/* the categories: coloured chips with the count, wrapping onto two rows, so they read as choices at a glance */
-.shome.shome .segs{flex:none;display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 12px}
-.shome.shome .segs button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg);
-  font:600 14px 'Roboto Flex Variable',sans-serif;color:var(--fg2);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-.shome.shome .segs button::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
-.shome.shome .segs button span{font:600 11.5px var(--mono);color:var(--com)}
+/* the categories: coloured chips with the count, wrapping onto two rows, so they read as choices at a glance.
+   The size is at its limit: a bit larger and «Услуги» drops to a third row in the 352 px panel */
+.shome.shome .segs{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.shome.shome .segs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg);
+  font:600 15px 'Roboto Flex Variable',sans-serif;color:var(--fg2);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.shome.shome .segs button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.shome.shome .segs button span{font:600 12.5px var(--mono);color:var(--com)}
 .shome.shome .segs button:hover{border-color:var(--c)}
 .shome.shome .segs button.on{background:color-mix(in srgb,var(--c) 20%,var(--bg));border-color:var(--c);color:#fff}.shome.shome .segs button.on span{color:var(--c)}
-.shome.shome .list{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:2px;margin:0 -6px;padding:0 0 4px;scrollbar-width:thin}
+.shome.shome .list{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:2px;margin:0 -6px;padding:0 0 4px}
+/* our own scrollbar for the panel's scrolling parts: a thin grey thumb on no track, lighter on hover.
+   WebKit/Blink draw it from the ::-webkit-scrollbar rules; Firefox, which has none of them, gets scrollbar-color */
+.shome.shome .list::-webkit-scrollbar,.shome.shome .done::-webkit-scrollbar{width:10px;height:10px}
+.shome.shome .list::-webkit-scrollbar-track,.shome.shome .done::-webkit-scrollbar-track{background:none}
+.shome.shome .list::-webkit-scrollbar-thumb,.shome.shome .done::-webkit-scrollbar-thumb{background:rgba(171,178,191,.22);background-clip:padding-box;border:3px solid transparent;border-radius:99px}
+.shome.shome .list::-webkit-scrollbar-thumb:hover,.shome.shome .done::-webkit-scrollbar-thumb:hover{background-color:rgba(171,178,191,.45)}
+.shome.shome .list::-webkit-scrollbar-corner,.shome.shome .done::-webkit-scrollbar-corner{background:none}
+@supports not selector(::-webkit-scrollbar){.shome.shome .list,.shome.shome .done{scrollbar-width:thin;scrollbar-color:rgba(171,178,191,.3) transparent}}
 .shome.shome .list a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px 6px;border-radius:11px;text-decoration:none;color:var(--fg);transition:background .15s}
 .shome.shome .list a.in{animation:sh-row-in .28s ease both}
 @keyframes sh-row-in{from{opacity:0;transform:translateY(-4px)}}
 .shome.shome .list a i{width:42px;height:42px;border-radius:11px;background:center/cover var(--bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center;font:700 15px var(--mono);font-style:normal}
 .shome.shome .list a i.pass{position:relative;background:var(--bg)}
-.shome.shome .list a i.pass svg{width:24px;height:31px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));rotate:-6deg}
+.shome.shome .list a i.pass img{width:22px;height:32px;border-radius:2px 3px 3px 2px;box-shadow:0 2px 4px rgba(0,0,0,.45);rotate:-6deg}
 .shome.shome .list a i.pass u{position:absolute;right:-3px;bottom:-3px;min-width:18px;padding:2px 4px;border-radius:6px;background:var(--yel);color:#1d2026;font:700 10px/1 var(--mono);text-decoration:none;text-align:center;box-shadow:0 0 0 2px var(--bg2)}
 .shome.shome .list a i.svc{background:var(--bg);color:var(--c,var(--blu))}
 .shome.shome .list a span{min-width:0}

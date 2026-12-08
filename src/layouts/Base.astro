@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SkyBackground from '../components/SkyBackground.astro';
+import IntroLoader from '../components/IntroLoader.astro';
 import { SITE, SITE_URL, IS_PREVIEW, IS_BESTVISA, METRIKA_ID, YANDEX_VERIFICATION, company } from '../data/site.js';
 
 interface Props {
@@ -106,6 +107,8 @@ const org = {
     }
   </head>
   <body>
+    {/* the intro over the home while it loads: staging only until it is approved */}
+    {IS_BESTVISA && IS_PREVIEW && path === '/' && <IntroLoader />}
     {!IS_PREVIEW && METRIKA_ID && <noscript><div><img src={`https://mc.yandex.ru/watch/${METRIKA_ID}`} style="position:absolute;left:-9999px" alt="" /></div></noscript>}
     {IS_PREVIEW && <div class="preview-banner">Превью нового сайта · закрыто от индексации · заявки не отправляются</div>}
     <!-- Liquid warp for the sprayed buttons: a slowly changing noise field pushes the grain around -->

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Концепт · Экран загрузки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* Loading screen concept after a dot-matrix loader (awwwards inspiration, Spasoje Perovic):
+     a 5x7 dot font on one canvas, a 000% → 100% counter, then the counter scrambles into BEST VISA
+     while random letters flicker around it, and the dots wave out to show the page. */
+  :root { --brand: #3a36e0; --ink: #1c1c1c; --cta: #ff7a55; --gray: #f4f4f4; --muted: #5f6368; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* The page behind the loader: a stand-in, not the real home */
+  .page { min-height: 100svh; display: grid; place-content: center; gap: 20px; text-align: center; padding: 24px; }
+  .page h1 { margin: 0; font-weight: 400; font-size: clamp(32px, 6vw, 64px); letter-spacing: -.02em; }
+  .page p { margin: 0; color: var(--muted); }
+  .page button { justify-self: center; font: inherit; font-size: 15px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--brand); color: #fff; cursor: pointer; }
+
+  .loader { position: fixed; inset: 0; z-index: 10; background: var(--gray); transition: opacity .45s ease; }
+  .loader.is-gone { opacity: 0; pointer-events: none; }
+  .loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .loader__label { position: absolute; transition: opacity .3s ease; }
+  .loader__label--tl { top: 20px; left: 20px; color: var(--cta); }
+  .loader__label--tr { top: 20px; right: 20px; color: var(--muted); }
+  .loader__label--count { color: var(--muted); }
+  .loader.is-word .loader__label { opacity: 0; }
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1>BestVisa</h1>
+    <p>Здесь откроется сайт. Экран загрузки — концепт.</p>
+    <button type="button" id="replay">Показать ещё раз</button>
+  </main>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <canvas id="dots"></canvas>
+    <span class="loader__label loader__label--tl mono">Загрузка</span>
+    <span class="loader__label loader__label--tr mono">bestvisa.ru</span>
+    <span class="loader__label loader__label--count mono" id="countLabel">Визы и загранпаспорта</span>
+  </div>
+
+<script>
+(() => {
+  // 5x7 dot font: seven rows of five, '#' is a lit dot
+  const FONT = {
+    A: '.###.#...##...#######...##...##...#', B: '####.#...##...#####.#...##...#####.',
+    C: '.###.#...##....#....#....#...#.###.', D: '####.#...##...##...##...##...#####.',
+    E: '######....#....####.#....#....#####', F: '######....#....####.#....#....#....',
+    G: '.###.#...##....#.####...##...#.####', H: '#...##...##...#######...##...##...#',
+    I: '.###...#....#....#....#....#...###.', J: '..###...#....#....#.#..#.#..#..##..',
+    K: '#...##..#.#.#..##...#.#..#..#.#...#', L: '#....#....#....#....#....#....#####',
+    M: '#...###.###.#.##.#.##...##...##...#', N: '#...##...###..##.#.##..###...##...#',
+    O: '.###.#...##...##...##...##...#.###.', P: '####.#...##...#####.#....#....#....',
+    Q: '.###.#...##...##...##.#.##..#..##.#', R: '####.#...##...#####.#.#..#..#.#...#',
+    S: '.#####....#.....###.....#....#####.', T: '#####..#....#....#....#....#....#..',
+    U: '#...##...##...##...##...##...#.###.', V: '#...##...##...##...##...#.#.#...#..',
+    W: '#...##...##...##.#.##.#.##.#.#.#.#.', X: '#...##...#.#.#...#...#.#.#...##...#',
+    Y: '#...##...#.#.#...#....#....#....#..', Z: '#####....#...#...#...#...#....#####',
+    0: '.###.#...##..###.#.###..##...#.###.', 1: '..#...##....#....#....#....#...###.',
+    2: '.###.#...#....#...#...#...#...#####', 3: '#####...#...#.....#.....##...#.###.',
+    4: '...#...##..#.#.#..#.#####...#....#.', 5: '######....####.....#....##...#.###.',
+    6: '..##..#...#....####.#...##...#.###.', 7: '#####....#...#...#...#....#....#...',
+    8: '.###.#...##...#.###.#...##...#.###.', 9: '.###.#...##...#.####....#...#..##..',
+    '%': '##..###..#...#...#...#...#..###..##', '/': '....#....#...#...#...#...#....#....',
+    '>': '.......#.....#.#####...#...#.......', ' ': '.'.repeat(35),
+  };
+  const GLYPH = {};
+  for (const k in FONT) GLYPH[k] = Array.from(FONT[k], (c) => (c === '#' ? 1 : 0));
+  const NOISE = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789%/';
+  const rand = (s) => s[(Math.random() * s.length) | 0];
+
+  const INK = [28, 28, 28];
+  const BRAND = [58, 54, 224];
+  const CW = 6, CH = 9; // a cell is 5x7 dots plus one dot of gap across and two down
+
+  const loader = document.getElementById('loader');
+  const canvas = document.getElementById('dots');
+  const ctx = canvas.getContext('2d');
+  const countLabel = document.getElementById('countLabel');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W, H, dpr, pitch, cols, rows, ox, oy, cells, lines, textCells, counterCells, arrowCell;
+
+  function layout() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    lines = W < 640 ? ['BEST', 'VISA'] : ['BEST VISA'];
+    const span = Math.max(...lines.map((l) => l.length));
+    pitch = Math.max(5, Math.floor(Math.min(W * 0.82 / (span * CW), H * 0.5 / (lines.length * CH))));
+    // the grid is laid out from the word outwards, so the word is always centred;
+    // the outer cells may run off the screen edge
+    const cw = CW * pitch, chh = CH * pitch;
+    const sideC = Math.ceil(((W - span * cw) / 2) / cw), sideR = Math.ceil(((H - lines.length * chh) / 2) / chh);
+    cols = span + 2 * sideC;
+    rows = lines.length + 2 * sideR;
+    ox = (W - (span * cw - pitch)) / 2 - sideC * cw;
+    oy = (H - (lines.length * chh - 2 * pitch)) / 2 - sideR * chh;
+
+    const old = cells;
+    cells = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      cells.push({ r, c, ch: ' ', v: new Float32Array(35), color: 0, colorTo: 0, until: 0, exitAt: Infinity });
+    }
+    const r0 = Math.floor((rows - lines.length) / 2);
+    textCells = [];
+    lines.forEach((line, i) => {
+      const c0 = Math.floor((cols - line.length) / 2);
+      for (let j = 0; j < line.length; j++) textCells.push({ cell: at(r0 + i, c0 + j), ch: line[j] });
+    });
+    const last = textCells.slice(-4);
+    counterCells = last.map((t) => t.cell);
+    arrowCell = textCells[0].cell;
+    // the small caption sits under the counter, left-aligned with it
+    const k = counterCells[0];
+    countLabel.style.left = ox + k.c * CW * pitch + 'px';
+    countLabel.style.top = oy + (k.r + 1) * CH * pitch - pitch + 'px';
+    if (old && state) restore();
+  }
+  const at = (r, c) => cells[r * cols + c];
+
+  // ---- timeline ----
+  let state, t0, progress, shown, run = 0;
+
+  function start() {
+    loader.classList.remove('is-gone', 'is-word');
+    cells.forEach((x) => { x.ch = ' '; x.v.fill(0); x.color = x.colorTo = 0; x.until = 0; x.noiseFrom = 0; x.exitAt = Infinity; });
+    state = 'count'; t0 = performance.now(); progress = 0; shown = -1; run++; frame.hold = frame.slashed = 0;
+    arrowCell.ch = '>';
+    setCounter(0);
+    if (reduce) { toWord(t0, true); }
+  }
+  function restore() { // after a resize: put the current phase back on the new grid
+    if (state === 'count') { arrowCell.ch = '>'; shown = -1; }
+    else textCells.forEach((t) => { t.cell.ch = t.ch; t.cell.color = t.cell.colorTo = 1; });
+  }
+
+  function setCounter(n) {
+    const s = String(n).padStart(3, '0') + '%';
+    counterCells.forEach((cell, i) => { cell.ch = s[i]; });
+  }
+
+  // 100% → /100 → scramble into the word, letters flicker around it
+  function toWord(now, instant) {
+    state = 'word';
+    loader.classList.add('is-word');
+    arrowCell.ch = ' ';
+    if (instant) {
+      textCells.forEach((t) => { t.cell.ch = t.ch; t.cell.color = t.cell.colorTo = 1; });
+      const id = run; setTimeout(() => id === run && leave(performance.now()), 900);
+      return;
+    }
+    textCells.forEach((t, i) => {
+      t.cell.until = now + 260 + i * 70 + Math.random() * 120;
+      t.cell.target = t.ch;
+    });
+    const textSet = new Set(textCells.map((t) => t.cell));
+    cells.forEach((x) => {
+      if (textSet.has(x)) return;
+      if (Math.random() < 0.55) { x.noiseFrom = now + Math.random() * 500; x.noiseTo = x.noiseFrom + 300 + Math.random() * 900; }
+    });
+    const id = run; setTimeout(() => id === run && leave(performance.now()), 2500);
+  }
+
+  // dots shrink in a diagonal wave, then the grey fades out
+  function leave(now) {
+    state = 'leave';
+    cells.forEach((x) => { x.exitAt = now + x.c * 45 + x.r * 35; });
+    const span = (cols * 45 + rows * 35);
+    const id = run; setTimeout(() => id === run && loader.classList.add('is-gone'), span + 150);
+  }
+
+  let lastTick = 0;
+  function frame(now) {
+    const dt = Math.min(64, now - (frame.prev || now)); frame.prev = now;
+
+    if (state === 'count') {
+      // fake progress: eased with uneven steps; on the site this follows real loading
+      const p = Math.min(1, (now - t0) / 2600);
+      const target = Math.round(100 * (1 - Math.pow(1 - p, 2.2)));
+      if (now - lastTick > 55 + Math.random() * 90) {
+        lastTick = now;
+        progress = Math.min(target, progress + 1 + ((Math.random() * 7) | 0));
+        if (p >= 1) progress = 100;
+      }
+      if (progress !== shown) { shown = progress; setCounter(progress); }
+      if (shown === 100 && !frame.hold) frame.hold = now;
+      if (frame.hold && now - frame.hold > 350 && !frame.slashed) {
+        frame.slashed = now;
+        const s = '/100';
+        counterCells.forEach((cell, i) => { cell.ch = s[i]; });
+      }
+      if (frame.slashed && now - frame.slashed > 300) { frame.hold = frame.slashed = 0; toWord(now); }
+    }
+
+    if (state === 'word' || state === 'leave') {
+      for (const x of cells) {
+        if (x.until) { // a letter of the word still scrambling
+          if (now < x.until) { if (Math.random() < 0.35) x.ch = rand(NOISE); }
+          else { x.ch = x.target; x.until = 0; x.colorTo = 1; }
+        } else if (x.noiseFrom) { // a stray letter around the word
+          if (now >= x.noiseTo) { x.ch = ' '; x.noiseFrom = 0; }
+          else if (now >= x.noiseFrom && Math.random() < 0.18) x.ch = rand(NOISE);
+        }
+      }
+    }
+
+    draw(now, dt);
+    requestAnimationFrame(frame);
+  }
+
+  function draw(now, dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const k = 1 - Math.exp(-dt / (state === 'leave' ? 60 : 18));
+    const kc = 1 - Math.exp(-dt / 220);
+    const R = pitch * 0.36;
+    for (const x of cells) {
+      const g = GLYPH[x.ch] || GLYPH[' '];
+      const gone = now >= x.exitAt;
+      x.color += (x.colorTo - x.color) * kc;
+      const rgb = INK.map((a, i) => Math.round(a + (BRAND[i] - a) * x.color));
+      ctx.fillStyle = `rgb(${rgb})`;
+      const bx = ox + x.c * CW * pitch, by = oy + x.r * CH * pitch;
+      for (let i = 0; i < 35; i++) {
+        const to = gone ? 0 : g[i];
+        x.v[i] += (to - x.v[i]) * k;
+        const v = x.v[i];
+        if (v < 0.03) continue;
+        ctx.beginPath();
+        ctx.arc(bx + (i % 5) * pitch, by + ((i / 5) | 0) * pitch, R * v, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  layout();
+  start();
+  requestAnimationFrame(frame);
+  addEventListener('resize', layout);
+  document.getElementById('replay').addEventListener('click', start);
+})();
+</script>
+</body>
+</html>

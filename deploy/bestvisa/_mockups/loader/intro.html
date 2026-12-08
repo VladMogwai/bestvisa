@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Концепт · Интро</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Montserrat+Alternates:wght@600&display=swap" rel="stylesheet" />
+<style>
+  /* Intro concept after an awwwards inspiration (The Bettering Company): the wordmark on a dark screen moves
+     aside, colour screens slide up from below one after another and only the middle line changes, then the
+     dark screen returns, the wordmark goes back to the centre and the intro lifts off the page.
+     Texts are placeholders; edit SCREENS below. */
+  :root { --brand: #3a36e0; --brand-ink: #2c28b8; --ink: #1c1c1c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Manrope', system-ui, -apple-system, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+
+  .page { min-height: 100svh; display: grid; place-content: center; gap: 20px; text-align: center; padding: 24px; }
+  .page h1 { margin: 0; font-weight: 400; font-size: clamp(32px, 6vw, 64px); letter-spacing: -.02em; }
+  .page p { margin: 0; color: #5f6368; }
+  .page button { justify-self: center; font: inherit; font-size: 15px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--brand); color: #fff; cursor: pointer; }
+
+  .intro { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
+  .screen { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); color: var(--fg); clip-path: inset(100% 0 0 0); }
+  /* the site's own background (src/components/SkyBackground.astro): colour blobs under thin vertical bars, with grain */
+  .sky, .sky__look { position: absolute; inset: 0; overflow: hidden; }
+  .sky__blob { position: absolute; width: 120vmax; height: 120vmax; translate: -50% -50%; border-radius: 50%; }
+  .sky__bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 2px, rgba(10, 20, 25, 0.16) 2px 4px); }
+  .sky__grain { position: absolute; inset: 0; opacity: 0.6; }
+  @keyframes sky-d0 { 50% { transform: translate(14vw, 9vh) scale(1.08); } }
+  @keyframes sky-d1 { 50% { transform: translate(-12vw, 12vh) scale(0.94); } }
+  @keyframes sky-d2 { 50% { transform: translate(10vw, -10vh) scale(1.1); } }
+  @keyframes sky-d3 { 50% { transform: translate(-9vw, -12vh) scale(0.92); } }
+  .sky__blob:nth-child(1) { animation: sky-d0 26s steps(520) infinite; }
+  .sky__blob:nth-child(2) { animation: sky-d1 31s steps(620) infinite; }
+  .sky__blob:nth-child(3) { animation: sky-d2 23s steps(460) infinite; }
+  .sky__blob:nth-child(4) { animation: sky-d3 29s steps(580) infinite; }
+  @media (prefers-reduced-motion: reduce) { .sky__blob { animation: none !important; } }
+  .screen:first-child { clip-path: none; }
+  .words {
+    position: absolute; z-index: 1; left: var(--pad); top: 50%; translate: 0 -50%;
+    /* the intro's own face, after Chillax (awwwards inspiration), which has no Cyrillic: Montserrat Alternates
+       is the closest free one with it. ?font=jost or ?font=chillax (Latin only, Cyrillic falls back) to compare */
+    margin: 0; font-family: var(--intro-font, 'Montserrat Alternates'), 'Montserrat Alternates', sans-serif;
+    font-weight: 600; letter-spacing: -.02em;
+    font-size: clamp(30px, min(8.4vw, 16vh), 150px); /* the longest line, ЗАГРАНПАСПОРТА, still fits a 375 px phone */ line-height: 1;
+  }
+  /* each line is a mask; room above it for the bounce's overshoot, sides open for the plane's slide */
+  .line { display: block; overflow-x: visible; overflow-y: clip; padding: .18em 0 .04em; margin-bottom: -.14em; }
+  .line > span { display: block; transform: translateY(115%); transform-origin: 0 100%; }
+  .line.is-static > span { transform: none; }
+  /* the plane from the logo trails the middle line, like the ™ in the reference */
+  .mark { display: inline-block; width: .42em; height: .42em; margin-left: .1em; vertical-align: top; }
+  .mark svg { display: block; width: 100%; height: 100%; }
+  .intro { --pad: clamp(24px, 7vw, 120px); }
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1>BestVisa</h1>
+    <p>Здесь откроется сайт. Интро — концепт, тексты временные.</p>
+    <button type="button" id="replay">Показать ещё раз</button>
+  </main>
+
+  <div class="intro" id="intro" aria-hidden="true"></div>
+
+<script>
+(() => {
+  // Three looks after the grain gradients the user picked (docs/style-references/2026-11-28-ideogram-grain-gradients.webp),
+  // drawn the site's way (SkyBackground.astro: drifting blobs, thin vertical bars, grain).
+  // Each blob: colour, x, y (share of the screen), size (vmax). The middle line is the one that changes.
+  const DARK = { base: '#0f3936', fg: '#ffffff', blobs: [
+    ['#a86ce4', 0.5, 0.1, 110], ['#4d64b6', 0.62, 0.78, 100], ['#b780dc', 0.02, 1.02, 80], ['#2b6d77', 0.95, 0.3, 90]] };
+  const MAIN = { base: '#e070c6', fg: '#ffffff', blobs: [
+    ['#f0cf6e', 0.0, 0.0, 70], ['#ea5bc8', 0.6, 0.05, 110], ['#3a3fd6', 0.06, 1.02, 95], ['#b45ee2', 0.95, 1.0, 90]] };
+  const LIGHT = { base: '#d9aef0', fg: '#ffffff', blobs: [
+    ['#eedff6', 0.55, 0.35, 120], ['#d94ee2', 1.0, 0.95, 90], ['#7438f0', 0.0, 1.05, 85], ['#c98ae8', 0.0, 0.05, 90]] };
+  const SCREENS = [
+    { ...DARK, lines: ['Best', 'Visa', 'с 2013 года'] },
+    { ...MAIN, lines: ['Best', 'визы', 'с 2013 года'] },
+    { ...LIGHT, lines: ['Best', 'загранпаспорта', 'с 2013 года'] },
+    { ...DARK, lines: ['Best', 'Visa', 'с 2013 года'] },
+  ];
+  const rgba = (h, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) + ',' + a + ')';
+  // grain: one static noise tile, coarser than the site's, as in the picked gradients
+  const grain = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 200;
+    const x = c.getContext('2d'), im = x.createImageData(200, 200);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = (Math.random() * 70) | 0; }
+    x.putImageData(im, 0, 0);
+    return `url(${c.toDataURL()})`;
+  })();
+  const sky = (s) => `
+    <div class="sky">
+      <div class="sky__look" style="background:${s.base}">${s.blobs.map(([c, x, y, size]) => `
+        <div class="sky__blob" style="left:${x * 100}%;top:${y * 100}%;width:${size}vmax;height:${size}vmax;background:radial-gradient(circle, ${c} 0, ${rgba(c, 0.8)} 22%, ${rgba(c, 0.4)} 36%, ${rgba(c, 0)} 50%)"></div>`).join('')}
+      </div>
+      <div class="sky__bars"></div>
+      <div class="sky__grain" style="background-image:${grain}"></div>
+    </div>`;
+  const speed = Number(new URLSearchParams(location.search).get('speed')) || 1;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ms = (x) => x / speed;
+  const EASE = 'cubic-bezier(.76,0,.24,1)';     // panels and the wordmark's move
+
+  const intro = document.getElementById('intro');
+  // fonts to compare are loaded only when asked for, so the default intro waits for one font only
+  const FONTS = {
+    jost: ["'Jost'", 'https://fonts.googleapis.com/css2?family=Jost:wght@600&display=swap'],
+    chillax: ["'Chillax'", 'https://api.fontshare.com/v2/css?f[]=chillax@600&display=swap'],
+  };
+  const pick = FONTS[new URLSearchParams(location.search).get('font')];
+  if (pick) {
+    intro.style.setProperty('--intro-font', pick[0]);
+    document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${pick[1]}">`);
+  }
+  let run = 0;
+
+  const PLANE = '<i class="mark"><svg viewBox="0 0 80 80"><path d="M4 36L76 4 54 74 36 50z" fill="currentColor"/><path d="M36 50L76 4 26 42z" fill="currentColor" opacity=".55"/><path d="M36 50l-4 22 12-14z" fill="currentColor"/></svg></i>';
+  function build() {
+    // on the screens after the first, the first and last lines are already there; only the middle one rises
+    intro.innerHTML = SCREENS.map((s, n) => `
+      <section class="screen" style="--fg:${s.fg}">${sky(s)}
+        <p class="words">${s.lines.map((l, i) => `<span class="line${n && i !== 1 ? ' is-static' : ''}"><span>${l}${i === 1 ? PLANE : ''}</span></span>`).join('')}</p>
+      </section>`).join('');
+    return [...intro.children];
+  }
+
+  const anim = (el, frames, dur, opts = {}) =>
+    el.animate(frames, { duration: ms(dur), easing: EASE, fill: 'forwards', ...opts }).finished;
+  const wait = (t) => new Promise((r) => setTimeout(r, ms(t)));
+
+  // horizontal shift that puts a left-aligned block in the middle of the screen
+  const toCentre = (words) => (innerWidth - words.offsetWidth) / 2 - words.offsetLeft;
+
+  // a line jumps out of its mask stretched, overshoots, drops back a little and settles
+  const BOUNCE = [
+    { transform: 'translateY(115%) scaleY(1.35)', easing: 'cubic-bezier(.2,.7,.3,1)' },
+    { transform: 'translateY(-12%) scaleY(.92)', offset: 0.45, easing: 'cubic-bezier(.4,0,.6,1)' },
+    { transform: 'translateY(4%) scaleY(1.03)', offset: 0.7, easing: 'cubic-bezier(.4,0,.6,1)' },
+    { transform: 'translateY(-1%) scaleY(1)', offset: 0.86 },
+    { transform: 'translateY(0) scaleY(1)' },
+  ];
+  const linesIn = (screen, delay = 0) => Promise.all([...screen.querySelectorAll('.line:not(.is-static) > span')].map((s, i) =>
+    anim(s, BOUNCE, 950, { easing: 'linear', delay: ms(delay + i * 90) })));
+
+  // the plane: pops in on the first screen; on the next ones it starts where the previous middle line ended
+  // and springs to the end of the new one
+  const markIn = (screen, from, delay) => {
+    const m = screen.querySelector('.mark');
+    if (from == null) return anim(m, [
+      { transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.25) rotate(8deg)', offset: 0.6 }, { transform: 'scale(1) rotate(0)' }],
+      700, { easing: 'cubic-bezier(.3,.7,.4,1)', delay: ms(delay), fill: 'both' });
+    const dx = from - m.offsetLeft;
+    return anim(m, [
+      { transform: `translateX(${dx}px)` }, { transform: `translateX(${-dx * 0.14}px)`, offset: 0.55 },
+      { transform: `translateX(${dx * 0.05}px)`, offset: 0.8 }, { transform: 'translateX(0)' }],
+      900, { easing: 'cubic-bezier(.45,0,.4,1)', delay: ms(delay), fill: 'both' });
+  };
+  const MOVE = 'cubic-bezier(.7,0,.2,1.12)'; // the wordmark's move between centre and edge, with a slight overshoot
+
+  async function play() {
+    const id = ++run;
+    intro.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    intro.style.transform = '';
+    intro.style.display = '';
+    const screens = build();
+    const alive = () => id === run;
+
+    if (reduce) {
+      screens[0].querySelectorAll('.line > span, .mark').forEach((s) => (s.style.transform = 'none'));
+      await new Promise((r) => setTimeout(r, 1200));
+      if (alive()) intro.style.display = 'none';
+      return;
+    }
+
+    // 1. dark: the wordmark rises in the centre, then slides to the left edge
+    const first = screens[0].querySelector('.words');
+    const dx = toCentre(first);
+    first.style.transform = `translateX(${dx}px)`;
+    await Promise.all([linesIn(screens[0], 200), markIn(screens[0], null, 700)]);
+    await wait(400); if (!alive()) return;
+    await anim(first, [{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }], 1000, { easing: MOVE });
+    await wait(250); if (!alive()) return;
+
+    // 2. each next screen wipes up from below over the last one; the middle line bounces in as the wipe
+    //    passes it and the plane springs from the old line end to the new one
+    for (let i = 1; i < screens.length; i++) {
+      const s = screens[i];
+      const last = i === screens.length - 1;
+      const from = screens[i - 1].querySelector('.mark').offsetLeft;
+      await Promise.all([
+        anim(s, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 900),
+        linesIn(s, 380),
+        markIn(s, from, 380),
+      ]);
+      if (!alive()) return;
+      await wait(last ? 300 : 900); if (!alive()) return;
+    }
+
+    // 3. dark again: the wordmark returns to the centre, then the whole intro lifts off
+    const end = screens[screens.length - 1].querySelector('.words');
+    await anim(end, [{ transform: 'translateX(0)' }, { transform: `translateX(${toCentre(end)}px)` }], 1000, { easing: MOVE });
+    await wait(600); if (!alive()) return;
+    await anim(intro, [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], 1000);
+    if (alive()) intro.style.display = 'none';
+  }
+
+  document.fonts.ready.then(play);
+  document.getElementById('replay').addEventListener('click', play);
+})();
+</script>
+</body>
+</html>

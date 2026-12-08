@@ -94,7 +94,8 @@ const SHEET_OF = (name) => ALL.findIndex((x) => x[0] === name);
 // the column (variant В of _mockups/menus): the folders as tabs, the search across all of them, the rows as links
 const SHORT = { 'Загранпаспорт': 'Паспорт', 'Популярное': 'Популярное', 'Шенген': 'Шенген', 'Другие страны': 'Страны', 'Другие услуги': 'Услуги' };
 // a little passport cover: burgundy, the gold emblem and lines; the years go on a badge
-const PASS_ICON = '<svg viewBox="0 0 24 31" aria-hidden="true"><rect width="24" height="31" rx="3" fill="#7a1f2b"/><rect x="1.5" y="1.5" width="21" height="28" rx="2" fill="none" stroke="#c9a45c" stroke-width=".6" opacity=".7"/><circle cx="12" cy="12.5" r="5" fill="none" stroke="#e5c07b" stroke-width="1.2"/><path d="M12 9.3l1 2.1 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" fill="#e5c07b"/><rect x="6" y="21" width="12" height="1.4" rx=".7" fill="#e5c07b" opacity=".85"/><rect x="8" y="24" width="8" height="1" rx=".5" fill="#e5c07b" opacity=".55"/></svg>';
+// passport rows show the real Russian cover with the eagle (as the passport sheet and the phone catalog), not a drawn icon
+const PASS_ICON = '<img src="/media/thumbs/passport-cover.jpg" alt="" width="22" height="32">';
 const SVC_COLOR = ['--pur', '--grn', '--cya', '--yel', '--ora', '--blu'];
 const segsEl = root.querySelector('#sh-segs'), qEl = root.querySelector('#sh-q');
 let tab = Math.max(0, FOLDERS.findIndex((f) => f.name === 'Популярное'));
@@ -166,13 +167,40 @@ function markSel(i) {
   if (i >= 0 && !qEl.value.trim() && !list.querySelector(`a[data-i="${i}"]`)) { const fi = FOLDERS.findIndex((f) => f.rows.some((r) => SHEET_OF(r[0]) === i)); if (fi >= 0) { tab = fi; renderList(); return; } }
   paintSel();
 }
+// the search goes over every service of the site: the folder rows (by their name, their folder and their page's
+// heading) and then every other service page (by heading, title and the section it sits in). Each word of the query
+// is cut to its stem, so «визу», «во францию», «паспорта» find «виза», «Франция», «загранпаспорт»; all words must match
+const SERVICES = JSON.parse(root.querySelector('[data-services]')?.textContent || '[]');
+const PAGE = Object.fromEntries(SERVICES.map((x) => [x[1], x]));
+const norm = (t) => t.toLowerCase().replace(/ё/g, 'е');
+const stem = (w) => (w.length >= 6 ? w.slice(0, -2) : w.length >= 4 ? w.slice(0, -1) : w);
+const FOLDER_WORDS = { 'Загранпаспорт': 'загранпаспорт паспорт', 'Шенген': 'шенген шенгенская виза', 'Популярное': 'виза', 'Другие страны': 'виза' };
+const hayOfRow = (r, f) => { const pg = PAGE['/uslugi/' + r[3] + '/']; return norm([r[0], r[1], f.name, FOLDER_WORDS[f.name] || '', pg ? pg[0] + ' ' + pg[4] : ''].join(' ')); };
+const hits = (hay, words) => words.every((w) => hay.includes(w));
+function pageRow([name, path, price, term, , slogan], k) {
+  const a = document.createElement('a'); a.href = path; a.className = 'in'; a.style.animationDelay = Math.min(k, 6) * 0.03 + 's';
+  const icon = /zagran/.test(path) ? `<i class="pass">${PASS_ICON}</i>` : `<i class="svc" style="--c:var(${SVC_COLOR[k % SVC_COLOR.length]})">${name[0]}</i>`;
+  a.innerHTML = `${icon}<span><b>${name.replace(/ в Москве$/, '')}</b><small>${term || slogan || 'срок уточним'}</small></span><em class="${price ? '' : 'noprice'}">${price ? price.replace(/^от /, '') : 'по звонку'}</em>`;
+  return a;
+}
 function renderList() {
   const q = qEl.value.trim().toLowerCase();
   segsEl.querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', !q && k === tab); b.setAttribute('aria-selected', !q && k === tab); });
   list.textContent = '';
   if (q) {
-    const seen = new Set(); let k = 0;
-    FOLDERS.forEach((f, fi) => f.rows.forEach((r) => { if (!seen.has(r[0]) && (r[0] + ' ' + r[1]).toLowerCase().includes(q)) { seen.add(r[0]); list.append(rowEl(r, fi, k++)); } }));
+    const words = norm(q).split(/[^a-zа-я0-9]+/).filter(Boolean).map(stem);
+    const seen = new Set(), hrefs = new Set(); let k = 0;
+    FOLDERS.forEach((f, fi) => f.rows.forEach((r) => {
+      if (seen.has(r[0]) || !hits(hayOfRow(r, f), words)) return;
+      seen.add(r[0]); hrefs.add('/uslugi/' + r[3] + '/'); list.append(rowEl(r, fi, k++));
+    }));
+    // a landing subpage («за 5 дней», «Ереван») is hidden when its parent service is shown too
+    const bare = (p) => p.replace(/\/$/, '');
+    const found = SERVICES.filter((x) => !hrefs.has(x[1]) && hits(norm(x[0] + ' ' + x[4]), words));
+    found.forEach((x) => hrefs.add(x[1]));
+    const shown = new Set([...hrefs].map(bare));
+    const hasParent = (p) => { const s = bare(p).split('/'); for (let i = s.length - 1; i > 2; i--) if (shown.has(s.slice(0, i).join('/'))) return true; return false; };
+    found.forEach((x) => { if (!hasParent(x[1])) list.append(pageRow(x, k++)); });
     if (!k) list.insertAdjacentHTML('beforeend', '<div class="none">Не нашли — позвоните, подскажем</div>');
     paintSel(); return;
   }
