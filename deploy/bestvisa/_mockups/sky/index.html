@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Небо · закреплённая секция · макет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121216;--muted:#4f4a5e;--paper:#fbfaf7;--violet:#6b3fd0;--call:#10b981}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Roboto Flex',system-ui,sans-serif}
+a{color:inherit}
+
+.top{display:flex;justify-content:space-between;align-items:center;padding:24px 32px}
+.logo{font-size:20px;font-weight:600;font-stretch:130%;letter-spacing:-.01em}
+.top .r{display:flex;gap:10px;align-items:center}
+.search{font-size:14px;background:#efece6;padding:10px 16px;border-radius:99px;min-width:240px;color:var(--muted)}
+.callbtn{font-size:14px;font-weight:600;background:var(--call);color:#04342C;padding:10px 18px;border-radius:99px;text-decoration:none;display:inline-block}
+.hero{text-align:center;padding:72px 24px 56px}
+.hero h1{font-size:clamp(40px,6.4vw,84px);line-height:.98;font-weight:700;font-stretch:130%;letter-spacing:-.03em;margin:0 auto 20px;max-width:1000px}
+.hero p{font-size:19px;line-height:1.5;color:var(--muted);margin:0 auto 28px;max-width:560px}
+.hero .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero .btns a{font-size:16px;padding:14px 24px}
+.ghost{border:1.5px solid var(--ink);border-radius:99px;text-decoration:none;font-weight:600}
+.rating{margin-top:18px;font-size:14px;color:var(--muted)}
+
+.pin{position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.frame{position:absolute;overflow:hidden;background:#4a9a8e;will-change:left,right,top,bottom}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);will-change:transform;transition:transform 1400ms cubic-bezier(.5,0,.2,1),background-color 1400ms}
+.eq{position:relative;overflow:hidden;isolation:isolate}
+.eq canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.fcall{position:absolute;top:18px;right:18px;z-index:3;transition:opacity 400ms}
+
+.tabs{position:absolute;top:calc(50% - 250px);left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:99px;background:rgba(255,255,255,.18);z-index:3}
+.tab{width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,250,247,.72);display:grid;place-items:center;cursor:pointer;padding:0;transition:background 400ms}
+.tab .mk{width:34px;height:34px;transition:transform 700ms cubic-bezier(.6,0,.2,1);transform:scale(.78)}
+.tab:hover .mk{transform:scale(.9)}
+.tab.on{background:var(--paper)}
+.tab.on .mk{transform:scale(1)}
+
+.panel{position:absolute;top:calc(50% - 185px);left:50%;transform:translateX(-50%);width:min(1000px,calc(100% - 48px));min-height:400px;background:var(--paper);border-radius:28px;padding:40px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;z-index:2}
+.sw{transition:opacity 380ms,transform 380ms}
+.sw.out{opacity:0;transform:translateY(10px)}
+.kick{font-size:14px;font-weight:600;color:var(--violet);display:flex;gap:8px;align-items:center}
+.kick .mk{width:22px;height:22px}
+h2{font-size:44px;line-height:1.02;font-weight:700;font-stretch:125%;letter-spacing:-.02em;margin:16px 0}
+.lead{font-size:17px;line-height:1.55;color:var(--muted);margin:0}
+.more{display:inline-flex;gap:6px;margin-top:24px;font-size:15px;font-weight:600;border-bottom:1.5px solid var(--ink);padding-bottom:3px;text-decoration:none}
+.ill{border-radius:20px;padding:24px;position:relative;overflow:hidden;background:#ebe3fb}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border-radius:99px;padding:10px 16px;font-size:15px;display:flex;gap:8px;align-items:center}
+.chip small{color:var(--muted);font-size:13px}
+.price{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px;margin-bottom:8px}
+.price b{font-weight:700}
+.price span small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.track{display:flex;justify-content:space-between;font-size:14px;margin:6px 0 12px}
+.line{height:10px;border-radius:99px;background:#fff;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#6b3fd0,#e8763a);transition:width 1600ms ease}
+.storm{position:absolute;inset:0;background:#16213d}
+.rain{position:absolute;inset:-40px 0 0;background-image:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.16) 14px 15px);animation:rain .6s linear infinite}
+@keyframes rain{to{transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){.rain{animation:none}.blob,.sw,.tab .mk{transition:none}}
+.hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.8);z-index:3}
+
+.after{padding:96px 32px;min-height:80vh}
+.after .in{max-width:1000px;margin:0 auto}
+.after h3{font-size:36px;font-stretch:125%;font-weight:700;margin:0 0 12px}
+.after p{font-size:17px;line-height:1.6;color:var(--muted);max-width:640px}
+.acc{border-top:1px solid rgba(18,18,22,.12);padding:20px 0;font-size:18px;display:flex;justify-content:space-between}
+
+@media (max-width:860px){
+  .top{padding:16px}
+  .search{display:none}
+  .hero{padding:40px 16px 36px}
+  .hero p{font-size:16px}
+  .panel{grid-template-columns:1fr;padding:22px;gap:18px;top:96px;width:calc(100% - 24px)}
+  .tabs{top:30px}
+  .fcall{top:auto;bottom:12px;left:12px;right:12px;text-align:center;padding:15px;font-size:16px}
+  h2{font-size:28px;margin:10px 0}
+  .lead{font-size:15px}
+  .more{margin-top:14px}
+  .ill{padding:14px}
+  .price{padding:10px 12px;font-size:14px;margin-bottom:6px}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">BestVisa</div>
+  <div class="r"><span class="search">Страна или услуга</span><a class="callbtn" href="#">Позвонить</a></div>
+</header>
+<section class="hero">
+  <h1>Визы и загранпаспорт под ключ</h1>
+  <p>Соберём документы, запишем на подачу и проведём до визы. Офис в Москве на Тверской.</p>
+  <div class="btns"><a class="callbtn eq" href="#">Позвонить</a><a class="ghost" href="#">Выбрать страну</a></div>
+  <div class="rating">Яндекс 5,0 · 132 отзыва</div>
+</section>
+
+<section class="pin" id="pin">
+  <div class="stage">
+    <div class="frame" id="frame">
+      <canvas id="sky" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>
+      
+      <a class="callbtn fcall eq" id="fcall" href="#">Позвонить</a>
+      <div class="tabs" id="tabs"></div>
+      <div class="panel">
+        <div class="sw" id="L"></div>
+        <div class="ill sw" id="R"></div>
+      </div>
+      <div class="hint" id="hint">прокручивайте страницу или нажмите на знак</div>
+    </div>
+  </div>
+</section>
+
+<section class="after">
+  <div class="in">
+    <h3>Дальше обычная страница</h3>
+    <p>После пятого шага секция отпускает экран, и страница листается как обычно: цены, документы, вопросы. Всё в HTML, читается и ищется.</p>
+    <div class="acc"><span>Цены и тарифы</span><span>+</span></div>
+    <div class="acc"><span>Документы</span><span>+</span></div>
+    <div class="acc"><span>Частые вопросы</span><span>+</span></div>
+  </div>
+</section>
+
+<script>
+// Marks: a circle cut by three soft gaps; each gap is a quadratic curve [x1,y1,cx,cy,x2,y2].
+// A gap parked just outside the circle (T_, B_, L_, R_) cuts nothing, so it can sweep in from the edge.
+const T_=[-10,-12,50,-12,110,-12],B_=[-10,112,50,112,110,112],R_=[112,-10,112,50,112,110];
+const V=x=>[x,-10,x,50,x,110],Hz=y=>[-10,y,50,y,110,y];
+const MK={
+ world:{c:'#4f86ec',p:[[V(50),[-10,35,50,24,110,35],[-10,65,50,76,110,65]],[[-10,56,50,40,110,52],T_,B_],[V(50),Hz(50),B_]]},
+ price:{c:'#e0782e',p:[[V(36),V(64),R_],[V(28),V(50),V(72)],[V(50),Hz(62),R_]]},
+ route:{c:'#a764e8',p:[[[-10,72,45,44,110,28],T_,B_],[[-10,38,50,62,110,38],[-10,74,50,50,110,74],B_],[[-10,50,50,30,110,50],[50,-10,62,50,50,110],B_]]},
+ storm:{c:'#e05aa0',p:[[[30,-10,46,50,38,110],[64,-10,52,50,72,110],R_],[[-10,22,50,48,110,78],Hz(58),R_],[[20,-10,38,50,24,110],[50,-10,60,50,50,110],[78,-10,68,50,82,110]]]},
+ phone:{c:'#22b57a',p:[[[8,8,50,50,92,92],[92,8,50,50,8,92],T_],[V(50),Hz(50),T_],[[8,8,50,50,92,92],[92,8,50,50,8,92],Hz(50)]]}};
+// Every frame of every mark's morph is drawn once at load into small canvases (soft corners come from
+// a blur + alpha threshold, done once per frame). Animating a mark then only copies a ready frame.
+const HOLD=1.2,MORPH=.8,FR=24,MS=72,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const FRAMES=(()=>{const out={},k2=MS/100,raw=document.createElement('canvas'),rx=raw.getContext('2d'),soft=document.createElement('canvas'),
+  sx=soft.getContext('2d',{willReadFrequently:true}),canBlur='filter' in sx;raw.width=raw.height=soft.width=soft.height=MS;
+  for(const k in MK){const {c,p}=MK[k],rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));out[k]=p.map((A,j)=>{const B=p[(j+1)%p.length];
+    return Array.from({length:FR},(_,f)=>{const u=ease(f/(FR-1));
+      rx.globalCompositeOperation='source-over';rx.clearRect(0,0,MS,MS);rx.fillStyle=c;rx.beginPath();rx.arc(50*k2,50*k2,46*k2,0,7);rx.fill();
+      rx.globalCompositeOperation='destination-out';rx.lineWidth=7*k2;rx.lineCap='round';
+      A.forEach((a,n)=>{const q=a.map((v,m)=>(v+(B[n][m]-v)*u)*k2);rx.beginPath();rx.moveTo(q[0],q[1]);rx.quadraticCurveTo(q[2],q[3],q[4],q[5]);rx.stroke()});
+      const fr=document.createElement('canvas');fr.width=fr.height=MS;const fx=fr.getContext('2d');
+      if(!canBlur){fx.drawImage(raw,0,0);return fr}
+      sx.clearRect(0,0,MS,MS);sx.filter='blur(1.7px)';sx.drawImage(raw,0,0);sx.filter='none';
+      const im=sx.getImageData(0,0,MS,MS),d=im.data;
+      for(let i=0;i<d.length;i+=4){const a=Math.min(255,Math.max(0,(d[i+3]-108)*6.4));d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=a}
+      fx.putImageData(im,0,0);return fr})})}
+  return out})();
+let mkN=0;
+function mark(k){mkN++;return `<canvas class="mk" data-k="${k}" data-o="${(mkN*0.37)%1.9}" width="${MS}" height="${MS}" aria-hidden="true"></canvas>`}
+function marksTick(s){
+ document.querySelectorAll('canvas.mk').forEach(cv=>{const F=FRAMES[cv.dataset.k],t=s+ +cv.dataset.o,cyc=HOLD+MORPH,
+   i=Math.floor(t/cyc),f=t-i*cyc,fi=f<HOLD?0:Math.min(FR-1,Math.round((f-HOLD)/MORPH*(FR-1))),j=i%F.length,st=j+':'+fi;
+   if(cv.dataset.st===st)return;cv.dataset.st=st;const x=cv.getContext('2d');x.clearRect(0,0,MS,MS);x.drawImage(F[j][fi],0,0)})}
+
+const TEAL='#3aa391',DEEP='#2a7f73',VIO='#b98af0',LIL='#dcb2fb',BLUE='#6f97e0',ORA='#e8763a',RUST='#cc5a26';
+const S=[
+ {i:'world',k:'Куда летим',t:'Выберите страну',d:'Шенген, Япония, Таиланд, США, Великобритания, Китай и другие. Цена «от» видна сразу.',a:'Все страны',
+  r:`<div class="chips">${[['Япония','от 5 900 ₽'],['Таиланд','от 30 000 ₽'],['Франция','от 9 900 ₽'],['США','от 10 900 ₽'],['Испания','от 9 900 ₽'],['Германия','от 9 900 ₽'],['Великобритания','от 15 900 ₽'],['Загранпаспорт','от 16 000 ₽']].map(c=>`<span class="chip">${c[0]} <small>${c[1]}</small></span>`).join('')}</div>`,
+  c:[TEAL,VIO,BLUE,ORA],m:[[0,0],[0,0],[0,0],[0,0]]},
+ {i:'price',k:'Сколько стоит',t:'Цена и срок видны сразу',d:'Цены с сайта, срок в рабочих днях. Пошлины и сборы консульства пишем отдельно, чтобы не было сюрпризов.',a:'Все цены',
+  r:[['Япония','5–6 рабочих дней','от 5 900 ₽'],['Франция','4–5 недель','от 9 900 ₽'],['США','от 2–4 недель','от 10 900 ₽'],['Загранпаспорт, 10 лет','+ пошлина 6 000 ₽','от 16 000 ₽']].map(p=>`<div class="price"><span>${p[0]}<small>${p[1]}</small></span><b>${p[2]}</b></div>`).join(''),
+  c:[LIL,DEEP,ORA,BLUE],m:[[260,80],[-220,120],[-300,-60],[120,200]]},
+ {i:'route',k:'Как работаем',t:'Подали, рассматривают, виза',d:'Менеджер ведёт вас от первого звонка до визы в паспорте.',a:'Подробнее о работе',
+  r:`<div class="track"><span>подали</span><span>рассматривают</span><span>виза</span></div><div class="line"><div class="fill" id="fill"></div></div><div style="margin-top:28px;display:grid;gap:8px">${['Звонок и консультация','Документы и запись на подачу','Подача и получение визы'].map(x=>`<div class="price"><span>${x}</span></div>`).join('')}</div>`,
+  c:[BLUE,LIL,TEAL,RUST],m:[[480,-60],[-460,0],[-80,-200],[-200,-120]],bar:66},
+ {i:'storm',k:'Если откажут',t:'Говорим честно',d:'Шенген: решение за консульством, оплата не возвращается. Если ошиблись мы, вернём всё. Таиланд: при отказе вернём деньги полностью.',a:'Правила по странам',
+  r:`<div class="storm"></div><div class="rain"></div><div style="position:relative;color:#fff;font-size:18px;line-height:1.5;font-weight:500">Отказ бывает.<br><span style="font-weight:400;font-size:15px;opacity:.8">Заранее говорим, где риск выше и что сделать, чтобы его снизить.</span></div>`,
+  c:[DEEP,'#6a58b0','#45609e',RUST],m:[[120,160],[60,-80],[-140,-60],[-60,260]]},
+ {i:'phone',k:'Остался вопрос',t:'Позвоните, разберём вашу ситуацию',d:'Офис в Москве: Тверская 20/1, угол с Настасьинским переулком.',a:'Как добраться',
+  r:`<div style="display:grid;gap:10px;align-content:center;height:100%"><a class="callbtn eq" href="#" style="text-align:center;padding:16px;font-size:17px">Позвонить</a><a href="#" style="background:#fff;border-radius:99px;padding:16px;text-align:center;font-size:17px;text-decoration:none">Написать в Телеграм</a></div>`,
+  c:[ORA,TEAL,LIL,VIO],m:[[-80,100],[-140,-140],[380,-60],[-300,180]]}];
+
+const $=id=>document.getElementById(id),T=$('tabs'),pin=$('pin'),frame=$('frame');
+
+// Sky: a step's colour blobs and its big faint mark are painted into a tiny "field" canvas,
+// and each 1px column of the field is stretched into a thin vertical bar on screen.
+// The sky stands still. Colours change only by a ripple that runs left to right: bars behind the
+// wave show the new field, bars ahead of it the old one. A ripple comes with every step change
+// and, if nothing happened for 30 s, on its own with the next palette.
+const sky=(()=>{const cv=$('sky'),cx=cv.getContext('2d');
+  const STEP=4,BAR=2,FH=64,EVERY=30,DUR=2.4,BASE=[[.08,.02,.6],[.95,.4,.6],[.35,1.05,.55],[.7,-.08,.5]];
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mkC=document.createElement('canvas'),mx=mkC.getContext('2d');mkC.width=mkC.height=200;
+  const fields=[0,1].map(()=>{const c=document.createElement('canvas');return{c,x:c.getContext('2d')}});
+  let W=0,H=0,A=null,B=null,pending=null,rs=0,lastRip=null,idle=0,dirty=true;
+  const look=s=>({c:s.c.map(hex),m:s.m.map(m=>[m[0]/1400,m[1]/900]),k:s.i});
+  function paint(f,L){const fw=Math.ceil(W/STEP),g=f.x;f.c.width=fw;f.c.height=FH;
+    g.fillStyle=`rgb(${L.c[0].map(v=>v*.8|0)})`;g.fillRect(0,0,fw,FH);g.save();g.scale(fw/W,FH/H);
+    BASE.forEach((b,j)=>{const x=(b[0]+L.m[j][0])*W,y=(b[1]+L.m[j][1])*H,r=b[2]*Math.max(W,H),gr=g.createRadialGradient(x,y,0,x,y,r);
+      gr.addColorStop(0,`rgba(${L.c[j]},1)`);gr.addColorStop(.5,`rgba(${L.c[j]},.85)`);gr.addColorStop(1,`rgba(${L.c[j]},0)`);g.fillStyle=gr;g.fillRect(0,0,W,H)});
+    const P=MK[L.k].p[0];mx.clearRect(0,0,200,200);mx.globalCompositeOperation='source-over';mx.fillStyle='#fff';mx.beginPath();mx.arc(100,100,92,0,7);mx.fill();
+    mx.globalCompositeOperation='destination-out';mx.lineWidth=12;mx.lineCap='round';
+    P.forEach(q=>{mx.beginPath();mx.moveTo(q[0]*2,q[1]*2);mx.quadraticCurveTo(q[2]*2,q[3]*2,q[4]*2,q[5]*2);mx.stroke()});
+    const ms=Math.min(W,H)*.78;g.globalAlpha=.26;g.drawImage(mkC,W*.74-ms/2,H*.5-ms/2,ms,ms);g.globalAlpha=1;g.restore();L.base=L.c[0]}
+  function bars(p){const fw=Math.ceil(W/STEP),front=-300+(W+600)*p;
+    cx.fillStyle=`rgb(${A.base.map(v=>v*.62|0)})`;cx.fillRect(0,0,W,H);
+    for(let i=0;i<fw;i++){const x=i*STEP,d=x-front,nb=B&&d<0,y=B?Math.sin(d/22)*16*Math.exp(-((d/160)**2)):0;
+      if(nb){cx.fillStyle=`rgb(${B.base.map(v=>v*.62|0)})`;cx.fillRect(x,0,STEP,H)}
+      cx.drawImage((nb?fields[1]:fields[0]).c,i,0,1,FH,x,y-24,BAR,H+48)}
+    cx.globalCompositeOperation='overlay';cx.globalAlpha=.28;cx.fillStyle=grain;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
+  function draw(t){
+    if(cv.clientWidth!==W||cv.clientHeight!==H){W=cv.clientWidth;H=cv.clientHeight;cv.width=W;cv.height=H;if(A)paint(fields[0],A);if(B)paint(fields[1],B);dirty=true}
+    if(!A)return;
+    if(lastRip===null)lastRip=t;
+    if(!B&&!pending&&t-lastRip>EVERY&&!still){idle++;const s=S[(cur+idle)%S.length];pending={...look(s),k:A.k}}
+    if(pending&&!B){B=pending;pending=null;paint(fields[1],B);rs=t;lastRip=t;
+      if(still){A=B;B=null;paint(fields[0],A);dirty=true}}
+    if(B){const p=Math.min((t-rs)/DUR,1);bars(p);
+      if(p>=1){A=B;B=null;paint(fields[0],A);bars(0);lastRip=t}return}
+    if(dirty){bars(0);dirty=false}}
+  const gn=document.createElement('canvas');gn.width=gn.height=160;const gx=gn.getContext('2d'),im=gx.createImageData(160,160);
+  for(let k=0;k<im.data.length;k+=4){const v=Math.random()*255|0;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}
+  gx.putImageData(im,0,0);const grain=cx.createPattern(gn,'repeat');
+  return{draw,to(s){const L=look(s);idle=0;
+    if(!A){A=L;if(W)paint(fields[0],A);dirty=true;return}
+    pending=L}}})();
+pin.style.height=(S.length+1)*100+'vh';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let onScreen=false,running=false,last=0;
+function loop(now){if(!onScreen){running=false;return}requestAnimationFrame(loop);
+  if(now-last<33)return;last=now;const t=now/1000;sky.draw(t);marksTick(t)}
+function wake(){if(still){sky.draw(0);marksTick(0);return}if(!running&&onScreen){running=true;requestAnimationFrame(loop)}}
+new IntersectionObserver(e=>{onScreen=e[0].isIntersecting;wake()}).observe(frame);
+addEventListener('resize',()=>{if(still)setTimeout(wake,50)});
+S.forEach((s,n)=>{const b=document.createElement('button');b.className='tab';b.innerHTML=mark(s.i);b.setAttribute('aria-label',s.k);
+  b.onclick=()=>window.scrollTo({top:pin.offsetTop+(n+.5)*(pin.offsetHeight-innerHeight)/S.length,behavior:'smooth'});T.appendChild(b)});
+let cur=-1;
+function show(n){if(n===cur)return;cur=n;const s=S[n];
+  sky.to(s);
+  [...T.children].forEach((b,k)=>b.classList.toggle('on',k===n));
+  const L=$('L'),R=$('R');L.classList.add('out');R.classList.add('out');
+  setTimeout(()=>{L.innerHTML=`<div class="kick">${mark(s.i)}${s.k}</div><h2>${s.t}</h2><p class="lead">${s.d}</p><a class="more" href="#">${s.a} →</a>`;
+    R.innerHTML=s.r;eqScan();if(still)sky.draw(0),marksTick(0);L.classList.remove('out');R.classList.remove('out');
+    if(s.bar)setTimeout(()=>{const f=$('fill');if(f)f.style.width=s.bar+'%'},80)},320);
+  $('hint').style.opacity=n===S.length-1?0:1}
+const mix=(a,b,t)=>a+(b-a)*t;
+function onScroll(){
+  // the frame grows from an inset card under the hero to (almost) the whole screen as the section reaches the top
+  const top=pin.getBoundingClientRect().top,g=Math.min(Math.max(1-top/innerHeight,0),1),e=1-Math.pow(1-g,3);
+  const side=mix(Math.min(innerWidth*.1,140),innerWidth<860?8:16,e),pad=innerWidth<860?8:16;
+  frame.style.left=frame.style.right=side+'px';frame.style.top=pad+'px';frame.style.bottom=pad+'px';
+  frame.style.borderRadius=mix(44,28,e)+'px';
+  $('fcall').style.opacity=e>.95?1:0;
+  const range=pin.offsetHeight-innerHeight,y=Math.min(Math.max(scrollY-pin.offsetTop,0),range-1);
+  show(Math.floor(y/range*S.length))}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+
+// Call buttons: a pixel equalizer glows along the bottom edge (tiny square dots, rainbow across the width,
+// highest in the middle, fading upward). Calm by default, livelier under the pointer or finger.
+// One 30 fps loop for all of them, running only while some button is on screen.
+const EQ=(()=>{const list=new Set(),seen=new Set(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let run=false,last=0;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));if(seen.size&&!run&&!still){run=true;requestAnimationFrame(loop)}});
+  function paint(b,t){const cv=b.cv,x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+    if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+    x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    b.lv+=((b.hot?1:.45)-b.lv)*.12;const CELL=3,cols=Math.floor(W/CELL),rows=Math.ceil(H*.62/CELL),sp=b.hot?2.2:1.1;
+    for(let c=0;c<cols;c++){const u=c/(cols-1),env=Math.exp(-(((u-.5)/.3)**2)),
+      n=.5+.25*Math.sin(u*17+t*3.1*sp)+.15*Math.sin(u*41-t*5.3*sp)+.1*Math.sin(u*7+t*1.7*sp),
+      h=Math.round(rows*env*b.lv*Math.max(.15,n)),hue=330-u*300;
+      for(let r=0;r<h;r++){x.fillStyle=`hsla(${hue},95%,${70-r/rows*10}%,${(1-r/rows)*.9})`;x.fillRect(c*CELL,H-(r+1)*CELL,2,2)}}}
+  function loop(now){if(!seen.size){run=false;return}requestAnimationFrame(loop);if(now-last<33)return;last=now;seen.forEach(b=>paint(b,now/1000))}
+  function add(b){if(list.has(b))return;list.add(b);b.cv=document.createElement('canvas');b.prepend(b.cv);b.lv=.45;b.hot=false;
+    const on=()=>b.hot=true,off=()=>b.hot=false;b.addEventListener('pointerenter',on);b.addEventListener('pointerleave',off);
+    b.addEventListener('touchstart',on,{passive:true});b.addEventListener('touchend',off);
+    io.observe(b);if(still)requestAnimationFrame(()=>paint(b,0))}
+  return{scan(){document.querySelectorAll('.eq').forEach(add);list.forEach(b=>{if(!b.isConnected){list.delete(b);seen.delete(b);io.unobserve(b)}})}}})();
+function eqScan(){EQ.scan()}
+eqScan();
+</script>
+</body>
+</html>

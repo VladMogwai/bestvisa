@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Главная · десктоп · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..900&display=swap" rel="stylesheet">
+<style>
+  /* Desktop home concept in the stryds.com manner, our palette: big rounded cards that stick and slide over each other,
+     the card underneath shrinks and dims. Same content and order as the phone home: what we do (prices and terms first),
+     can we be trusted, if refused, all services, contacts. No pill buttons: the call is a big number with a live dot. */
+  :root { --night:#121216; --card:#1b1b21; --paper:#f5f2ea; --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+    --mute:#8a8a96; --soft:#c9c6be; --line:rgba(245,242,234,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Roboto Flex',system-ui,sans-serif; background:var(--night); color:var(--paper); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .lbl { display:block; font:500 12px/1 ui-monospace,'SFMono-Regular',Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .num { font-weight:800; font-stretch:118%; letter-spacing:-.045em; line-height:.92; color:var(--sun); font-variant-numeric:tabular-nums; }
+
+  .stack { position:relative; z-index:1; padding:16px 16px 0; }
+  .card { position:sticky; top:16px; min-height:calc(100vh - 32px); max-width:1440px; margin:0 auto 32px; padding:48px 56px;
+    border-radius:40px; background:var(--card); border:1px solid rgba(255,255,255,.06); box-shadow:0 -24px 60px rgba(0,0,0,.5);
+    transform-origin:50% 0; will-change:transform; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; }
+  .card > .lbl { position:absolute; left:56px; top:40px; }
+  h1, h2 { font-size:clamp(48px,4.6vw,80px); line-height:.96; font-weight:800; letter-spacing:-.045em; text-wrap:balance; }
+  .sub { margin-top:20px; max-width:22em; font-size:clamp(20px,1.6vw,26px); line-height:1.25; font-weight:600; letter-spacing:-.02em; color:#6e6e7a; }
+
+  /* 1 · the rings scene (stryds hero, same rings as the phone home): pinned while you scroll; the rings come closer,
+     the lines in the middle follow one another, then the call; the first card slides over it */
+  .scene { position:relative; height:420vh; margin-bottom:-100vh; }
+  .scene__pin { position:sticky; top:0; height:100vh; overflow:hidden; display:grid; place-items:center; }
+  .rings { position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 50%; will-change:transform; }
+  .say { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; text-align:center; padding:0 24px; opacity:0; pointer-events:none; }
+  .say { transform:scale(.75); filter:blur(14px); transition:opacity .6s, transform .6s, filter .6s; }
+  .say.on { opacity:1; transform:none; filter:none; pointer-events:auto; transition-delay:.35s; }
+  .brand { font-size:clamp(64px,7vw,120px); font-weight:800; font-stretch:125%; letter-spacing:-.05em; line-height:.9; }
+  .since { margin-top:14px; font-size:20px; font-weight:600; color:var(--soft); }
+  .msg { max-width:9em; font-size:clamp(48px,5.4vw,92px); line-height:1; font-weight:800; font-stretch:125%; letter-spacing:-.045em; color:var(--soft); }
+  .msg span { color:var(--paper); }
+  .man { max-width:16em; font-size:clamp(36px,3.6vw,60px); line-height:1.05; font-weight:800; letter-spacing:-.04em; text-wrap:balance; }
+  .man em { font-style:normal; color:var(--sun); }
+  .say .also { justify-content:center; }
+  .hint { position:absolute; bottom:32px; left:0; right:0; text-align:center; transition:opacity .4s; }
+  .scene__pin::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:150px; background:linear-gradient(rgba(18,18,22,.85),transparent); pointer-events:none; }
+  .card { z-index:1; }
+  .top { position:absolute; z-index:2; left:56px; right:56px; top:36px; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+  .logo i { font-style:normal; color:var(--sun); }
+  .top nav { display:flex; gap:28px; font-size:15px; }
+  .top nav a { text-decoration:none; color:var(--soft); }
+  .top nav a:hover { color:var(--paper); }
+  .ring { display:inline-block; margin-top:40px; text-decoration:none; }
+  .ring .lbl { display:flex; align-items:center; gap:10px; color:var(--soft); }
+  .live { width:8px; height:8px; border-radius:50%; background:var(--call); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:live 2s infinite; }
+  @keyframes live { 70% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  .ring b { display:block; margin-top:10px; font-size:clamp(36px,3.2vw,54px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; line-height:1;
+    padding-bottom:8px; background:linear-gradient(currentColor,currentColor) 0 100% / 0 3px no-repeat; transition:background-size .35s; }
+  .ring:hover b { background-size:100% 3px; }
+  .also { display:flex; gap:24px; margin-top:18px; font-size:16px; }
+  .also a { color:var(--soft); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .also a:hover { color:var(--paper); border-color:var(--soft); }
+
+  /* 2 · trust: rating on the left, drifting rows of real quotes on the right */
+  .rate { display:flex; align-items:baseline; gap:18px; margin-top:36px; }
+  .rate .num { font-size:clamp(72px,7vw,120px); }
+  .rate span { font-size:18px; color:var(--soft); }
+  .ya { display:inline-block; margin-top:20px; font-size:17px; font-weight:700; color:var(--sky); text-decoration:none; }
+  .ya:hover { text-decoration:underline; }
+  .rows { display:grid; gap:14px; margin-right:-56px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%); mask-image:linear-gradient(90deg,transparent,#000 12%); }
+  .row { display:flex; width:max-content; gap:14px; animation:drift 60s linear infinite; }
+  .row.back { animation-direction:reverse; }
+  .row:hover { animation-play-state:paused; }
+  @keyframes drift { to { transform:translateX(-50%); } }
+  .q { width:340px; padding:22px 24px; border-radius:28px; background:var(--paper); color:#121216; }
+  .q[data-tone='1'] { background:#e9e7ff; } .q[data-tone='2'] { background:#ffe6dc; } .q[data-tone='3'] { background:#fff1cf; }
+  .q header { display:flex; align-items:center; gap:12px; }
+  .q i { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#121216; color:var(--paper); font-style:normal; font-size:14px; font-weight:700; }
+  .q b { font-size:16px; } .q em { display:block; font-style:normal; font-size:12px; letter-spacing:.1em; color:#c98a00; }
+  .q p { margin-top:12px; font-size:16px; line-height:1.4; color:#3f3f48; }
+
+  /* 3 · refusal: a light card, like a printed policy */
+  .card--paper { background:var(--paper); color:#121216; }
+  .card--paper .lbl { color:#77736a; }
+  .card--paper .sub { color:#77736a; }
+  .risks { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .risk { padding:26px 28px; border-radius:28px; background:#fff; }
+  .risk b { display:block; font-size:18px; font-weight:800; letter-spacing:-.01em; }
+  .risk p { margin-top:8px; font-size:16px; line-height:1.45; color:#3f3f48; }
+  .risk .num { display:block; margin-bottom:10px; font-size:44px; color:#121216; }
+  .risk--warn { background:#ffe6dc; }
+
+  /* 4 · all services: plain links in columns, still */
+  .card--wide { grid-template-columns:1fr; align-content:start; padding-top:96px; }
+  .card--wide h2 { font-size:clamp(40px,3.6vw,64px); }
+  .feat { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:28px; }
+  .fc { position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:clamp(170px,22vh,230px); padding:18px 20px;
+    border-radius:26px; overflow:hidden; color:#fff; text-decoration:none; isolation:isolate; transition:transform .35s cubic-bezier(.2,.7,.2,1); }
+  .fc img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
+  .fc::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(transparent 25%,rgba(10,10,14,.85)); }
+  .fc::after { content:''; position:absolute; left:0; right:0; bottom:0; height:5px; background:var(--g); }
+  .fc:hover { transform:translateY(-4px); }
+  .fc:hover img { transform:scale(1.06); }
+  .fc b { font-size:20px; font-weight:700; letter-spacing:-.015em; }
+  .fc .p { margin-top:4px; font-size:30px; font-weight:800; font-stretch:118%; letter-spacing:-.04em; line-height:1; color:var(--sun); }
+  .fc small { margin-top:4px; font-size:14px; color:rgba(255,255,255,.75); }
+  .groups { display:grid; grid-template-columns:1.6fr 1.6fr 1fr 1fr; gap:28px; margin-top:36px; }
+  .groups h3 { display:flex; align-items:center; gap:10px; margin-bottom:14px; font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .groups h3::before { content:''; width:22px; height:6px; border-radius:3px; background:var(--g); }
+  .groups ul { list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
+  .groups a { display:block; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07);
+    font-size:16px; font-weight:600; text-decoration:none; color:var(--soft); transition:background .2s, color .2s, border-color .2s; }
+  .groups a:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); color:var(--paper); }
+
+  /* 5 · contacts */
+  .card--call { background:linear-gradient(160deg,#1b1b21 40%,#24224f); }
+  .addr { display:grid; gap:26px; }
+  .addr div { padding-top:18px; border-top:1px solid var(--line); }
+  .addr p { margin-top:10px; font-size:22px; font-weight:600; letter-spacing:-.015em; }
+  .addr .inf { color:var(--sun); font-weight:800; font-size:1.3em; line-height:0; }
+  .foot { max-width:1440px; margin:0 auto; padding:24px 56px 48px; display:flex; justify-content:space-between; color:var(--mute); font-size:14px; }
+
+  @media (max-width:1100px) { .card { padding:40px; gap:32px; } .top, .card > .lbl { left:40px; right:40px; } .groups, .feat { grid-template-columns:repeat(2,1fr); } }
+  @media (prefers-reduced-motion:reduce) { .row, .live { animation:none; } }
+</style>
+</head><body>
+<main>
+<div class="lead">
+
+  <section class="scene" data-scene>
+    <div class="scene__pin">
+      <svg class="rings" data-rings viewBox="-700 -700 1400 1400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="top">
+        <a class="logo" href="/">Best<i>Visa</i></a>
+      </div>
+      <div class="say on" data-say><p class="brand">BestVisa</p><p class="since">Визы и&nbsp;загранпаспорта с&nbsp;2013 года</p></div>
+      <div class="say" data-say><p class="msg"><span>Справки</span> бесконечные.</p></div>
+      <div class="say" data-say><p class="msg"><span>Консульства</span> строгие.</p></div>
+      <div class="say" data-say><p class="msg"><span>Анкеты</span> на&nbsp;чужом языке.</p></div>
+      <div class="say" data-say>
+        <p class="man">BestVisa там, где виза перестаёт быть <em>квестом.</em> Вы&nbsp;<em>звоните,</em> мы&nbsp;делаем <em>остальное.</em></p>
+        <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+        <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+      </div>
+      <p class="hint lbl" data-hint>Листайте дальше ↓</p>
+    </div>
+  </section>
+
+</div>
+<div class="stack">
+  <section class="card card--wide" id="services" data-card>
+    <span class="lbl">Все услуги</span>
+    <h2>Визы и&nbsp;загранпаспорта под&nbsp;ключ</h2>
+    <div class="feat" data-feat></div>
+    <div class="groups" data-groups></div>
+  </section>
+
+  <section class="card" id="trust" data-card>
+    <span class="lbl">Отзывы на&nbsp;Яндекс Картах</span>
+    <div>
+      <h2>Всё ещё не&nbsp;уверены, можно&nbsp;ли нам доверять?</h2>
+      <p class="sub">Проверьте отзывы о&nbsp;нас на&nbsp;Яндекс Картах.</p>
+      <div class="rate"><span class="num">5,0</span><span>132 отзыва</span></div>
+      <a class="ya" href="https://yandex.ru/maps/org/42347843733/reviews" target="_blank" rel="noopener nofollow">Все отзывы на&nbsp;Яндекс Картах →</a>
+    </div>
+    <div class="rows" data-rows></div>
+  </section>
+
+  <section class="card card--paper" id="refusal" data-card>
+    <span class="lbl">Если откажут</span>
+    <div>
+      <h2>А&nbsp;если откажут?</h2>
+      <p class="sub">Решение принимает консульство. Говорим честно, как есть.</p>
+    </div>
+    <div class="risks">
+      <div class="risk"><b>Таиланд</b><p>У&nbsp;наших клиентов не&nbsp;было отказов. Если всё же откажут, вернём деньги полностью.</p></div>
+      <div class="risk"><span class="num">98%</span><b>Япония</b><p>Одобряют более 98% заявлений наших клиентов.</p></div>
+      <div class="risk risk--warn"><b>Шенген, США, Великобритания, Канада, Австралия, Новая Зеландия</b><p>Решение принимает консульство, и&nbsp;отказы бывают. Оплата наших услуг при отказе не&nbsp;возвращается. Чтобы снизить риск, проверяем документы и&nbsp;консультируем до&nbsp;подачи.</p></div>
+      <div class="risk"><b>Любая страна</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+    </div>
+  </section>
+
+
+  <section class="card card--call" id="contact" data-card>
+    <span class="lbl">Связаться</span>
+    <div>
+      <h2>Позвоните, разберёмся с&nbsp;вашей поездкой</h2>
+      <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+      <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+    </div>
+    <div class="addr">
+      <div><span class="lbl">Адрес</span><p>Москва, ул.&nbsp;Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</p></div>
+      <div><span class="lbl">Часы</span><p>с&nbsp;10:00 до&nbsp;<span class="inf">∞</span></p></div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="foot"><span>© BestVisa</span><span>Макет · десктоп</span></footer>
+
+<script>
+  // reviews: short verbatim quotes from Yandex Maps (the same ones as the phone home)
+  const Q = [["Александр","Виза в Новую Зеландию одобрена! … Однозначно рекомендую Владимира и агентство!"],["Юра","Была сложная ситуация, никто не мог помочь в решении моего вопроса, а ребята взялись и сделали к тому же в кратчайшие сроки!"],["Юлия П.","Огромная благодарность Владимиру и его компании за крайне оперативное оформление загранпаспорта для ребенка…"],["Advocate Moscow","Через 11 дней у меня в руках паспорт! Быстро, четко и по делу."],["Анастасия Г.","Срочно нужен был загран. Сделали все быстро, точно в срок."],["Татьяна Калетина","Сделали все очень быстро! … через 5 раб дней паспорт на руках."],["Ирина Кремлева","Компания помогла нам сделать второй паспорт для визы в Китай. Все очень четко, быстро, удобно."],["Александр Осипов","Визу для Тайланда помогли оформить во время. Всегда на связи."],["Витас","В итоге и новый загранпаспорт оформил быстро, и Шенген сделали, хотя у меня был не простой случай."],["Анна Осипова","Уже не первый год пользуюсь услугами Бествиза. Паспорт сделали быстро, без задержек , все четко."],["Дмитрий Слободянюк","Очень оперативно и по делу оказали консультацию и помогли с оформлением документов."],["Сергей Петрович","Справились с задачей на 5+. … Паспорт получил в оговорённые сроки."]];
+  const ini = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const quote = ([a, t], k) => `<figure class="q" data-tone="${k % 4}"><header><i>${ini(a)}</i><div><b>${a}</b><em>★★★★★</em></div></header><p>${t}</p></figure>`;
+  document.querySelector('[data-rows]').innerHTML = [0, 1, 2].map((r) => {
+    const part = Q.slice(r * 4, r * 4 + 4).map((q, j) => quote(q, r + j)).join('');
+    return `<div class="row${r === 1 ? ' back' : ''}" style="animation-duration:${50 + r * 12}s">${part}${part}</div>`;
+  }).join('');
+
+  // services: the ones with known prices as photo cards (prices and terms are the service pages' own figures),
+  // the rest as tiles grouped by kind; every link is a page of this site
+  const TONE = { s: 'linear-gradient(90deg,#3a36e0,#7b78ff)', o: 'linear-gradient(90deg,#b06cff,#e0619a)', z: 'linear-gradient(90deg,#ff7a55,#ffc145)', e: 'linear-gradient(90deg,#10b981,#3ec9d6)' };
+  const F = [
+    ['Франция', 'viza-vo-francziyu', 'от 9 900 ₽', '4–5 недель', '/media/countries/france/paris-bridge.jpg', 's'],
+    ['Испания', 'viza-v-ispaniyu', 'от 9 900 ₽', '4–5 недель', '/media/cities/barcelona.jpg', 's'],
+    ['Италия', 'viza-v-italiyu', 'от 9 900 ₽', '4–5 недель', '/media/cities/rome.jpg', 's'],
+    ['Греция', 'viza-v-greciyu', 'от 9 900 ₽', '3–4 недели', '/media/cities/santorini.jpg', 's'],
+    ['Япония', 'viza-v-yaponiyu', 'от 5 900 ₽', '5–6 рабочих дней', '/media/cities/tokyo.jpg', 'o'],
+    ['США', 'viza-v-ssha', 'от 10 900 ₽', 'от 2–4 недель', '/media/cities/new-york.jpg', 'o'],
+    ['Все страны Шенгена', 'shengenskaya-zona', 'от 9 900 ₽', '4–5 недель', '/media/cities/alps.jpg', 's'],
+    ['Загранпаспорт', 'poluchit-zagranpasport-v-moskve', 'от 16 000 ₽', '+ госпошлина', '/media/cities/passport.jpg', 'z'],
+  ];
+  document.querySelector('[data-feat]').innerHTML = F.map(([n, slug, p, t, img, g]) =>
+    `<a class="fc" href="/uslugi/${slug}/" style="--g:${TONE[g]}"><img src="${img}" alt="" loading="lazy"><b>${n}</b><span class="p">${p}</span><small>${t}</small></a>`).join('');
+  const G = [
+    ['Шенген', 's', [['Германия','viza-v-germaniyu'],['Португалия','viza-v-portugaliyu'],['Швейцария','viza-v-shveytsariyu'],['Нидерланды','viza-v-niderlandy'],['Чехия','viza-v-chehiyu'],['Австрия','viza-v-avstriyu'],['Финляндия','viza-v-finlyandiyu'],['Венгрия','viza-v-vengriyu'],['Хорватия','viza-v-khorvatiyu'],['Болгария','viza-v-bolgariyu']]],
+    ['Другие страны', 'o', [['Великобритания','viza-v-britaniyu'],['Канада','viza-v-kanadu'],['Австралия','viza-v-avstraliyu'],['Новая Зеландия','viza-v-novuyu-zelandiyu'],['Китай','viza-v-kitay'],['Южная Корея','viza-v-yuzhnuyu-koreyu'],['Индия','viza-v-indiyu'],['Таиланд','viza-v-tailand'],['Сингапур','viza-v-singapur'],['Кипр','viza-na-kipr']]],
+    ['Загранпаспорт', 'z', [['Срочный','ekspress-zagranpasport'],['Новый, на 10 лет','zagranpasport-10-lev-novogo-obrazca'],['Старый, на 5 лет','zagran-starogo-obrazca-5-let']]],
+    ['Ещё', 'e', [['Приглашения в РФ','priglasheniya-v-rf'],['Страхование','strakhovanie'],['ВНЖ в Европе','vnzh-v-evrope'],['Туры за рубеж','tury-za-rubezh'],['Карты иностранных банков','karty-inostrannykh-bankov']]],
+  ];
+  document.querySelector('[data-groups]').innerHTML = G.map(([t, g, ls]) => `<div style="--g:${TONE[g]}"><h3>${t}</h3><ul>${ls.map(([n, s]) => `<li><a href="/uslugi/${s}/">${n}</a></li>`).join('')}</ul></div>`).join('');
+
+  // the rings: the stryds hero_mobile Lottie in numbers, as in Rings.astro on the phone home (dark tone, city photos).
+  // A ring is born at the centre every 70 frames and grows 60% → 249% over 604 frames; its gradient arc draws from
+  // the top over 450 frames; the track under it darkens; older rings lie on top.
+  (() => {
+    const svg = document.querySelector('[data-rings]'), NS = 'http://www.w3.org/2000/svg';
+    const GRADS = [['#10b981','#22c3a0','#3ec9d6'],['#3a36e0','#4f7cec','#3ec9d6'],['#b06cff','#9672ff','#7b78ff'],['#b06cff','#e0619a','#ff5a5f'],['#ffc145','#ff9a4d','#ff6a4d'],['#10b981','#8fcf5a','#ffc145']];
+    const CITIES = ['paris','tokyo','new-york','bangkok','rome','london','barcelona','santorini','alps'].map((c) => `/media/cities/${c}.jpg`);
+    const POOL = 9, C = 2 * Math.PI * 536;
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
+    const defs = el('defs', {}, svg);
+    el('circle', { r: 58.5 }, el('clipPath', { id: 'face' }, defs));
+    const units = Array.from({ length: POOL }, (_, i) => {
+      const g = el('linearGradient', { id: 'g' + i, gradientUnits: 'userSpaceOnUse', x1: -315, y1: -484, x2: 412, y2: 405 }, defs);
+      const stops = [0, 0.5, 1].map((o) => el('stop', { offset: o }, g));
+      const u = el('g', { style: 'display:none' }, svg);
+      const line = el('circle', { r: 536.5, fill: 'none', 'stroke-width': 149 }, u);
+      el('circle', { r: 462, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+      el('circle', { r: 611, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+      const arc = el('circle', { r: 536, fill: 'none', stroke: `url(#g${i})`, 'stroke-width': 149.6, 'stroke-linecap': 'round', transform: 'rotate(-90)' }, u);
+      const ph = el('g', { transform: 'translate(0 -535)' }, u);
+      el('circle', { r: 58.5, fill: '#111' }, ph);
+      const photo = el('image', { x: -58.5, y: -58.5, width: 117, height: 117, 'clip-path': 'url(#face)', preserveAspectRatio: 'xMidYMid slice' }, ph);
+      return { g: u, line, arc, photo, stops, n: null };
+    });
+    const clamp = (v) => Math.min(1, Math.max(0, v)), mod = (a, b) => ((a % b) + b) % b;
+    const bezier = (x1, y1, x2, y2) => (x) => { let t = x; for (let k = 0; k < 8; k++) { const cx = 3*x1*t*(1-t)**2 + 3*x2*t*t*(1-t) + t**3 - x; const d = 3*x1*(1-t)**2 + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(cx) < 1e-5 || d === 0) break; t = clamp(t - cx / d); } return 3*y1*t*(1-t)**2 + 3*y2*t*t*(1-t) + t**3; };
+    const trimEase = bezier(.305, 0, 0, 1), softEase = bezier(.333, 0, .667, 1), mix = (a, b, t) => Math.round(a + (b - a) * t);
+    const draw = () => {
+      const f = performance.now() / (1000 / 60), nNow = Math.floor(f / 70);
+      for (let n = nNow - POOL + 1; n <= nNow; n++) {
+        const u = units[mod(n, POOL)], age = f - 70 * n;
+        if (age > 604) { u.g.style.display = 'none'; continue; }
+        if (u.n !== n) { u.n = n; GRADS[mod(n, GRADS.length)].forEach((c, j) => u.stops[j].setAttribute('stop-color', c)); u.photo.setAttribute('href', CITIES[mod(n, CITIES.length)]); }
+        u.g.style.display = '';
+        u.g.setAttribute('transform', `scale(${((60 + 189 * age / 604) / 100).toFixed(4)})`);
+        // on a wide screen the oldest ring is still in the corners when it dies: fade it out over its last 120 frames
+        // instead of letting it vanish in one frame (that was the blink)
+        u.g.style.opacity = (softEase(clamp(age / 44)) * softEase(clamp((604 - age) / 120))).toFixed(3);
+        u.arc.setAttribute('stroke-dasharray', `${((0.11826 + 0.88174 * trimEase(clamp(age / 450))) * C).toFixed(1)} ${C.toFixed(1)}`);
+        const w = softEase(clamp(age / 269));
+        u.line.setAttribute('stroke', `rgb(${mix(16, 34, w)},${mix(16, 34, w)},${mix(16, 34, w)})`);
+      }
+      for (let n = nNow; n > nNow - POOL; n--) svg.appendChild(units[mod(n, POOL)].g);
+    };
+    let on = false;
+    const loop = () => { if (!on) return; draw(); requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) loop(); }).observe(svg);
+    draw();
+  })();
+
+  // the scene: scrolling brings the rings closer (1.15× → 2×) and moves through the lines in the middle:
+  // "BestVisa", three short lines, then the manifesto with the call; the first card then slides over it
+  (() => {
+    const root = document.querySelector('[data-scene]'), rings = root.querySelector('[data-rings]');
+    const says = [...root.querySelectorAll('[data-say]')], hint = root.querySelector('[data-hint]');
+    let busy = false;
+    const draw = () => {
+      busy = false;
+      const run = root.offsetHeight - 2 * innerHeight;
+      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / Math.max(1, run)));
+      rings.style.transform = `scale(${(1.15 + 0.85 * p).toFixed(4)})`;
+      rings.style.opacity = (1 - 0.6 * Math.max(0, (p - 0.75) / 0.25)).toFixed(3);
+      const k = Math.min(says.length - 1, Math.floor(p * says.length * 0.999 + (p >= 1 ? 1 : 0)));
+      says.forEach((s, i) => s.classList.toggle('on', i === k));
+      hint.style.opacity = p < 0.04 ? 1 : 0;
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', draw);
+    draw();
+  })();
+
+  // stacked cards: each sticks near the top, the next slides over it, the one underneath shrinks and dims
+  (() => {
+    const cards = [...document.querySelectorAll('[data-card]')];
+    const place = () => cards.forEach((c, i) => (c.style.top = Math.min(16 + i * 10, innerHeight - c.offsetHeight - 16) + 'px'));
+    const draw = () => cards.forEach((c, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const t = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - c.getBoundingClientRect().top) / innerHeight));
+      c.style.transform = t ? `scale(${1 - 0.05 * t})` : '';
+      c.style.filter = t ? `brightness(${1 - 0.5 * t})` : '';
+    });
+    let busy = false;
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(() => { busy = false; draw(); }); } }, { passive: true });
+    addEventListener('resize', () => { place(); draw(); });
+    addEventListener('load', () => { place(); draw(); });
+    place(); draw();
+  })();
+</script>
+</body></html>

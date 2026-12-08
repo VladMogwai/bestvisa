@@ -60,7 +60,20 @@
   .man { max-width:16em; font-size:clamp(36px,3.6vw,60px); line-height:1.05; font-weight:800; letter-spacing:-.04em; text-wrap:balance; }
   .man em { font-style:normal; color:var(--sun); }
   .say .also { justify-content:center; }
-  .hint { position:absolute; bottom:32px; left:0; right:0; text-align:center; transition:opacity .4s; }
+  /* «scroll on» on the first screen: the words and a big round light arrow nudging down (the services screen has the
+     same arrow in dark) */
+  .hint { position:absolute; z-index:2; opacity:0; visibility:hidden; bottom:calc(max(72px, 9vh) + 74px); left:0; right:0; display:grid; justify-items:center; gap:14px; text-align:center; transition:opacity .4s, visibility .4s; pointer-events:none; }
+  .hint .lbl { color:var(--soft); font-size:13px; }
+  /* the «scroll on» arrow, the same on every screen (the script shows it): light, round, nudging down; a press moves to
+     the next screen and a ring spreads out from it */
+  .nextcue { position:fixed; z-index:45; left:50%; bottom:max(72px, 9vh); translate:-50% 0; display:grid; place-items:center; width:58px; height:58px;
+    border:0; padding:0; border-radius:50%; background:var(--paper); color:#121216; cursor:pointer; box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0; visibility:hidden; transition:opacity .4s, visibility .4s; animation:nudge 1.6s ease-in-out infinite; }
+  .nextcue.on { opacity:1; visibility:visible; }
+  .nextcue svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .ripple { position:absolute; inset:0; border-radius:50%; border:2px solid var(--paper); pointer-events:none; animation:ripple .7s ease-out forwards; }
+  @media (prefers-reduced-motion:reduce) { .nextcue { animation:none; } }
+  @keyframes ripple { from { transform:scale(1); opacity:.8; } to { transform:scale(2.4); opacity:0; } }
   .scene__pin::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:150px; background:linear-gradient(rgba(18,18,22,.85),transparent); pointer-events:none; }
   .top { position:absolute; z-index:2; left:56px; right:56px; top:36px; display:flex; justify-content:space-between; align-items:center; }
   .logo { font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
@@ -129,7 +142,11 @@
     background:radial-gradient(circle at var(--mx,30%) var(--my,30%), rgba(255,255,255,.45) 0, rgba(255,255,255,0) 38%), linear-gradient(120deg,var(--mbg1,#ffc145),var(--mbg2,#ff9a4d));
     color:#121216; }
   .mosaic__lbl { position:absolute; left:6vw; top:40px; z-index:2; color:rgba(18,18,22,.6); }
-  .mosaic__hint { position:absolute; left:0; right:0; bottom:36px; z-index:2; text-align:center; color:rgba(18,18,22,.6); transition:opacity .4s; }
+  /* «scroll on»: the words and a big round arrow under them that keeps nudging down, so nobody waits for the wall to
+     move by itself */
+  .mosaic__hint { position:absolute; left:0; right:0; opacity:0; visibility:hidden; bottom:calc(max(72px, 9vh) + 74px); z-index:2; display:grid; justify-items:center; gap:14px; text-align:center; transition:opacity .4s, visibility .4s; pointer-events:none; }
+  .mosaic__hint .lbl { color:rgba(18,18,22,.72); font-size:13px; }
+  @keyframes nudge { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(10px); } }
   /* rows run edge to edge: each row is packed from the services in rank order and its pills stretch to the full width */
   .mosaic__cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
@@ -185,27 +202,31 @@
   @keyframes inf { to { background-position:-150% 0; } }
   .foot { position:relative; z-index:2; background:var(--night); padding:24px 6vw 48px; display:flex; justify-content:space-between; color:var(--mute); font-size:14px; }
 
-  /* "all prices": the tab of the prices folders, sticking up from the bottom edge of the screen, as if the stack of
-     folders lay under the page. It is born from the last pill of the services wall: as the camera ends its dive the
-     pill shrinks down into the tab's place (.spot carries that move), then the tab stands there over the reviews.
-     A tap, or pulling it up, opens the folders; it goes down as the contacts come up. */
+  /* "all prices": the bottom right corner of the page turned up, «Цены» on what shows under it. It is born from the
+     last pill of the services wall: as the camera ends its dive the pill shrinks into that word (.spot carries the
+     move), then the corner turns up and stays over the reviews. A tap, or pulling it, opens the prices; the corner
+     lies down again as the contacts come up. */
   .spot { position:fixed; left:0; top:0; z-index:50; display:grid; place-items:center; box-sizing:border-box; border:0 solid #121216;
     color:#121216; font-weight:700; letter-spacing:-.02em; white-space:nowrap; pointer-events:none; visibility:hidden; }
   .spot::before { content:''; position:absolute; inset:0; border-radius:inherit; background:var(--c, #ffc145); opacity:var(--fill, 0); }
   .spot span { position:relative; grid-area:1/1; }
-  .ftab { position:fixed; left:50%; bottom:0; z-index:50; width:var(--tw); height:calc(var(--th) + env(safe-area-inset-bottom)); translate:-50% 0;
-    transform:translateY(calc(100% + 20px)); transition:transform .45s cubic-bezier(.2,.8,.2,1); text-decoration:none; color:#121216; touch-action:none; --tw:214px; --th:58px; }
+  .ftab { position:fixed; right:0; bottom:0; z-index:50; width:var(--cw); height:var(--cw); transform:scale(0); transform-origin:100% 100%;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1); text-decoration:none; color:#121216; touch-action:none; pointer-events:none; --cw:150px; }
   .ftab.ready { transform:none; }
-  .ftab.gone { transform:translateY(calc(100% + 20px)); }
-  .ftab svg { position:absolute; left:-30px; top:-14px; width:calc(100% + 60px); height:calc(100% + 14px); overflow:visible; }
-  /* the folders' wave tabs (as on the phone prices screen): the name sits on the raised part at the left */
-  .ftab span { position:absolute; left:20px; top:0; height:40px; display:flex; align-items:center; gap:8px; padding-top:2px;
+  .ftab.gone { transform:scale(0); }
+  .ftab.ready:hover { transform:scale(1.18); } /* the corner turns up further */
+  .ftab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .ftab svg path { pointer-events:visiblePainted; cursor:pointer; } /* only the corner itself takes a tap, not the page beside it */
+  .ftab span { position:absolute; right:14px; bottom:12px; display:flex; align-items:center; gap:6px; pointer-events:none; color:#f5f2ea;
     font-size:18px; font-weight:800; letter-spacing:-.02em; }
-  .ftab span::after { content:''; width:7px; height:7px; border-top:2.5px solid currentColor; border-left:2.5px solid currentColor; transform:translateY(2px) rotate(45deg); opacity:.55; } /* pull up */
-  .ftab.ready:hover { transform:translateY(-6px); }
+  .ftab span::after { content:''; width:7px; height:7px; border-top:2.5px solid currentColor; border-right:2.5px solid currentColor; transform:translateY(1px); opacity:.6; } /* ↗ */
   .ftab.pull { transition:none; }
+  /* the WebGL corner has taken over: the flat one only keeps the state */
+  .ftab.has-curl { opacity:0 !important; } .ftab.has-curl svg path { pointer-events:none !important; }
+  @media (max-width:860px) { .curl { display:none !important; } }
   /* on a phone it stands at the right of the bottom edge: under the thumb, where the reviews screen is empty */
-  @media (max-width:760px) { .ftab { --tw:170px; --th:54px; left:auto; right:20px; translate:none; } .ftab span { font-size:17px; } }
+  /* never on a phone or a screen up to 860 px wide (the owner's rule): the prices there are the phone home's folders */
+  @media (max-width:860px) { .ftab, .spot { display:none !important; } }
   @media (prefers-reduced-motion:reduce) { .ftab { transition:none; } }
   @media (prefers-reduced-motion:reduce) { .row, .live, .inf { animation:none; } }
   /* the prices tab never covers content: screens it shows over keep its height free at the bottom */
@@ -395,6 +416,8 @@
   .lead__note { font-size:12px; color:#8a8a96; }
   .lead__note a { color:var(--soft); }
   .contact .addr { margin-top:24px; }
+  /* a narrow window on a computer (760–1000 px): the heading and the number keep clear of the form */
+  @media (max-width:1000px) { .contact { gap:28px; } .contact h2 { font-size:clamp(34px,4.6vw,48px); } .ring b { font-size:clamp(28px,3.6vw,40px); white-space:nowrap; } }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
   /* phones */
@@ -462,7 +485,7 @@
         <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить</span><b>+7 495 085-99-97</b></a>
         <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
       </div>
-      <p class="hint lbl" data-hint>Листайте дальше ↓</p>
+      <div class="hint" data-hint><span class="lbl">Листайте дальше</span></div>
     </div>
   </section>
 
@@ -476,7 +499,7 @@
     </div>
     <div class="mosaic__fade" data-mfade></div>
     <div class="mosaic__dim" data-mdim></div>
-    <p class="mosaic__hint lbl" data-mhint>Листайте, услуг станет больше</p>
+    <div class="mosaic__hint" data-mhint><span class="lbl">Листайте, услуг станет больше</span></div>
     <div class="mdet" data-mdet aria-hidden="true">
       <p class="lbl" data-dk></p>
       <h2 data-dt></h2>
@@ -801,29 +824,20 @@
     // gives way to "Цены"; scrolling back undoes it. After that it stays in the corner.
     const spot = document.querySelector('[data-spot]'), ftab = document.querySelector('[data-ftab]');
     ftab.style.setProperty('--c', bg[0]);
-    // the tab's look: three folder tabs, the front one in the wall's colour, two of the price folders peeking behind it;
-    // sloping sides, rounded tops, bases flaring into the screen's edge (the shape of the prices sheet's tabs)
-    const tabShape = (x, w, h, top) => {
-      const f = 10, sl = 10, rt = 12, L = x + f, R = x + w - f, b = h;
-      return `M${x} ${b} C${x + f * 0.6} ${b} ${L} ${b - f * 0.4} ${L + sl * 0.18} ${b - f} L${L + sl - rt * 0.35} ${top + rt * 0.9} Q${L + sl} ${top} ${L + sl + rt} ${top}` +
-        ` L${R - sl - rt} ${top} Q${R - sl} ${top} ${R - sl + rt * 0.35} ${top + rt * 0.9} L${R - sl * 0.18} ${b - f} C${R} ${b - f * 0.4} ${x + w - f * 0.6} ${b} ${x + w} ${b} Z`;
-    };
-    // three folders lying under the page, each top edge a wave: a raised part at the left (the name sits there), a soft
-    // S-curve down to a lower edge on the right; the ones behind sit a little higher, the front one in the wall's colour
-    const wave = (W, H, top, drop = 20, R = 22) => {
-      const a = W * 0.42, b = a + W * 0.26;
-      return `M0 ${H} L0 ${top + R} Q0 ${top} ${R} ${top} L${a} ${top} C${a + W * 0.13} ${top} ${b - W * 0.13} ${top + drop} ${b} ${top + drop}` +
-        ` L${W - R} ${top + drop} Q${W} ${top + drop} ${W} ${top + drop + R} L${W} ${H} Z`;
-    };
+    // the turned-up corner: the page's corner folded along the diagonal of a square at the bottom right; the flap (the
+    // back of the paper, light, darker towards its tip, curling a little) lies over the page and casts a shadow on it;
+    // the triangle it uncovers is dark, whatever the wall's colour, and «Цены» sits there in light letters
     const drawFtab = () => {
-      const svg = ftab.querySelector('[data-ftab-svg]'), W = ftab.offsetWidth, H = ftab.offsetHeight + 14;
-      svg.setAttribute('viewBox', `-30 0 ${W + 60} ${H}`);
-      svg.innerHTML = `<defs><linearGradient id="ftg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${bg[0]}, #fff 35%)"/><stop offset=".5" style="stop-color:${bg[0]}"/></linearGradient></defs>
-        <path d="${wave(W, H, 0)}" fill="#b9b7ff" style="filter:drop-shadow(0 -3px 8px rgba(0,0,0,.25))"/>
-        <path d="${wave(W, H, 8)}" fill="#ff8f73" style="filter:drop-shadow(0 -3px 8px rgba(0,0,0,.25))"/>
-        <path d="${wave(W, H, 16)}" fill="url(#ftg)" style="filter:drop-shadow(0 -4px 10px rgba(0,0,0,.3))"/>`;
+      const svg = ftab.querySelector('[data-ftab-svg]'), C = ftab.offsetWidth;
+      if (!C) return;
+      svg.setAttribute('viewBox', `0 0 ${C} ${C}`);
+      svg.innerHTML = `<defs>
+        <linearGradient id="fc-u" x1="1" y1="1" x2=".45" y2=".45"><stop offset="0" stop-color="#121216"/><stop offset=".85" stop-color="#26243a"/></linearGradient>
+        <linearGradient id="fc-f" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ede4"/><stop offset="1" stop-color="#c9c1b0"/></linearGradient></defs>
+        <path d="M${C} 0 L${C} ${C} L0 ${C} Z" fill="url(#fc-u)"/>
+        <path d="M${C} 0 Q${C * 0.36} ${C * 0.1} ${C * 0.05} ${C * 0.05} Q${C * 0.1} ${C * 0.36} 0 ${C} Z" fill="url(#fc-f)" style="filter:drop-shadow(-4px -4px 8px rgba(0,0,0,.35))"/>`;
     };
-    // pulling the tab up opens the folders, as a tap does
+    // pulling the corner up opens the prices, as a tap does
     let pull = null;
     ftab.addEventListener('pointerdown', (e) => { pull = { y: e.clientY, d: 0 }; ftab.setPointerCapture(e.pointerId); });
     ftab.addEventListener('pointermove', (e) => {
@@ -838,7 +852,7 @@
     };
     ftab.addEventListener('pointerup', pullEnd); ftab.addEventListener('pointercancel', pullEnd);
     const spotA = spot.querySelector('[data-spot-a]'), spotB = spot.querySelector('[data-spot-b]');
-    spot.style.setProperty('--c', bg[0]);
+    spot.style.setProperty('--c', '#121216'); // it ends as the dark under the corner, its word turning light
     let morph = 0;
     const ss = (t) => t * t * (3 - 2 * t);
     const spotDraw = () => {
@@ -855,24 +869,38 @@
       // the pill on the screen now
       const pw = centre.w * S, ph = h * S;
       const px = r0.left + W / 2 + S * (rowX(centreRow, F) + centre.x), py = r0.top + VH / 2 - ph / 2;
-      // the tab's place: the middle of the bottom edge, where a thumb reaches
+      // where it lands: the word «Цены» under the turned-up corner, at the bottom right
       const vw = document.documentElement.clientWidth, vh = innerHeight; // without the scrollbar
-      const phone = vw < 760, TW = phone ? 170 : 214, TH = phone ? 54 : 58;
-      const cx = phone ? vw - 20 - TW : vw / 2 - TW / 2, cy = vh - TH;
+      const TW = 96, TH = 40, cx = vw - TW - 6, cy = vh - TH - 4;
       const w = pw + (TW - pw) * m, hh = ph + (TH - ph) * m;
       spot.style.width = `${w}px`; spot.style.height = `${hh}px`;
       spot.style.translate = `${px + (cx - px) * m}px ${py + (cy - py) * m}px`; // not "transform": the hover and hide "scale" would scale the position too
       spot.style.borderWidth = `${2.2 * u * S * (1 - m)}px`;
       spot.style.setProperty('--fill', String(m));
-      const fa = h * 0.34 * S, fb = phone ? 17 : 19;
+      spot.style.color = m > 0.5 ? '#f5f2ea' : '#121216';
+      const fa = h * 0.34 * S, fb = 18;
       spot.style.fontSize = `${fa + (fb - fa) * m}px`;
       spot.style.fontWeight = String(Math.round(600 + 200 * m));
       spotA.style.opacity = String(1 - ss(Math.min(1, morph / 0.5)));
       spotB.style.opacity = String(ss(Math.min(1, Math.max(0, (morph - 0.45) / 0.45))));
-      const r = hh / 2 + (12 - hh / 2) * m; // the pill's round ends become the tab's rounded top, its bottom squares off
-      spot.style.borderRadius = `${r}px ${r}px ${(hh / 2) * (1 - m)}px ${(hh / 2) * (1 - m)}px`;
+      spot.style.borderRadius = `${hh / 2}px`; // a pill all the way, then the corner turns up over it
     };
     addEventListener('resize', () => { spotDraw(); drawFtab(); });
+    // the real paper corner (WebGL, three.js; /media/js/page-curl.js), loaded the first time the corner turns up. The flat
+    // corner above keeps the state (in, out, pressed) and stays as it is where WebGL is missing.
+    let curl = null, curlLoading = false;
+    const curlOn = () => ftab.classList.contains('ready') && !ftab.classList.contains('gone') && innerWidth > 860;
+    const cornerColor = () => { const el = document.elementFromPoint(innerWidth - 6, innerHeight - 6); return el && el.closest('[data-mosaic]') ? bg[1] : '#121216'; };
+    new MutationObserver(() => {
+      if (!curl && !curlLoading && curlOn()) {
+        curlLoading = true;
+        import('/media/js/page-curl.js').then(({ mountCurl }) => {
+          curl = mountCurl({ host: ftab.parentElement, frontColor: cornerColor, onOpen: () => ftab.click() });
+          if (curl) { ftab.classList.add('has-curl'); curl.setShown(curlOn()); }
+        }).catch(() => {});
+      }
+      if (curl) curl.setShown(curlOn());
+    }).observe(ftab, { attributes: true, attributeFilter: ['class'] });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawFtab); drawFtab();
     // which pill is under a point of the screen
     const pick = (mx, my) => {
@@ -898,6 +926,14 @@
       paint();
       if (F !== target) requestAnimationFrame(glide); else gliding = false;
     };
+    // the «scroll on» arrow comes up only after 2.5 s on this screen (who scrolls on by themselves never sees it)
+    let hintSince = 0, hintTimer = 0;
+    const showHint = (want, redraw) => {
+      if (!want) { hintSince = 0; clearTimeout(hintTimer); }
+      else if (!hintSince) { hintSince = performance.now(); clearTimeout(hintTimer); hintTimer = setTimeout(redraw, 2550); }
+      const on = want && performance.now() - hintSince >= 2500;
+      hint.style.opacity = on ? 1 : 0; hint.style.visibility = on ? 'visible' : 'hidden'; // hidden, its arrow takes no clicks
+    };
     const draw = () => {
       busy = false;
       if (going) return;
@@ -913,7 +949,7 @@
       target = shown < 1 ? typed : 13 + 62 * Math.min(1, p / 0.6);
       pNow = shown < 1 ? 0 : p;
       if (!gliding) { gliding = true; requestAnimationFrame(glide); }
-      hint.style.opacity = target < 14 ? 1 : 0;
+      showHint(target < 14 && shown >= 0.99, draw); // the wall standing, the middle row typed in
       const c = Math.min(1, Math.max(0, (p - 0.7) / 0.14));
       mcta.style.opacity = (c * c * (3 - 2 * c)).toFixed(3);
       mcta.style.transform = '';
@@ -1065,6 +1101,14 @@
     const root = document.querySelector('[data-scene]'), rings = root.querySelector('[data-rings]');
     const says = [...root.querySelectorAll('[data-say]')], hint = root.querySelector('[data-hint]');
     let busy = false;
+    // the «scroll on» arrow comes up only after 2.5 s on this screen (who scrolls on by themselves never sees it)
+    let hintSince = 0, hintTimer = 0;
+    const showHint = (want, redraw) => {
+      if (!want) { hintSince = 0; clearTimeout(hintTimer); }
+      else if (!hintSince) { hintSince = performance.now(); clearTimeout(hintTimer); hintTimer = setTimeout(redraw, 2550); }
+      const on = want && performance.now() - hintSince >= 2500;
+      hint.style.opacity = on ? 1 : 0; hint.style.visibility = on ? 'visible' : 'hidden'; // hidden, its arrow takes no clicks
+    };
     const draw = () => {
       busy = false;
       const run = root.offsetHeight - innerHeight; // the lines end exactly when the screen starts to slide away (no dead hold)
@@ -1073,7 +1117,7 @@
       rings.style.opacity = (1 - 0.6 * Math.max(0, (p - 0.75) / 0.25)).toFixed(3);
       const k = Math.min(says.length - 1, Math.floor(p * says.length * 0.999 + (p >= 1 ? 1 : 0)));
       says.forEach((s, i) => s.classList.toggle('on', i === k));
-      hint.style.opacity = p < 0.04 ? 1 : 0;
+      showHint(p < 0.04, draw);
     };
     addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
     addEventListener('resize', draw);
@@ -1099,7 +1143,7 @@
       const at = (p) => mTop + H() + mRun * p; // the wall's own progress, as its script reads it
       stops = [
         0, sRun * 0.3, sRun * 0.5, sRun * 0.7, sRun * 0.94, // «BestVisa», the three lines, the manifesto
-        at(0), at(0.2), at(0.56), at(0.9),                  // the wall typed, the whole wall, the dive, the closing line (the prices tab is in by then)
+        at(0), at(0.9),                                      // the wall typed; one gesture plays the whole wall (it fills, slides, the camera dives) to the closing line
         mEnd + H() * 0.5,                                    // the reviews, held
         document.documentElement.scrollHeight - H(),          // the contacts
       ].map(Math.round);
@@ -1114,7 +1158,8 @@
       cur = i;
       const from = scrollY, to = stops[i], d = to - from;
       if (Math.abs(d) < 2) return;
-      const dur = Math.min(1100, 650 + Math.abs(d) * 0.25), t0 = performance.now(), id = ++run;
+      // a long way (the whole services wall in one go) takes its time, so every state of it is seen on the way
+      const dur = Math.abs(d) > 2 * H() ? 2400 : Math.min(1100, 650 + Math.abs(d) * 0.25), t0 = performance.now(), id = ++run;
       moving = true;
       document.documentElement.style.scrollBehavior = 'auto';
       const step = (now) => {
@@ -1184,6 +1229,25 @@
     addEventListener('resize', () => { build(); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(build, 200));
     build();
+    // «scroll on»: one round arrow at the bottom of every screen but the last (the contacts). It comes up 2.5 s after the
+    // page has stopped on a screen (who scrolls on by themselves never sees it); a press is one step down, with a ring
+    // spreading from it. The first screen and the services wall also have words over it (.hint, .mosaic__hint).
+    const cue = document.createElement('button');
+    cue.type = 'button'; cue.className = 'nextcue'; cue.setAttribute('aria-label', 'Листать дальше');
+    cue.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+    (document.querySelector('[data-dhome]') || document.body).append(cue);
+    cue.addEventListener('click', () => {
+      const r = document.createElement('span'); r.className = 'ripple'; cue.append(r);
+      r.addEventListener('animationend', () => r.remove());
+      if (!moving) stepBy(1);
+    });
+    let cueSince = 0, cueAt = -1;
+    setInterval(() => {
+      const i = nearest(scrollY), still = !moving && !blocked() && Math.abs(scrollY - stops[i]) < 4 && i < stops.length - 1;
+      if (!still || i !== cueAt) { cueSince = 0; cueAt = i; } // a new screen starts its own 2.5 s
+      if (still && !cueSince) cueSince = performance.now();
+      cue.classList.toggle('on', still && performance.now() - cueSince >= 2500);
+    }, 200);
     window.__stops = () => stops; // for checks
   })();
 
@@ -1450,15 +1514,15 @@
     draw();
   })();
 </script>
-<div class="pcur" data-pcur><svg width="26" height="31" viewBox="-36 -6 76 90" aria-hidden="true">
-  <!-- the logo's paper plane, nose straight up like the stryds arrow: white with a thin ink outline, the folded wing
-       and the tail a shade darker, so it keeps a little volume -->
+<div class="pcur" data-pcur><svg width="26" height="31" viewBox="-36 -6 76 90" overflow="visible" aria-hidden="true">
+  <!-- the logo's paper plane, tilted a little to the left: the wings in the logo's blue-violet, the fold in the middle
+       orange, a thin ink outline -->
   <defs>
-    <linearGradient id="pc-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece8df"/></linearGradient>
-    <linearGradient id="pc-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4dfd3"/><stop offset="1" stop-color="#c3bba9"/></linearGradient>
+    <linearGradient id="pc-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8cff"/><stop offset="1" stop-color="#3a36e0"/></linearGradient>
+    <linearGradient id="pc-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc145"/><stop offset="1" stop-color="#ff7a55"/></linearGradient>
     <filter id="pc-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
   </defs>
-  <g transform="rotate(45) translate(-5 -5)" filter="url(#pc-sh)" stroke="#101010" stroke-width="4.5" stroke-linejoin="round">
+  <g transform="rotate(15) translate(-5 -5)" filter="url(#pc-sh)" stroke="#101010" stroke-width="4.5" stroke-linejoin="round">
     <path d="M33.2 69.6L5.4 7.2Q4.0 4.0 7.3 5.0L66.4 23.6Q74.0 26.0 67.6 30.8L53.2 41.6Q50.0 44.0 48.4 47.7L38.8 69.6Q36.0 76.0 33.2 69.6Z" fill="url(#pc-w)"/>
     <path d="M53.0 44.5L67.1 47.1Q72.0 48.0 68.2 44.7L61.0 38.6Q58.0 36.0 55.2 38.8L52.1 41.9Q50.0 44.0 53.0 44.5Z" fill="url(#pc-f)"/>
     <path d="M47.0 41.4L6.6 6.3Q4.0 4.0 6.1 6.8L39.0 50.0Q42.0 54.0 45.1 50.1L47.5 47.1Q50.0 44.0 47.0 41.4Z" fill="url(#pc-f)"/>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Главная · десктоп · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..900&display=swap" rel="stylesheet">
+<style>
+  /* Desktop home concept in the stryds.com manner, our palette: big rounded cards that stick and slide over each other,
+     the card underneath shrinks and dims. Same content and order as the phone home: what we do (prices and terms first),
+     can we be trusted, if refused, all services, contacts. No pill buttons: the call is a big number with a live dot. */
+  :root { --night:#121216; --card:#1b1b21; --paper:#f5f2ea; --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+    --mute:#8a8a96; --soft:#c9c6be; --line:rgba(245,242,234,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Roboto Flex',system-ui,sans-serif; background:var(--night); color:var(--paper); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .lbl { display:block; font:500 12px/1 ui-monospace,'SFMono-Regular',Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .num { font-weight:800; font-stretch:118%; letter-spacing:-.045em; line-height:.92; color:var(--sun); font-variant-numeric:tabular-nums; }
+
+  .stack { padding:16px 16px 0; }
+  .card { position:sticky; top:16px; min-height:calc(100vh - 32px); max-width:1440px; margin:0 auto 32px; padding:48px 56px;
+    border-radius:40px; background:var(--card); border:1px solid rgba(255,255,255,.06); box-shadow:0 -24px 60px rgba(0,0,0,.5);
+    transform-origin:50% 0; will-change:transform; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; }
+  .card > .lbl { position:absolute; left:56px; top:40px; }
+  h1, h2 { font-size:clamp(48px,4.6vw,80px); line-height:.96; font-weight:800; letter-spacing:-.045em; text-wrap:balance; }
+  .sub { margin-top:20px; max-width:22em; font-size:clamp(20px,1.6vw,26px); line-height:1.25; font-weight:600; letter-spacing:-.02em; color:#6e6e7a; }
+
+  /* 1 · hero: the call, then the services conveyor */
+  .top { position:absolute; left:56px; right:56px; top:36px; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+  .logo i { font-style:normal; color:var(--sun); }
+  .top nav { display:flex; gap:28px; font-size:15px; }
+  .top nav a { text-decoration:none; color:var(--soft); }
+  .top nav a:hover { color:var(--paper); }
+  .ring { display:inline-block; margin-top:40px; text-decoration:none; }
+  .ring .lbl { display:flex; align-items:center; gap:10px; color:var(--soft); }
+  .live { width:8px; height:8px; border-radius:50%; background:var(--call); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:live 2s infinite; }
+  @keyframes live { 70% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  .ring b { display:block; margin-top:10px; font-size:clamp(36px,3.2vw,54px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; line-height:1;
+    padding-bottom:8px; background:linear-gradient(currentColor,currentColor) 0 100% / 0 3px no-repeat; transition:background-size .35s; }
+  .ring:hover b { background-size:100% 3px; }
+  .also { display:flex; gap:24px; margin-top:18px; font-size:16px; }
+  .also a { color:var(--soft); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .also a:hover { color:var(--paper); border-color:var(--soft); }
+
+  .conveyor { position:relative; align-self:end; height:min(70vh,640px); margin-top:72px; -webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent); mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent); }
+  .pill { position:absolute; left:50%; top:50%; width:var(--pw); height:var(--ph); display:flex; flex-direction:column; justify-content:center;
+    padding:0 calc(var(--ph) * .3) 0 calc(var(--ph) * .96); border-radius:999px; color:#fff; text-decoration:none; will-change:transform; }
+  .pill img { position:absolute; left:calc(var(--ph) * .1); top:50%; width:calc(var(--ph) * .76); height:calc(var(--ph) * .76); translate:0 -50%; border-radius:50%; object-fit:cover; }
+  .pill .p { font-size:calc(var(--ph) * .26); font-weight:800; font-stretch:118%; letter-spacing:-.04em; line-height:1; white-space:nowrap; }
+  .pill .t { margin-top:6px; font-size:calc(var(--ph) * .1); font-weight:600; opacity:.85; white-space:nowrap; }
+  .pill[data-tone='0'] { background:linear-gradient(90deg,#3a36e0,#7b78ff); }
+  .pill[data-tone='1'] { background:linear-gradient(90deg,#b06cff,#7b78ff); }
+  .pill[data-tone='2'] { background:linear-gradient(90deg,#e0619a,#ff7a55); }
+  .pill[data-tone='3'] { background:linear-gradient(90deg,#ff7a55,#ffc145); color:#1a1206; }
+
+  /* 2 · trust: rating on the left, drifting rows of real quotes on the right */
+  .rate { display:flex; align-items:baseline; gap:18px; margin-top:36px; }
+  .rate .num { font-size:clamp(72px,7vw,120px); }
+  .rate span { font-size:18px; color:var(--soft); }
+  .ya { display:inline-block; margin-top:20px; font-size:17px; font-weight:700; color:var(--sky); text-decoration:none; }
+  .ya:hover { text-decoration:underline; }
+  .rows { display:grid; gap:14px; margin-right:-56px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%); mask-image:linear-gradient(90deg,transparent,#000 12%); }
+  .row { display:flex; width:max-content; gap:14px; animation:drift 60s linear infinite; }
+  .row.back { animation-direction:reverse; }
+  .row:hover { animation-play-state:paused; }
+  @keyframes drift { to { transform:translateX(-50%); } }
+  .q { width:340px; padding:22px 24px; border-radius:28px; background:var(--paper); color:#121216; }
+  .q[data-tone='1'] { background:#e9e7ff; } .q[data-tone='2'] { background:#ffe6dc; } .q[data-tone='3'] { background:#fff1cf; }
+  .q header { display:flex; align-items:center; gap:12px; }
+  .q i { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#121216; color:var(--paper); font-style:normal; font-size:14px; font-weight:700; }
+  .q b { font-size:16px; } .q em { display:block; font-style:normal; font-size:12px; letter-spacing:.1em; color:#c98a00; }
+  .q p { margin-top:12px; font-size:16px; line-height:1.4; color:#3f3f48; }
+
+  /* 3 · refusal: a light card, like a printed policy */
+  .card--paper { background:var(--paper); color:#121216; }
+  .card--paper .lbl { color:#77736a; }
+  .card--paper .sub { color:#77736a; }
+  .risks { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .risk { padding:26px 28px; border-radius:28px; background:#fff; }
+  .risk b { display:block; font-size:18px; font-weight:800; letter-spacing:-.01em; }
+  .risk p { margin-top:8px; font-size:16px; line-height:1.45; color:#3f3f48; }
+  .risk .num { display:block; margin-bottom:10px; font-size:44px; color:#121216; }
+  .risk--warn { background:#ffe6dc; }
+
+  /* 4 · all services: plain links in columns, still */
+  .card--wide { grid-template-columns:1fr; align-content:start; padding-top:96px; }
+  .groups { display:grid; grid-template-columns:repeat(4,1fr); gap:40px; margin-top:8px; }
+  .groups h3 { margin-bottom:16px; font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .groups ul { list-style:none; display:grid; gap:10px; }
+  .groups a { font-size:19px; font-weight:600; letter-spacing:-.01em; text-decoration:none; color:var(--soft); }
+  .groups a:hover { color:var(--paper); }
+  .groups a span { color:var(--sun); font-weight:700; margin-left:8px; font-size:15px; }
+
+  /* 5 · contacts */
+  .card--call { background:linear-gradient(160deg,#1b1b21 40%,#24224f); }
+  .addr { display:grid; gap:26px; }
+  .addr div { padding-top:18px; border-top:1px solid var(--line); }
+  .addr p { margin-top:10px; font-size:22px; font-weight:600; letter-spacing:-.015em; }
+  .foot { max-width:1440px; margin:0 auto; padding:24px 56px 48px; display:flex; justify-content:space-between; color:var(--mute); font-size:14px; }
+
+  @media (max-width:1100px) { .card { padding:40px; gap:32px; } .top, .card > .lbl { left:40px; right:40px; } .groups { grid-template-columns:repeat(2,1fr); } }
+  @media (prefers-reduced-motion:reduce) { .row, .live { animation:none; } }
+</style>
+</head><body>
+<main class="stack">
+
+  <section class="card" data-card>
+    <div class="top">
+      <a class="logo" href="/">Best<i>Visa</i></a>
+      <nav><a href="#services">Все услуги</a><a href="#trust">Отзывы</a><a href="#refusal">Если откажут</a><a href="#contact">Контакты</a></nav>
+    </div>
+    <div>
+      <h1>Визы и&nbsp;загран&shy;паспорта под&nbsp;ключ</h1>
+      <p class="sub">Анкета, справки, запись и&nbsp;подача. Вы&nbsp;звоните, мы&nbsp;делаем остальное.</p>
+      <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+      <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+    </div>
+    <div class="conveyor" data-conveyor>
+      <a class="pill" data-tone="0" href="/uslugi/shengenskaya-zona/"><img src="/media/cities/paris.jpg" alt=""><span class="p">от 9&nbsp;900&nbsp;₽</span><span class="t">Шенген · 4–5 недель</span></a>
+      <a class="pill" data-tone="1" href="/uslugi/viza-v-yaponiyu/"><img src="/media/cities/tokyo.jpg" alt=""><span class="p">от 5&nbsp;900&nbsp;₽</span><span class="t">Япония · 5–6 рабочих дней</span></a>
+      <a class="pill" data-tone="2" href="/uslugi/viza-v-ssha/"><img src="/media/cities/new-york.jpg" alt=""><span class="p">от 10&nbsp;900&nbsp;₽</span><span class="t">США · от&nbsp;2–4 недель</span></a>
+      <a class="pill" data-tone="3" href="/uslugi/poluchit-zagranpasport-v-moskve/"><img src="/media/cities/passport.jpg" alt=""><span class="p">от 16&nbsp;000&nbsp;₽</span><span class="t">Загранпаспорт · + госпошлина</span></a>
+    </div>
+  </section>
+
+  <section class="card" id="trust" data-card>
+    <span class="lbl">Отзывы на&nbsp;Яндекс Картах</span>
+    <div>
+      <h2>Всё ещё не&nbsp;уверены, можно&nbsp;ли нам доверять?</h2>
+      <p class="sub">Проверьте отзывы о&nbsp;нас на&nbsp;Яндекс Картах.</p>
+      <div class="rate"><span class="num">5,0</span><span>132 отзыва</span></div>
+      <a class="ya" href="https://yandex.ru/maps/org/42347843733/reviews" target="_blank" rel="noopener nofollow">Все отзывы на&nbsp;Яндекс Картах →</a>
+    </div>
+    <div class="rows" data-rows></div>
+  </section>
+
+  <section class="card card--paper" id="refusal" data-card>
+    <span class="lbl">Если откажут</span>
+    <div>
+      <h2>А&nbsp;если откажут?</h2>
+      <p class="sub">Решение принимает консульство. Говорим честно, как есть.</p>
+    </div>
+    <div class="risks">
+      <div class="risk"><b>Таиланд</b><p>У&nbsp;наших клиентов не&nbsp;было отказов. Если всё же откажут, вернём деньги полностью.</p></div>
+      <div class="risk"><span class="num">98%</span><b>Япония</b><p>Одобряют более 98% заявлений наших клиентов.</p></div>
+      <div class="risk risk--warn"><b>Шенген, США, Великобритания, Канада, Австралия, Новая Зеландия</b><p>Решение принимает консульство, и&nbsp;отказы бывают. Оплата наших услуг при отказе не&nbsp;возвращается. Чтобы снизить риск, проверяем документы и&nbsp;консультируем до&nbsp;подачи.</p></div>
+      <div class="risk"><b>Любая страна</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+    </div>
+  </section>
+
+  <section class="card card--wide" id="services" data-card>
+    <span class="lbl">Все услуги</span>
+    <h2>Остальные услуги</h2>
+    <div class="groups" data-groups></div>
+  </section>
+
+  <section class="card card--call" id="contact" data-card>
+    <span class="lbl">Связаться</span>
+    <div>
+      <h2>Позвоните, разберёмся сПозвоните, разберёмся за&nbsp;пару минутnbsp;вашей поездкой</h2>
+      <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+      <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+    </div>
+    <div class="addr">
+      <div><span class="lbl">Адрес</span><p>Москва, ул.&nbsp;Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</p></div>
+      <div><span class="lbl">Часы</span><p>с&nbsp;10:00 до&nbsp;18:00</p></div>
+    </div>
+  </section>
+
+</main>
+<footer class="foot"><span>© BestVisa</span><span>Макет · десктоп</span></footer>
+
+<script>
+  // reviews: short verbatim quotes from Yandex Maps (the same ones as the phone home)
+  const Q = [["Александр","Виза в Новую Зеландию одобрена! … Однозначно рекомендую Владимира и агентство!"],["Юра","Была сложная ситуация, никто не мог помочь в решении моего вопроса, а ребята взялись и сделали к тому же в кратчайшие сроки!"],["Юлия П.","Огромная благодарность Владимиру и его компании за крайне оперативное оформление загранпаспорта для ребенка…"],["Advocate Moscow","Через 11 дней у меня в руках паспорт! Быстро, четко и по делу."],["Анастасия Г.","Срочно нужен был загран. Сделали все быстро, точно в срок."],["Татьяна Калетина","Сделали все очень быстро! … через 5 раб дней паспорт на руках."],["Ирина Кремлева","Компания помогла нам сделать второй паспорт для визы в Китай. Все очень четко, быстро, удобно."],["Александр Осипов","Визу для Тайланда помогли оформить во время. Всегда на связи."],["Витас","В итоге и новый загранпаспорт оформил быстро, и Шенген сделали, хотя у меня был не простой случай."],["Анна Осипова","Уже не первый год пользуюсь услугами Бествиза. Паспорт сделали быстро, без задержек , все четко."],["Дмитрий Слободянюк","Очень оперативно и по делу оказали консультацию и помогли с оформлением документов."],["Сергей Петрович","Справились с задачей на 5+. … Паспорт получил в оговорённые сроки."]];
+  const ini = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const quote = ([a, t], k) => `<figure class="q" data-tone="${k % 4}"><header><i>${ini(a)}</i><div><b>${a}</b><em>★★★★★</em></div></header><p>${t}</p></figure>`;
+  document.querySelector('[data-rows]').innerHTML = [0, 1, 2].map((r) => {
+    const part = Q.slice(r * 4, r * 4 + 4).map((q, j) => quote(q, r + j)).join('');
+    return `<div class="row${r === 1 ? ' back' : ''}" style="animation-duration:${50 + r * 12}s">${part}${part}</div>`;
+  }).join('');
+
+  // all services, every link a page of this site
+  const G = [
+    ['Шенген', [['Франция','viza-vo-francziyu','от 9 900 ₽'],['Испания','viza-v-ispaniyu'],['Италия','viza-v-italiyu'],['Германия','viza-v-germaniyu'],['Греция','viza-v-greciyu'],['Португалия','viza-v-portugaliyu'],['Швейцария','viza-v-shveytsariyu'],['Нидерланды','viza-v-niderlandy'],['Все страны Шенгена','shengenskaya-zona']]],
+    ['Другие страны', [['Великобритания','viza-v-britaniyu'],['Канада','viza-v-kanadu'],['Австралия','viza-v-avstraliyu'],['Китай','viza-v-kitay'],['Южная Корея','viza-v-yuzhnuyu-koreyu'],['Индия','viza-v-indiyu'],['Таиланд','viza-v-tailand'],['Япония','viza-v-yaponiyu','от 5 900 ₽'],['США','viza-v-ssha','от 10 900 ₽']]],
+    ['Загранпаспорт', [['Срочный загранпаспорт','ekspress-zagranpasport'],['Новый, на 10 лет','zagranpasport-10-lev-novogo-obrazca'],['Старый, на 5 лет','zagran-starogo-obrazca-5-let']]],
+    ['Ещё', [['Приглашения в РФ','priglasheniya-v-rf'],['Страхование','strakhovanie'],['ВНЖ в Европе','vnzh-v-evrope'],['Туры за рубеж','tury-za-rubezh'],['Карты иностранных банков','karty-inostrannykh-bankov']]],
+  ];
+  document.querySelector('[data-groups]').innerHTML = G.map(([t, ls]) => `<div><h3>${t}</h3><ul>${ls.map(([n, s, p]) => `<li><a href="/uslugi/${s}/">${n}${p ? `<span>${p}</span>` : ''}</a></li>`).join('')}</ul></div>`).join('');
+
+  // services conveyor (stryds card_01): pills ride up all the time, grow to full size in the middle and shrink again;
+  // the mouse over the column stops it so a pill is easy to click
+  (() => {
+    const box = document.querySelector('[data-conveyor]');
+    for (const p of [...box.children]) { const c = p.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; box.append(c); }
+    const pills = [...box.children];
+    let H = 0, shift = 0, prev = performance.now(), held = false;
+    const size = () => { const w = Math.min(box.clientWidth, 460); H = w / 2.42; box.style.setProperty('--pw', w + 'px'); box.style.setProperty('--ph', H + 'px'); };
+    const ease = (x) => x * x * (3 - 2 * x);
+    const draw = (now) => {
+      const dt = Math.min(64, now - prev); prev = now;
+      if (!held && !matchMedia('(prefers-reduced-motion: reduce)').matches) shift += dt / 1000 * H * 0.6;
+      const gap = H * 1.08, loop = gap * pills.length;
+      pills.forEach((p, i) => {
+        let y = ((i * gap - shift) % loop + loop) % loop - loop / 2;
+        const k = 1 - ease(Math.min(1, Math.abs(y) / (H * 3.2)));
+        const s = 0.5 + 0.5 * k;
+        p.style.transform = `translate(-50%, -50%) translateY(${y}px) scale(${s})`;
+        p.style.zIndex = Math.round(k * 10);
+      });
+      requestAnimationFrame(draw);
+    };
+    box.addEventListener('mouseenter', () => (held = true));
+    box.addEventListener('mouseleave', () => (held = false));
+    addEventListener('resize', size);
+    size(); requestAnimationFrame(draw);
+  })();
+
+  // stacked cards: each sticks near the top, the next slides over it, the one underneath shrinks and dims
+  (() => {
+    const cards = [...document.querySelectorAll('[data-card]')];
+    const place = () => cards.forEach((c, i) => (c.style.top = Math.min(16 + i * 10, innerHeight - c.offsetHeight - 16) + 'px'));
+    const draw = () => cards.forEach((c, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const t = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - c.getBoundingClientRect().top) / innerHeight));
+      c.style.transform = t ? `scale(${1 - 0.05 * t})` : '';
+      c.style.filter = t ? `brightness(${1 - 0.5 * t})` : '';
+    });
+    let busy = false;
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(() => { busy = false; draw(); }); } }, { passive: true });
+    addEventListener('resize', () => { place(); draw(); });
+    addEventListener('load', () => { place(); draw(); });
+    place(); draw();
+  })();
+</script>
+</body></html>

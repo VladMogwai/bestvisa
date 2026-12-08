@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Виза в Италию · макет «барабаны цифр»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The service page (Italy visa) with the Möbius «scroll animation» reference
+   (awwwards.com/inspiration/scroll-animation-mobius-design-studio), without scroll: the page scrolls normally.
+   Huge figures of the service (price, term, approvals, clients) are filled with a photo; switching a figure rolls each
+   digit like an odometer reel, digit after digit, and the photo inside changes. Trigger: one roll on arrival, then
+   hover (desktop) or tap (phone) on a figure's row. Drawn on a 2D canvas only while the reels move: at rest nothing. */
+:root{--bg:#282c34;--bg2:#21252b;--line:#3e4451;--fg:#abb2bf;--fg2:#d7dae0;--com:#5c6370;
+  --red:#e06c75;--ora:#d19a66;--yel:#e5c07b;--grn:#98c379;--cya:#56b6c2;--blu:#61afef;--pur:#c678dd;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#1b1e23;color:var(--fg);font-family:'Roboto Flex',system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:14px}
+.panel{border-radius:20px;background:var(--bg2);border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.lbl{font:600 12px var(--mono);color:var(--pur)}.lbl::before{content:'// ';color:var(--com)}
+/* top bar */
+.bar{display:flex;align-items:center;gap:18px;padding:12px 18px;margin-bottom:14px}
+.logo{font-weight:800;font-stretch:125%;font-size:20px;color:var(--fg2);text-decoration:none}.logo i{font-style:normal;color:var(--pur)}
+.crumbs{flex:1;min-width:0;font:13px var(--mono);color:var(--com);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs a{color:var(--blu);text-decoration:none}
+.rate{font:600 12.5px var(--mono);color:var(--com);white-space:nowrap}.rate b{color:var(--ora);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:48px;padding:0 18px;border-radius:12px;border:0;font:600 15.5px 'Roboto Flex',sans-serif;cursor:pointer;text-decoration:none}
+.btn--call{background:var(--grn);color:#1d2026}.btn--ghost{background:var(--bg);color:var(--blu);border:1px solid var(--line)}
+.bar .btn{height:40px;font-size:14px}
+/* hero: the column on the left, the figures on the right */
+.hero{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px;min-height:calc(100vh - 96px)}
+.col{display:flex;flex-direction:column;padding:22px}
+.flag{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:-1px;margin-right:8px;
+  background:linear-gradient(90deg,#009246 0 33.3%,#fff 0 66.6%,#ce2b37 0)}
+h1{margin:14px 0 6px;font-size:40px;line-height:1.02;font-weight:800;font-stretch:125%;letter-spacing:-.02em;color:var(--fg2)}
+.lead{margin:0 0 18px;font-size:15px;line-height:1.5;color:#7f8796}
+/* the figures' rows: hover or tap one, the big figure rolls to it */
+.figs{display:grid;gap:4px;margin:0 -8px}
+.figs button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 10px;border:0;border-radius:12px;background:none;
+  text-align:left;color:var(--fg);cursor:pointer;transition:background .15s}
+.figs button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.figs b{display:block;font:600 16.5px 'Roboto Flex',sans-serif;color:var(--fg2)}
+.figs small{display:block;margin-top:2px;font:12.5px var(--mono);color:var(--com)}
+.figs em{font:600 15px var(--mono);font-style:normal;color:var(--c);white-space:nowrap}
+.figs button:hover{background:rgba(97,175,239,.08)}
+.figs button.on{background:color-mix(in srgb,var(--c) 14%,var(--bg2))}
+.figs button:focus-visible{outline:2px solid var(--blu);outline-offset:-2px}
+.acts{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts .btn--call{grid-column:1/-1}
+.msg{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+  color:var(--fg2);font:600 13px 'Roboto Flex',sans-serif;text-decoration:none;transition:border-color .15s,background .15s}
+.msg svg{width:18px;height:18px;flex:none;color:var(--c)}
+.msg:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+/* the stage */
+.stage{position:relative;overflow:hidden;min-height:420px;background:#1d2026}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:28px;bottom:24px;right:28px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;pointer-events:none}
+.cap__t{overflow:hidden;height:62px}
+.cap__in{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.cap__in div{height:62px}
+.cap__in b{display:block;font:800 24px/1.15 Manrope;font-stretch:115%;color:var(--fg2)}
+.cap__in span{display:block;margin-top:4px;font:13px var(--mono);color:var(--c)}
+.cap__n{font:600 13px var(--mono);color:var(--com);white-space:nowrap}.cap__n b{color:var(--fg2);font-weight:600}
+.feats{position:absolute;left:28px;top:24px;right:28px;display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0;padding:0}
+.feats li{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:99px;background:rgba(40,44,52,.85);border:1px solid var(--line);font-size:13px;color:var(--fg2)}
+.feats li::before{content:'✓';display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(152,195,121,.16);color:var(--grn);font:700 11px 'Roboto Flex',sans-serif}
+/* the rest of the page, plain sections */
+section{margin-top:14px;padding:28px}
+h2{margin:8px 0 18px;font:800 30px/1.1 Manrope;font-stretch:115%;letter-spacing:-.01em;color:var(--fg2)}
+.tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tariff{display:flex;flex-direction:column;padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.tariff h3{margin:0 0 4px;font:700 18px 'Roboto Flex',sans-serif;color:var(--fg2)}
+.tariff .sum{font:600 30px var(--mono);color:var(--ora);letter-spacing:-.02em;margin:6px 0 14px}
+.tariff ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.4}
+.tariff li{position:relative;padding-left:20px}.tariff li::before{content:'›';position:absolute;left:4px;color:var(--grn);font-weight:700}
+.tariff .btn{margin-top:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:s}
+.steps li{position:relative;padding:20px 20px 20px 64px;border-radius:16px;background:var(--bg);border:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blu);color:#1d2026;font:700 13px var(--mono)}
+.steps b{display:block;margin-bottom:4px;font-size:16.5px;color:var(--fg2)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.cmp h3{margin:0 0 12px;font:700 17px 'Roboto Flex',sans-serif;color:var(--fg2)}
+.cmp ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px;line-height:1.45}
+.cmp li{position:relative;padding-left:26px}
+.cmp li::before{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px 'Roboto Flex',sans-serif}
+.cmp .no li::before{content:'×';background:rgba(224,108,117,.16);color:var(--red)}.cmp .yes li::before{content:'✓';background:rgba(152,195,121,.16);color:var(--grn)}
+.cmp .yes{border-color:color-mix(in srgb,var(--grn) 40%,var(--line))}
+.cases{display:flex;flex-wrap:wrap;gap:8px}
+.cases a{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--fg2);text-decoration:none;font-size:15px}
+.cases a:hover{border-color:var(--yel)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot p{margin:0;font-size:15px;line-height:1.5;max-width:640px}
+.foot .btns{display:flex;gap:8px}
+@media (max-width:1100px){.hero{grid-template-columns:340px minmax(0,1fr)}h1{font-size:34px}}
+/* phone */
+@media (max-width:860px){
+  .wrap{padding:10px}
+  .bar{padding:10px 14px;margin-bottom:10px;gap:12px}.crumbs,.rate{display:none}.bar .btn{margin-left:auto}
+  .hero{display:flex;flex-direction:column;min-height:0;gap:10px}
+  .col{display:contents}
+  .col>.lbl,.col>h1,.col>.lead{margin-left:6px;margin-right:6px}
+  h1{font-size:30px;margin:6px 0 4px}.lead{margin-bottom:6px}
+  .stage{order:1;min-height:0;height:min(74vw,360px)}
+  .feats{display:none}
+  .cap{left:16px;right:16px;bottom:14px}.cap__n{display:none}
+  .cap__t,.cap__in div{height:54px}.cap__in b{font-size:19px}.cap__in span{font-size:12px}
+  .figs{order:2;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+  .figs button{grid-template-columns:10px minmax(0,1fr);gap:8px;padding:10px 10px;background:var(--bg2);border:1px solid var(--line)}
+  .figs button::before{width:8px;height:8px}
+  .figs em{grid-column:2;font-size:13px}.figs small{display:none}.figs b{font-size:14px}
+  .acts{order:3;padding-top:4px;grid-template-columns:minmax(0,1fr) repeat(3,48px)}.acts .btn--call{grid-column:auto}.acts .hrs{display:none}.msg span{display:none}.msg{height:48px}
+  section{padding:20px 16px;margin-top:10px}h2{font-size:24px}
+  .tariffs,.steps,.cmp{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.cap__in{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar panel">
+    <a class="logo" href="#">Best<i>Visa</i></a>
+    <nav class="crumbs"><a href="#">Оформление виз</a> / <a href="#">Шенгенская зона</a> / Виза в Италию</nav>
+    <div class="rate">Яндекс <b>5,0</b> · 132 отзыва</div>
+    <a class="btn btn--call" href="#">Позвонить</a>
+  </header>
+
+  <div class="hero">
+    <aside class="col panel">
+      <span class="lbl"><span class="flag"></span>шенген · категория C</span>
+      <h1>Виза в Италию</h1>
+      <p class="lead">Полное сопровождение: соберём документы, заполним анкету, запишем на подачу без очередей и проведём до визы.</p>
+      <div class="figs" id="figs" role="tablist" aria-label="Цифры услуги"></div>
+      <div class="acts"><a class="btn btn--call" href="#">Позвонить<span class="hrs">&nbsp;· 10:00–18:00</span></a>
+        <a class="msg" href="https://t.me/bestvisasbot" target="_blank" rel="noopener" style="--c:var(--blu)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.230.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.015 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.14.121.099.155.232.171.326.016.094.037.308.021.475z"/></svg><span>Телеграм</span></a>
+        <a class="msg" href="https://wa.me/79060122950" target="_blank" rel="noopener" style="--c:var(--grn)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>Ватсап</span></a>
+        <a class="msg" href="https://max.ru/id741514422991_bot" target="_blank" rel="noopener" style="--c:var(--pur)"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24zM7 16V8h2l3 4.5L15 8h2v8h-2v-5.5l-2 3h-2l-2-3V16H7z"/></svg><span>Макс</span></a></div>
+    </aside>
+    <div class="stage panel" id="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <ul class="feats"><li>Официально через визовый центр</li><li>Запись без очередей</li><li>Можно без личного присутствия</li><li>Работаем по договору</li></ul>
+      <div class="cap"><div class="cap__t"><div class="cap__in" id="capIn"></div></div><div class="cap__n" id="capN"></div></div>
+    </div>
+  </div>
+
+  <section class="panel" id="price">
+    <span class="lbl">стоимость</span><h2>Три тарифа, цена в договоре</h2>
+    <div class="tariffs">
+      <div class="tariff"><h3>Подготовка документов</h3><div class="sum">9 900 ₽</div>
+        <ul><li>Консультации на всех этапах</li><li>Помощь в сборе документов</li><li>Заполнение анкет и формуляров</li><li>Бронь отеля и авиабилетов</li><li>Страховой полис</li><li>Проверка финансовых документов</li><li>Запись на подачу</li><li>Сборы оплачиваются дополнительно</li></ul>
+        <a class="btn btn--ghost" href="#">Выбрать</a></div>
+      <div class="tariff"><h3>Без присутствия (VMS)</h3><div class="sum">30 000 ₽</div>
+        <ul><li>Всё из подготовки документов</li><li>Подаём документы мы, вы только сдаёте отпечатки (если не сдавали)</li><li>Оплачиваем все сборы</li><li>Отслеживаем готовность</li><li>Получаем паспорт с визой и сообщаем вам</li></ul>
+        <a class="btn btn--ghost" href="#">Выбрать</a></div>
+      <div class="tariff"><h3>Без присутствия (Almaviva)</h3><div class="sum">43 000 ₽</div>
+        <ul><li>Всё из подготовки документов</li><li>Подаём документы мы, вы только сдаёте отпечатки (если не сдавали)</li><li>Оплачиваем все сборы</li><li>Отслеживаем готовность</li><li>Получаем паспорт с визой и сообщаем вам</li></ul>
+        <a class="btn btn--ghost" href="#">Выбрать</a></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="lbl">как это работает</span><h2>3 простых шага к визе в Италию</h2>
+    <ol class="steps">
+      <li><b>Консультация</b>В офисе или онлайн: подберём тип визы, расскажем про документы и сроки.</li>
+      <li><b>Документы и подача</b>Собираем комплект, заполняем анкету и подаём в визовый центр.</li>
+      <li><b>Получение визы</b>Следим за готовностью; паспорт с визой — в офисе или курьером.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <span class="lbl">самостоятельно или с нами</span><h2>Что получаете, обратившись в BestVisa</h2>
+    <div class="cmp">
+      <div class="no"><h3>Самостоятельно</h3><ul><li>Отказы из-за неправильного комплекта документов</li><li>Нет мест на подачу в визовом центре Италии</li><li>Анкету заполнять самому на иностранном языке</li><li>Фиктивные брони — риск отказа при проверке</li></ul></div>
+      <div class="yes"><h3>Через BestVisa</h3><ul><li>Знаем все нюансы визы в Италию</li><li>Собираем весь комплект под ключ</li><li>Всегда есть места на подачу в ближайшие дни</li><li>Фиксированные сроки в договоре</li></ul></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="lbl">сложные случаи</span><h2>Поможем, даже если</h2>
+    <div class="cases"><a href="#">Был отказ</a><a href="#">Виза нужна срочно</a><a href="#">Нет записи в визовом центре</a></div>
+  </section>
+
+  <section class="panel foot">
+    <p>Позвоните или напишите — менеджер скажет, какие документы нужны именно вам, и запишет на подачу.</p>
+    <div class="btns"><a class="btn btn--call" href="#">Позвонить</a><a class="btn btn--ghost" href="#">Написать</a></div>
+  </section>
+</div>
+
+<script>
+// The figures of the service (src/data/pages/uslugi__viza-v-italiyu.json and src/data/bestvisa/prices.js)
+const IMG = (n) => `/shared/assets/images/${n}`;
+const FIGS = [
+  { v: '9 900', t: 'от 9 900 ₽', name: 'Цена', sub: 'подготовка документов', cap: 'Документы под ключ', note: 'сборы оплачиваются отдельно', c: '--ora', img: IMG('italy-country.webp') },
+  { v: '4–5', t: '4–5 недель', name: 'Срок', sub: 'от записи до визы', cap: 'Недель до визы', note: 'фиксируем в договоре', c: '--cya', img: IMG('italy.webp') },
+  { v: '98%', t: '98%', name: 'Одобрения', sub: 'заявлений одобрено', cap: 'Заявлений одобряют', note: 'гарантия результата по договору', c: '--grn', img: IMG('passport-hand.webp') },
+  { v: '21 623', t: '21 623', name: 'Клиента', sub: 'с 2013 года', cap: 'Клиента с 2013 года', note: 'наш офис в Москве на Тверской', c: '--pur', img: IMG('bestvisa-building.webp') },
+];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = 1.05, STAG = 0.09;                    // one reel's roll, the delay between neighbouring reels (s)
+const out = (k) => 1 - Math.pow(1 - k, 3);
+const isD = (ch) => ch >= '0' && ch <= '9';
+
+// ---- the rows and the caption ----
+const figsEl = document.getElementById('figs'), capIn = document.getElementById('capIn'), capN = document.getElementById('capN');
+figsEl.innerHTML = FIGS.map((f, i) => `<button role="tab" style="--c:var(${f.c})" data-i="${i}"><span><b>${f.name}</b><small>${f.sub}</small></span><em>${f.t}</em></button>`).join('');
+capIn.innerHTML = FIGS.map((f) => `<div style="--c:var(${f.c})"><b>${f.cap}</b><span>${f.note}</span></div>`).join('');
+
+// ---- the canvas ----
+const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+const imgs = FIGS.map((f) => { const im = new Image(); im.decoding = 'async'; im.src = f.img; return im; });
+let W = 0, H = 0, dpr = 1, size = 100, base = 0, capH = 70, pitch = 90;
+let cur = -1, from = null, to = null, t0 = 0, raf = 0, frames = 0;
+
+const TRACK = -0.035;                            // tracking of the big figures, in em
+function fontAt(px) { return `800 ${px}px 'Roboto Flex', system-ui, sans-serif`; }
+function layout() {
+  const r = stage.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  // one size for every figure (as in the reference: the figures don't jump in size), the widest one fits the stage
+  g.font = fontAt(100); const wide = Math.max(...FIGS.map((f) => g.measureText(f.v).width + TRACK * 100 * (f.v.length - 1)));
+  const phone = innerWidth <= 860;
+  size = Math.min((W * (phone ? 0.94 : 0.9)) / wide * 100, H * (phone ? 0.6 : 0.72));
+  g.font = fontAt(size); const m = g.measureText('0'); capH = m.actualBoundingBoxAscent; pitch = capH * 1.18;
+  base = phone ? H * 0.4 + capH * 0.5 : H * 0.53 + capH * 0.5;
+}
+// slots of a figure: each character with its x (left aligned at the same margin for all figures)
+function slots(str) {
+  g.font = fontAt(size); const out = [], tr = TRACK * size; let x = (W - g.measureText(str).width - tr * (str.length - 1)) / 2;
+  for (const ch of str) { const w = g.measureText(ch).width; out.push({ ch, x, w }); x += w + tr; }
+  return out;
+}
+// a reel for one slot: the characters it passes through, from the old one to the new one
+function reel(a, b) {
+  if (a === b) return [a];
+  if (isD(a) && isD(b)) { const s = [a]; let d = +a; do { d = (d + 1) % 10; s.push(String(d)); } while (String(d) !== b); return s; }
+  return [a || '', b || ''];
+}
+function cover(im, alpha, zoom) {
+  if (!im.complete || !im.naturalWidth) return;
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zoom, w = im.naturalWidth * s, h = im.naturalHeight * s;
+  g.globalAlpha = alpha; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); g.globalAlpha = 1;
+}
+function draw(time) {
+  frames++;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+  g.font = fontAt(size); g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+  const A = from.sl, B = to.sl, n = Math.max(A.length, B.length), top = base - capH - capH * 0.06, bot = base + capH * 0.06;
+  let moving = false;
+  for (let i = 0; i < n; i++) {
+    // reels start from the left, one after another
+    const k = Math.min(1, Math.max(0, (time - t0 - i * STAG) / DUR)), e = still ? 1 : out(k);
+    if (k < 1) moving = true;
+    const a = A[i], b = B[i], seq = reel(a ? a.ch : '', b ? b.ch : '');
+    const x = a && b ? a.x + (b.x - a.x) * e : (b || a).x, w = Math.max(a ? a.w : 0, b ? b.w : 0);
+    const p = e * (seq.length - 1);
+    g.save(); g.beginPath(); g.rect(x - 2, top, w + 4, bot - top); g.clip();
+    const j0 = Math.floor(p);
+    for (let j = j0; j <= j0 + 1 && j < seq.length; j++) if (seq[j]) g.fillText(seq[j], x, base + (j - p) * pitch);
+    g.restore();
+  }
+  // the photo inside the figures: the old one, the new one fading in over it, a slight zoom settling
+  const k = Math.min(1, Math.max(0, (time - t0) / (DUR + STAG * (n - 1)))), e = still ? 1 : out(k);
+  g.globalCompositeOperation = 'source-in'; cover(imgs[from.i], 1, 1.06 - 0.06 * e);
+  g.globalCompositeOperation = 'source-atop'; cover(imgs[to.i], e, 1.06 - 0.06 * e);
+  g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, 0, W, H);   // a slight lift, so dark parts of a photo still read on the dark stage
+  g.globalCompositeOperation = 'source-over';
+  return moving;
+}
+function tick() { const going = draw(performance.now() / 1000); raf = going ? requestAnimationFrame(tick) : 0; }
+let ready = false, pending = 0;                  // a row picked before the font and the photo are in: start with it
+function go(i, entry) {
+  if (!ready) { pending = i; return; }
+  if (i === cur && !entry) return;
+  const prev = cur; cur = i;
+  [...figsEl.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+  capIn.style.transform = `translateY(${-i * 100 / FIGS.length}%)`;
+  capN.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> / ${String(FIGS.length).padStart(2, '0')}`;
+  // on arrival the reels roll up from zeros; later from the figure that stands now
+  from = entry ? { i, sl: slots(FIGS[i].v.replace(/\d/g, '0')) } : { i: prev, sl: slots(FIGS[prev].v) };
+  to = { i, sl: slots(FIGS[i].v) }; t0 = performance.now() / 1000;
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+// hover picks a row after a short pause (so a pointer crossing the rows doesn't start every roll); a tap/click at once
+let hov = 0;
+figsEl.addEventListener('pointerover', (e) => { const b = e.target.closest('button'); if (!b || e.pointerType !== 'mouse') return;
+  clearTimeout(hov); hov = setTimeout(() => go(+b.dataset.i), 110); });
+figsEl.addEventListener('pointerleave', () => clearTimeout(hov));
+figsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { clearTimeout(hov); go(+b.dataset.i); } });
+figsEl.addEventListener('focusin', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+// a resize redraws once, at rest
+let rz = 0;
+new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { if (cur < 0) return; layout(); from = { i: cur, sl: slots(FIGS[cur].v) }; to = from; t0 = 0; if (!raf) draw(1e9); }, 120); }).observe(stage);
+// start when the font and the first photo are there
+Promise.all([document.fonts.load(fontAt(100), '0123456789%–'), new Promise((r) => { if (imgs[0].complete) r(); else { imgs[0].onload = imgs[0].onerror = r; } })]).then(() => { ready = true; layout(); go(pending, true); });
+imgs.forEach((im) => im.addEventListener('load', () => { if (!raf && cur >= 0) draw(1e9); }, { once: true }));
+window.__mobius = { get frames() { return frames; }, get running() { return !!raf; } };
+</script>
+</body>
+</html>

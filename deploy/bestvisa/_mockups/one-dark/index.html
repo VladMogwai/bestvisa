@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atom One Dark · дашборд · макет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The site as a dashboard in the Atom One Dark palette (the editor theme): background #282c34, darker #21252b, lines
+   #3e4451, text #abb2bf, bright text #d7dae0, comments #5c6370; accents from its syntax colours: red #e06c75,
+   orange #d19a66, yellow #e5c07b, green #98c379, cyan #56b6c2, blue #61afef, purple #c678dd.
+   Layout like an editor: the sidebar is the site's map (a file tree of services), the top bar holds tabs of the open
+   page, search and the call; the page is a grid of widgets. Roles: green = call / main action, orange = prices and
+   numbers, blue = links, purple = labels, comment grey = notes. Labels and numbers in JetBrains Mono.
+   The sky (drift) shows in the gaps, recoloured into the theme's accents and kept dark. Facts and prices: site data. */
+:root{--bg:#282c34;--bg2:#21252b;--bg3:#2c313a;--line:#3e4451;--fg:#abb2bf;--fg2:#d7dae0;--com:#5c6370;
+  --red:#e06c75;--ora:#d19a66;--yel:#e5c07b;--grn:#98c379;--cya:#56b6c2;--blu:#61afef;--pur:#c678dd;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--side:260px}
+*{box-sizing:border-box}
+html{background:var(--bg2);color:var(--fg);font-family:'Roboto Flex',system-ui,sans-serif}
+body{margin:0}
+a{color:var(--blu);text-decoration:none}
+button{font:inherit}
+
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;background:#1d2026}
+.blob{position:absolute;width:120vmax;height:120vmax;translate:-50% -50%;border-radius:50%;will-change:transform;opacity:.5}
+.bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(15,17,21,.45) 2px 4px)}
+.grain{position:absolute;inset:0;opacity:.5}
+@keyframes d0{50%{transform:translate(14vw,9vh) scale(1.08)}}@keyframes d1{50%{transform:translate(-12vw,12vh) scale(.94)}}
+@keyframes d2{50%{transform:translate(10vw,-10vh) scale(1.1)}}@keyframes d3{50%{transform:translate(-9vw,-12vh) scale(.92)}}
+.blob:nth-child(1){animation:d0 26s steps(520) infinite}.blob:nth-child(2){animation:d1 31s steps(620) infinite}
+.blob:nth-child(3){animation:d2 23s steps(460) infinite}.blob:nth-child(4){animation:d3 29s steps(580) infinite}
+
+/* frame */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:10px;padding:10px;min-height:100vh}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px}
+
+/* sidebar: the site map as a file tree */
+.side{position:sticky;top:10px;height:calc(100vh - 20px);display:flex;flex-direction:column;padding:16px 12px;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;font-weight:800;font-stretch:125%;font-size:19px;color:var(--fg2)}
+.logo i{font-style:normal;color:var(--pur)}
+.logo .mk{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--blu) 0 25%,var(--pur) 0 50%,var(--grn) 0 75%,var(--ora) 0)}
+.search{display:flex;justify-content:space-between;align-items:center;height:38px;padding:0 10px;margin:0 0 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font:13px var(--mono);color:var(--com)}
+.search kbd{font:11px var(--mono);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+.tree{font:13.5px var(--mono);flex:1}
+.grp{margin-bottom:6px}
+.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;color:var(--fg2)}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:'▸';color:var(--com);transition:rotate .2s}
+.grp[open]>summary::before{rotate:90deg}
+.grp>summary:hover,.item:hover{background:var(--bg3)}
+.item{display:flex;justify-content:space-between;gap:8px;padding:5px 8px 5px 28px;border-radius:8px;color:var(--fg)}
+.item small{color:var(--ora);font-size:12px}
+.item.on{background:rgba(97,175,239,.12);color:var(--fg2);box-shadow:inset 2px 0 0 var(--blu)}
+.side .foot{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.status{display:flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--com)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 4px rgba(152,195,121,.15)}
+
+/* top bar: tabs like an editor, the call */
+.main{display:grid;gap:10px;align-content:start}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px}
+.tabs{display:flex;gap:2px;flex:1;overflow:auto;font:13px var(--mono)}
+.tab{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;color:var(--com);white-space:nowrap}
+.tab.on{background:var(--bg2);color:var(--fg2)}
+.tab .dot{width:7px;height:7px;border-radius:50%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:11px;border:0;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn--call{background:var(--grn);color:#1d2026}.btn--ghost{background:transparent;color:var(--fg2);border:1px solid var(--line)}
+
+/* widgets */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.w{padding:clamp(18px,2.2vw,26px);min-width:0}
+.w-8{grid-column:span 8}.w-4{grid-column:span 4}.w-6{grid-column:span 6}.w-12{grid-column:span 12}.w-3{grid-column:span 3}
+.wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.lbl{font:600 12px var(--mono);color:var(--pur)}.lbl::before{content:'// ';color:var(--com)}
+.wh a{font:12px var(--mono)}
+h1{margin:6px 0 12px;font-size:clamp(36px,4.6vw,64px);line-height:.98;font-weight:800;font-stretch:125%;letter-spacing:-.035em;color:var(--fg2)}
+h2{margin:0;font-size:22px;font-weight:700;color:var(--fg2)}
+.lead{font-size:17px;line-height:1.55;margin:0 0 20px;max-width:560px}
+.crumbs{font:12.5px var(--mono);color:var(--com)}.crumbs span{color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font:600 13px var(--mono);padding:7px 11px;border-radius:9px;background:var(--bg2);border:1px solid var(--line)}
+.chip b{color:var(--ora);font-weight:600}.chip i{font-style:normal;color:var(--cya)}
+.kpi{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.kpi b{font:600 clamp(28px,3vw,40px)/1 var(--mono);color:var(--ora)}
+.kpi span{font-size:14px}
+.kpi small{font:12px var(--mono);color:var(--com)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px}.spark i{flex:1;border-radius:2px;background:var(--blu);opacity:.75}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.row b{font:600 15px var(--mono);color:var(--ora)}.row small{font:12px var(--mono);color:var(--com)}
+.row.best{margin:0 -12px;padding:13px 12px;border-radius:12px;border:1px solid rgba(152,195,121,.45);background:rgba(152,195,121,.06)}
+.tag{font:600 11px var(--mono);padding:2px 7px;border-radius:6px;background:rgba(152,195,121,.15);color:var(--grn);margin-left:6px}
+.pipe{display:grid;gap:12px}
+.pst{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;font-size:15px}
+.pst .c{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--mono);border:1px solid var(--line);color:var(--com)}
+.pst.done .c{background:var(--grn);border-color:var(--grn);color:#1d2026}
+.pst.now .c{border-color:var(--yel);color:var(--yel);box-shadow:0 0 0 4px rgba(229,192,123,.12)}
+.pst small{font:12px var(--mono);color:var(--com)}
+.bar{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--grn),var(--yel))}
+.log{font:12.5px/1.9 var(--mono);color:var(--fg)}
+.log .t{color:var(--com)}.log .ok{color:var(--grn)}.log .w{color:var(--yel)}.log .e{color:var(--red)}
+.rules{display:grid;gap:8px;font-size:14px;line-height:1.5}
+.rule{padding:12px 14px;border-radius:12px;background:var(--bg2);border-left:3px solid var(--line)}
+.rule b{font:600 12px var(--mono);display:block;margin-bottom:2px}
+.rule.ok{border-color:var(--grn)}.rule.ok b{color:var(--grn)}
+.rule.mid{border-color:var(--yel)}.rule.mid b{color:var(--yel)}
+.rule.no{border-color:var(--red)}.rule.no b{color:var(--red)}
+.rev{padding:14px;border-radius:12px;background:var(--bg2);font-size:14px;line-height:1.55}
+.rev small{display:block;margin-top:8px;font:12px var(--mono);color:var(--com)}
+.stars{color:var(--yel);font-size:13px;letter-spacing:2px}
+.form{position:relative;display:grid;gap:10px;padding:20px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.field{height:48px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--fg2);padding:0 14px;font:14px var(--mono)}
+.field::placeholder{color:var(--com)}.field:focus{outline:none;border-color:var(--blu)}
+.note{font:12px var(--mono);color:var(--com);margin:2px 0 0}
+.beam{position:absolute;inset:-7px;padding:7px;border-radius:21px;pointer-events:none;overflow:hidden;
+  -webkit-mask:radial-gradient(circle,#000 1.2px,transparent 1.55px) 0 0/3.5px 3.5px,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:source-in,xor;
+  mask:radial-gradient(circle,#000 1.2px,transparent 1.55px) 0 0/3.5px 3.5px,linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:intersect,exclude}
+.beam>span{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;translate:-50% -50%;opacity:.9;animation:turn 4.2s linear infinite;
+  background:conic-gradient(from 0deg,transparent 0 55%,var(--blu) 64%,var(--cya) 71%,var(--pur) 79%,var(--red) 87%,var(--ora) 94%,transparent 100%)}
+.form:focus-within .beam>span{opacity:1;animation-duration:1.9s}
+@keyframes turn{to{transform:rotate(1turn)}}
+
+/* phones: the sidebar becomes a drawer behind «Меню», widgets stack, the call stays at the thumb */
+.menu{display:none}
+.mcall{display:none}
+@media (max-width:1100px){.w-8,.w-4,.w-6{grid-column:span 12}.w-3{grid-column:span 6}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;padding:8px;gap:8px}
+  .side{position:fixed;z-index:20;inset:8px auto 70px 8px;width:min(300px,85vw);height:auto;translate:-110% 0;transition:translate .3s}
+  .side.open{translate:0 0}
+  .menu{display:inline-flex}
+  .topbar .btn--call{display:none}
+  .tabs .tab:not(.on){display:none}
+  .mcall{display:flex;position:fixed;z-index:15;left:8px;right:8px;bottom:8px;height:54px;font-size:16px}
+  .app{padding-bottom:72px}
+  .row{grid-template-columns:1fr auto}.row small{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.blob,.beam>span{animation:none}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"><div class="bars"></div><div class="grain" id="grain"></div></div>
+
+<div class="app">
+  <aside class="side panel" id="side">
+    <div class="logo"><span class="mk"></span><span>Best<i>Visa</i></span></div>
+    <div class="search">Страна или услуга <kbd>/</kbd></div>
+    <nav class="tree">
+      <details class="grp" open><summary>Популярное</summary>
+        <a class="item" href="#">Япония <small>5 900</small></a>
+        <a class="item" href="#">Таиланд <small>30 000</small></a>
+        <a class="item on" href="#">Франция <small>9 900</small></a>
+        <a class="item" href="#">США <small>10 900</small></a>
+        <a class="item" href="#">Испания <small>9 900</small></a>
+        <a class="item" href="#">Германия <small>9 900</small></a>
+      </details>
+      <details class="grp"><summary>Шенген</summary>
+        <a class="item" href="#">Италия <small>9 900</small></a><a class="item" href="#">Греция <small>9 900</small></a><a class="item" href="#">Венгрия <small>9 900</small></a>
+      </details>
+      <details class="grp"><summary>Другие страны</summary>
+        <a class="item" href="#">Великобритания <small>15 900</small></a><a class="item" href="#">Китай <small>9 900</small></a><a class="item" href="#">Канада <small>29 000</small></a>
+      </details>
+      <details class="grp"><summary>Загранпаспорт</summary>
+        <a class="item" href="#">Взрослый, 10 лет <small>16 000</small></a><a class="item" href="#">Детский, 10 лет <small>20 000</small></a>
+      </details>
+      <details class="grp"><summary>Другие услуги</summary>
+        <a class="item" href="#">Страхование</a><a class="item" href="#">Приглашения в РФ</a><a class="item" href="#">ВНЖ в Европе</a>
+      </details>
+    </nav>
+    <div class="foot">
+      <div class="status"><i></i>на линии · с 10:00 до 18:00 МСК</div>
+      <button class="btn btn--call">Позвонить</button>
+      <button class="btn btn--ghost">Телеграм</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar panel">
+      <button class="btn btn--ghost menu" onclick="document.getElementById('side').classList.toggle('open')">Меню</button>
+      <div class="tabs">
+        <span class="tab"><span class="dot" style="background:var(--com)"></span>Главная</span>
+        <span class="tab on"><span class="dot" style="background:var(--blu)"></span>Виза во Францию</span>
+        <span class="tab"><span class="dot" style="background:var(--com)"></span>Цены</span>
+      </div>
+      <button class="btn btn--call">+7 (495) 085-99-97</button>
+    </header>
+
+    <div class="grid">
+      <section class="panel w w-8">
+        <div class="crumbs">Главная / Шенген / <span>Франция</span></div>
+        <h1>Виза во Францию</h1>
+        <p class="lead">Анкета, документы, запись на подачу: всё сделаем за вас. Офис в Москве на Тверской.</p>
+        <div class="chips"><span class="chip">от <b>9 900 ₽</b></span><span class="chip">срок <i>4–5 недель</i></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--call">Позвонить</button><button class="btn btn--ghost">Написать в Телеграм</button></div>
+      </section>
+
+      <section class="panel w w-4 kpi">
+        <div class="wh" style="margin:0"><span class="lbl">рейтинг</span><a href="#">Яндекс ↗</a></div>
+        <b>5,0</b><span class="stars">★★★★★</span>
+        <span>132 отзыва на Яндекс Картах</span>
+        <small>данные на 20.11.2026</small>
+      </section>
+
+      <section class="panel w w-3 kpi"><span class="lbl">клиенты</span><b>21 623</b><small>с 2013 года</small></section>
+      <section class="panel w w-3 kpi"><span class="lbl">на рынке</span><b>13 лет</b><small>с 2013 года</small></section>
+      <section class="panel w w-3 kpi"><span class="lbl">япония</span><b>98%</b><small>одобрений</small></section>
+      <section class="panel w w-3 kpi"><span class="lbl">франция</span><b>4–5</b><small>недель до визы</small></section>
+
+      <section class="panel w w-8">
+        <div class="wh"><span class="lbl">цены</span><a href="#">все цены →</a></div>
+        <h2 style="margin-bottom:8px">Стоимость визы во Францию</h2>
+        <div class="row"><span>Готовим документы</span><small>вы подаёте сами</small><b>9 900 ₽</b></div>
+        <div class="row"><span>Запись на подачу</span><small>дата под ваш вылет</small><b>15 000 ₽</b></div>
+        <div class="row"><span>Личная подача</span><small>с сопровождением</small><b>24 900 ₽</b></div>
+        <div class="row best"><span>Подаём за вас<span class="tag">популярно</span></span><small>без вашего визита</small><b>55 000 ₽</b></div>
+      </section>
+
+      <section class="panel w w-4">
+        <div class="wh"><span class="lbl">как работаем</span></div>
+        <div class="pipe">
+          <div class="pst done"><span class="c">✓</span><span>Звонок и консультация</span><small>шаг 1</small></div>
+          <div class="pst done"><span class="c">✓</span><span>Документы и запись</span><small>шаг 2</small></div>
+          <div class="pst now"><span class="c">3</span><span>Рассматривают в консульстве<div class="bar"><i></i></div></span><small>шаг 3</small></div>
+          <div class="pst"><span class="c">4</span><span>Виза в паспорте</span><small>шаг 4</small></div>
+        </div>
+      </section>
+
+      <section class="panel w w-6">
+        <div class="wh"><span class="lbl">если откажут</span><a href="#">подробнее →</a></div>
+        <div class="rules">
+          <div class="rule ok"><b>Таиланд</b>Отказов не бывает: если откажут, вернём деньги полностью.</div>
+          <div class="rule mid"><b>Шенген, США, Великобритания</b>Решение за консульством, оплата не возвращается.</div>
+          <div class="rule no"><b>Наша ошибка</b>Если отказ из-за нас, вернём всё.</div>
+        </div>
+      </section>
+
+      <section class="panel w w-6">
+        <div class="wh"><span class="lbl">отзывы</span><a href="#">все 132 ↗</a></div>
+        <div class="rev">Обращались в агентство сделать срочно визы в Японию для наших клиентов. Ребята уверили, что всё успеем сделать, всё оформили, и визы благополучно вышли в срок.<small><span class="stars">★★★★★</span> Антонина М. · 21.10.2025 · Яндекс Карты</small></div>
+      </section>
+
+      <section class="panel w w-12" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
+        <div>
+          <div class="wh"><span class="lbl">заявка</span></div>
+          <h2 style="font-size:28px;line-height:1.1;margin-bottom:10px">Расскажите о поездке, остальное сделаем мы</h2>
+          <p class="lead" style="font-size:15px">Оставьте телефон: менеджер перезвонит, ответит на вопросы и назовёт точную стоимость.</p>
+        </div>
+        <form class="form" onsubmit="return false"><span class="beam" aria-hidden="true"><span></span></span>
+          <input class="field" placeholder="+7 ___ ___ __ __">
+          <input class="field" placeholder="Ваше имя">
+          <button class="btn btn--call">Отправить заявку</button>
+          <p class="note">// нажимая кнопку, вы соглашаетесь на обработку персональных данных</p>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+<button class="btn btn--call mcall">Позвонить</button>
+
+<script>
+const C=['#61afef','#c678dd','#56b6c2','#d19a66'],POS=[[8,2],[95,40],[35,105],[70,-8]],sky=document.getElementById('sky');
+C.forEach((c,j)=>{const b=document.createElement('div');b.className='blob';b.style.left=POS[j][0]+'%';b.style.top=POS[j][1]+'%';
+  b.style.background=`radial-gradient(circle,${c} 0,${c}cc 22%,${c}55 36%,${c}00 50%)`;sky.prepend(b)});
+const cv=document.createElement('canvas');cv.width=cv.height=200;const x=cv.getContext('2d'),im=x.createImageData(200,200);
+for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*40|0}
+x.putImageData(im,0,0);document.getElementById('grain').style.backgroundImage=`url(${cv.toDataURL()})`;
+</script>
+</body>
+</html>

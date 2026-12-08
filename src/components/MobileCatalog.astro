@@ -1,0 +1,225 @@
+---
+// The phone home's services screen (below the call screen), in the manner of a mobile app and in the look of the
+// sheets home's column (Atom One Dark): the categories as coloured chips in a line, the chosen category's services as
+// rows (photo or icon, name, term, price), the call and the messengers at the foot. A tap on a row opens a bottom sheet
+// with what we do for it («разобрали за вас»: price, term, an example set of documents, the steps) and «Посмотреть
+// подробнее», the only way to the service page. Every row is a plain link in the HTML (search engines, no script).
+// Data: src/data/bestvisa/prices.js (rows, the 128 px thumbs, the line icons), contacts from site.js.
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/roboto-flex';
+import { company, messengers } from '../data/site.js';
+import { FOLDERS, PHOTO, ICONS } from '../data/bestvisa/prices.js';
+import Icon from './Icon.astro';
+
+const SHORT: Record<string, string> = { 'Загранпаспорт': 'Паспорт', 'Популярное': 'Популярное', 'Шенген': 'Шенген', 'Другие страны': 'Страны', 'Другие услуги': 'Услуги' };
+const CHIP = ['#e06c75', '#61afef', '#98c379', '#c678dd', '#d19a66'];
+// an example set of papers per kind of service, as on the computer home (the sheet says the exact list depends on the case)
+const KIND_OF: Record<string, string> = { 'Япония': 'jp', 'США': 'us', 'Таиланд': 'th' };
+const GEN = ['Великобритания', 'Китай', 'Южная Корея', 'Канада', 'Индия', 'Австралия', 'Новая Зеландия', 'Сингапур', 'Тайвань'];
+const DOCS: Record<string, string[]> = {
+  sch: ['Анкета', 'Выписка из банка', 'Справка с работы', 'Бронь отеля', 'Авиабилеты', 'Страховой полис', 'Две фотографии'],
+  jp: ['Анкета', 'Две фотографии', 'Справка с работы', 'Выписка из банка', 'Авиабилеты', 'Бронь отеля'],
+  us: ['Анкета', 'Две фотографии', 'Справка с работы', 'Выписка из банка'],
+  th: ['Анкета', 'Две фотографии', 'Авиабилеты', 'Бронь отеля', 'Выписка из банка'],
+  pass: ['Анкета', 'Две фотографии'],
+  gen: ['Анкета', 'Две фотографии', 'Выписка из банка', 'Справка с работы', 'Бронь отеля'],
+  svc: ['Анкета', 'Две фотографии'],
+};
+const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+const rows = FOLDERS.map((f, fi) => f.rows.map(([name, term, price, slug, icon]: string[]) => {
+  const kind = f.name === 'Загранпаспорт' ? 'pass' : f.name === 'Другие услуги' ? 'svc' : KIND_OF[name] || (GEN.includes(name) ? 'gen' : 'sch');
+  const title = kind === 'pass' ? `Загранпаспорт, ${name.toLowerCase()} — соберём всё сами` : kind === 'svc' ? `${name} — оформим за вас` : `Виза: ${name} — бумаги соберём мы`;
+  return { fi, name, term, price, pass: kind === 'pass' ? (name.match(/\d+/) || [''])[0] : '', href: `/uslugi/${slug}/`, photo: PHOTO[name] ? `/media/thumbs/${PHOTO[name]}.jpg` : '', icon: ICONS[icon] || ICONS.globe, title, docs: DOCS[kind] };
+}));
+// a passport row: a little cover (burgundy, the gold emblem and lines), the years on a badge — as on the computer home
+const PASS_ICON = '<svg viewBox="0 0 24 31" aria-hidden="true"><rect width="24" height="31" rx="3" fill="#7a1f2b"/><rect x="1.5" y="1.5" width="21" height="28" rx="2" fill="none" stroke="#c9a45c" stroke-width=".6" opacity=".7"/><circle cx="12" cy="12.5" r="5" fill="none" stroke="#e5c07b" stroke-width="1.2"/><path d="M12 9.3l1 2.1 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" fill="#e5c07b"/><rect x="6" y="21" width="12" height="1.4" rx=".7" fill="#e5c07b" opacity=".85"/><rect x="8" y="24" width="8" height="1" rx=".5" fill="#e5c07b" opacity=".55"/></svg>';
+const sheet = rows.flat().map(({ name, term, price, href, title, docs }) => ({ name, term, price, href, title, docs }));
+const start = Math.max(0, FOLDERS.findIndex((f) => f.name === 'Популярное'));
+let n = 0;
+---
+
+<div class="mcat" data-mcat>
+  <div class="mcat__top"><span class="mcat__logo">Best<i>Visa</i></span><span class="mcat__rate">Яндекс <b>{company.rating.value}</b> · {company.rating.count} {plural(company.rating.count, ['отзыв', 'отзыва', 'отзывов'])}</span></div>
+  <h2 class="mcat__title">Визы и&nbsp;загранпаспорта под&nbsp;ключ</h2>
+  <div class="mcat__chips" role="tablist" aria-label="Услуги">
+    {FOLDERS.map((f, fi) => <button type="button" role="tab" class:list={['mcat__chip', { on: fi === start }]} aria-selected={fi === start ? 'true' : 'false'} data-f={fi} style={`--c:${CHIP[fi % CHIP.length]}`}>{SHORT[f.name] || f.name}<span>{f.rows.length}</span></button>)}
+  </div>
+  {rows.map((list, fi) => (
+    <nav class="mcat__list" data-list={fi} hidden={fi !== start} aria-label={FOLDERS[fi].name}>
+      {list.map((r) => (
+        <a class="mcat__row" href={r.href} data-n={n++}>
+          {r.pass ? <i class="mcat__pass"><Fragment set:html={PASS_ICON} /><u>{r.pass}</u></i> : r.photo ? <img src={r.photo} alt="" loading="lazy" width="44" height="44" /> : <i class="mcat__ico" set:html={`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${r.icon}</svg>`} />}
+          <span><b>{r.name}</b><small>{r.term}</small></span>
+          <em class:list={{ noprice: !r.price }}>{r.price ? r.price.replace(/^от /, '') : 'по звонку'}</em>
+        </a>
+      ))}
+      {FOLDERS[fi].more && <a class="mcat__more" href={FOLDERS[fi].more[1]}>{FOLDERS[fi].more[0]} →</a>}
+    </nav>
+  ))}
+  <div class="mcat__acts">
+    {messengers.map((m) => <a class="mcat__msg" href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name} style={`--c:${({ tg: '#61afef', wa: '#98c379', max: '#c678dd' } as Record<string, string>)[m.id] || '#61afef'}`}><Icon name={m.id} /></a>)}
+    <a class="mcat__call" href={company.phoneHref} data-goal="click_phone" aria-label="Позвонить"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg></a>
+  </div>
+  <script type="application/json" data-mcat-sheet set:html={JSON.stringify(sheet)} />
+</div>
+
+<div class="msheet" data-msheet hidden>
+  <div class="msheet__back" data-msheet-close></div>
+  <div class="msheet__card" role="dialog" aria-modal="true" aria-labelledby="msheet-t">
+    <span class="msheet__grip" aria-hidden="true"></span>
+    <button class="msheet__x" type="button" data-msheet-close aria-label="Закрыть">×</button>
+    <span class="msheet__lbl">разобрали за вас</span>
+    <h3 id="msheet-t" data-s="title"></h3>
+    <div class="msheet__price" data-s="price"></div>
+    <span class="msheet__term" data-s="term"></span>
+    <span class="msheet__lbl" data-s="n"></span>
+    <ul class="msheet__pills" data-s="docs"></ul>
+    <ol class="msheet__steps"><li>Проверим и соберём</li><li>Заполним анкету</li><li>Запишем на подачу</li><li>Проведём до результата</li></ol>
+    <div class="msheet__acts"><a class="msheet__call" href={company.phoneHref} data-goal="click_phone">Позвонить</a><a class="msheet__go" data-s="href" href="#">Посмотреть подробнее</a></div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-mcat]'), sh = document.querySelector('[data-msheet]');
+    if (!root || !sh) return;
+    document.body.append(sh); // out of the sliding cards: a transformed parent would hold a fixed sheet inside it
+    const data = JSON.parse(root.querySelector('[data-mcat-sheet]').textContent);
+    // the categories
+    root.querySelectorAll('.mcat__chip').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.mcat__chip').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      root.querySelectorAll('[data-list]').forEach((l) => { l.hidden = l.dataset.list !== b.dataset.f; });
+    }));
+    // a row opens the sheet (Cmd/Ctrl click: the page, as any link)
+    const $ = (k) => sh.querySelector(`[data-s="${k}"]`);
+    const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'документ' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'документа' : 'документов');
+    const card = sh.querySelector('.msheet__card');
+    let lit = null;
+    const open = (a) => {
+      const d = data[+a.dataset.n]; if (!d) return;
+      $('title').textContent = d.title;
+      $('price').textContent = d.price || 'цена по звонку'; $('price').classList.toggle('noprice', !d.price);
+      $('term').textContent = d.term || 'срок назовём на звонке';
+      $('n').textContent = `${d.docs.length} ${plural(d.docs.length)}, пример набора`;
+      $('docs').innerHTML = d.docs.map((x) => `<li>${x}</li>`).join('');
+      $('href').href = d.href;
+      lit?.classList.remove('on'); lit = a; a.classList.add('on');
+      sh.hidden = false; card.style.transform = ''; requestAnimationFrame(() => sh.classList.add('on'));
+      document.documentElement.style.overflow = 'hidden'; // the page under the sheet stays put
+    };
+    const close = () => { sh.classList.remove('on'); card.style.transform = ''; lit?.classList.remove('on'); lit = null; document.documentElement.style.overflow = ''; setTimeout(() => { if (!sh.classList.contains('on')) sh.hidden = true; }, 300); };
+    root.addEventListener('click', (e) => {
+      const a = e.target.closest('.mcat__row'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); open(a);
+    });
+    sh.querySelectorAll('[data-msheet-close]').forEach((x) => x.addEventListener('click', close));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sh.hidden) close(); });
+    // the page's step scroller listens on the window and takes a gesture that starts a little vertically: gestures in
+    // the sheet and on the row of categories (it scrolls sideways) stay there
+    const chips = root.querySelector('.mcat__chips');
+    ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach((t) => chips.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
+    // the sheet: the finger drags it down (it follows), let go past 90 px or with a flick and it closes, else it comes
+    // back; nothing under it scrolls. Its own content scrolls only when taller than the sheet, and the drag down
+    // starts once that content is at its top.
+    let y0 = null, t0 = 0, dy = 0, dragging = false;
+    sh.addEventListener('touchstart', (e) => { e.stopPropagation(); y0 = e.touches[0].clientY; t0 = performance.now(); dy = 0; dragging = false; }, { passive: true });
+    sh.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+      if (y0 === null) return;
+      const d = e.touches[0].clientY - y0, inCard = card.contains(e.target), scrolls = card.scrollHeight > card.clientHeight + 1;
+      if (inCard && scrolls && !dragging && (d < 0 || card.scrollTop > 0)) return; // the content scrolls itself
+      e.preventDefault();
+      if (d > 0) { dragging = true; dy = d; card.style.transition = 'none'; card.style.transform = `translateY(${d}px)`; }
+    }, { passive: false });
+    sh.addEventListener('touchend', (e) => {
+      e.stopPropagation();
+      if (y0 === null) return;
+      const v = dy / Math.max(1, performance.now() - t0); y0 = null;
+      card.style.transition = '';
+      if (dragging && (dy > 90 || v > 0.6)) close(); else card.style.transform = '';
+      dragging = false;
+    }, { passive: true });
+    sh.addEventListener('wheel', (e) => { e.stopPropagation(); if (!card.contains(e.target) || card.scrollHeight <= card.clientHeight + 1) e.preventDefault(); }, { passive: false });
+  })();
+</script>
+
+<style>
+  /* Atom One Dark, as the computer home's column */
+  .mcat { --bg:#282c34; --bg2:#21252b; --line:#3e4451; --fg:#abb2bf; --fg2:#d7dae0; --com:#5c6370; --ora:#d19a66; --blu:#61afef; --grn:#98c379; --pur:#c678dd;
+    --mono:'JetBrains Mono Variable', ui-monospace, Menlo, monospace; display:flex; flex-direction:column; gap:14px; color:var(--fg); font-family:'Roboto Flex Variable', system-ui, sans-serif; }
+  .mcat__top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mcat__logo { font:800 22px 'Manrope Variable', sans-serif; color:var(--fg2); } .mcat__logo i { font-style:normal; color:var(--pur); }
+  .mcat__rate { font:600 12.5px var(--mono); color:var(--com); white-space:nowrap; } .mcat__rate b { color:var(--ora); font-weight:600; }
+  .mcat__title { margin:0; font:800 clamp(26px, 7.6vw, 34px)/1.05 'Manrope Variable', sans-serif; letter-spacing:-0.02em; color:var(--fg2); }
+  .mcat__chips { display:flex; gap:10px; overflow-x:auto; overscroll-behavior-x:contain; touch-action:pan-x; scrollbar-width:none; margin:0 -18px; padding:2px 18px;
+    -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); } /* the right edge fades: more chips that way */
+  .mcat__chips::-webkit-scrollbar { display:none; }
+  .mcat__chip { flex:none; display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 20px 0 16px; border-radius:99px; border:1px solid var(--line); background:var(--bg);
+    font:600 17px 'Roboto Flex Variable', sans-serif; /* big enough for a thumb */ color:var(--fg2); cursor:pointer; }
+  .mcat__chip::before { content:''; width:12px; height:12px; border-radius:50%; background:var(--c); box-shadow:0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+  .mcat__chip span { font:600 14px var(--mono); color:var(--com); }
+  .mcat__chip.on { background:color-mix(in srgb, var(--c) 20%, var(--bg)); border-color:var(--c); color:#fff; } .mcat__chip.on span { color:var(--c); }
+  .mcat__list { display:grid; gap:8px; }
+  .mcat__list[hidden] { display:none; }
+  .mcat__row { display:grid; grid-template-columns:44px minmax(0, 1fr) auto; align-items:center; gap:12px; padding:9px 12px 9px 9px; border-radius:16px;
+    background:var(--bg); border:1px solid var(--line); color:var(--fg); text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .mcat__row:active, .mcat__row.on { background:color-mix(in srgb, var(--blu) 14%, var(--bg)); border-color:color-mix(in srgb, var(--blu) 55%, var(--line)); }
+  .mcat__row img, .mcat__ico { width:44px; height:44px; border-radius:12px; object-fit:cover; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+  .mcat__ico { display:grid; place-items:center; background:var(--bg2); color:var(--blu); } .mcat__ico :global(svg) { width:26px; height:26px; }
+  .mcat__pass { position:relative; display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--bg2); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+  .mcat__pass :global(svg) { width:25px; height:32px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); rotate:-6deg; }
+  .mcat__pass u { position:absolute; right:-4px; bottom:-4px; min-width:20px; padding:2px 5px; border-radius:7px; background:#e5c07b; color:#1d2026; font:700 11px/1 var(--mono); text-decoration:none; text-align:center; box-shadow:0 0 0 2px var(--bg); }
+  .mcat__row span { min-width:0; }
+  .mcat__row b { display:block; font:600 17px 'Roboto Flex Variable', sans-serif; color:var(--fg2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mcat__row small { display:block; margin-top:2px; font:12.5px var(--mono); color:var(--com); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mcat__row em { font:600 15px var(--mono); font-style:normal; color:var(--ora); white-space:nowrap; } .mcat__row em.noprice { color:var(--com); font-weight:400; }
+  .mcat__more { padding:6px 4px; font:14px var(--mono); color:var(--blu); text-decoration:none; }
+  /* the messengers on the left, the call on the right: the round green button of the call screen (CallHero.astro) */
+  .mcat__acts { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .mcat__msg { flex:none; display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:var(--bg); border:1px solid var(--line); color:var(--c); }
+  .mcat__call { position:relative; flex:none; margin-left:auto; width:76px; height:76px; border-radius:50%; display:grid; place-items:center; color:#fff; background:#10b981;
+    box-shadow:0 10px 40px -6px rgba(16,185,129,.6); transition:transform .15s ease; -webkit-tap-highlight-color:transparent; }
+  .mcat__call:active { transform:scale(.92); }
+  .mcat__call svg { position:relative; width:28px; height:28px; fill:currentColor; }
+  .mcat__call i { position:absolute; inset:0; border-radius:50%; border:1px solid rgba(52,211,153,.6); animation:mcat-ring 2.4s ease-out infinite; }
+  .mcat__call i:nth-child(2) { animation-delay:.8s; } .mcat__call i:nth-child(3) { animation-delay:1.6s; }
+  @keyframes mcat-ring { from { transform:scale(1); opacity:.6; } to { transform:scale(1.9); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .mcat__call i { animation:none; opacity:0; } }
+  .mcat__msg :global(svg) { width:22px; height:22px; }
+  /* a short screen (an iPhone SE, a phone with the browser's toolbars showing): the screen fits in one step, no
+     half-step for its last rows and the call (the phone home moves one screen per swipe) */
+  @media (max-height: 820px) {
+    .mcat { gap:10px; } .mcat__title { font-size:26px; }
+    .mcat__chip { height:44px; } .mcat__list { gap:6px; } .mcat__row { padding:6px 12px 6px 7px; }
+    .mcat__acts { margin-top:0; } .mcat__msg { width:48px; height:48px; } .mcat__call { width:68px; height:68px; }
+  }
+  @media (max-height: 700px) {
+    .mcat__title { display:none; } .mcat__row { padding:5px 10px 5px 6px; gap:10px; } .mcat__row b { font-size:16px; }
+    .mcat__row img, .mcat__ico, .mcat__pass { width:40px; height:40px; } .mcat__row { grid-template-columns:40px minmax(0, 1fr) auto; }
+  }
+  /* the bottom sheet */
+  .msheet { position:fixed; inset:0; z-index:120; }
+  .msheet[hidden] { display:none; }
+  .msheet__back { position:absolute; inset:0; background:rgba(10,12,16,.55); opacity:0; transition:opacity .25s; }
+  .msheet__card { --bg:#282c34; --bg2:#21252b; --line:#3e4451; --fg:#abb2bf; --fg2:#d7dae0; --com:#5c6370; --ora:#d19a66; --blu:#61afef; --cya:#56b6c2; --grn:#98c379; --pur:#c678dd;
+    --mono:'JetBrains Mono Variable', ui-monospace, Menlo, monospace; position:absolute; left:0; right:0; bottom:0; min-height:75svh; min-height:75dvh; max-height:88svh; display:flex; flex-direction:column; /* at least three quarters of the screen */ overflow:auto; padding:10px 20px calc(18px + env(safe-area-inset-bottom));
+    overscroll-behavior:contain; touch-action:pan-y; border-radius:24px 24px 0 0; background:var(--bg2); border-top:1px solid var(--line); color:var(--fg); font-family:'Roboto Flex Variable', system-ui, sans-serif;
+    transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+  .msheet.on .msheet__back { opacity:1; } .msheet.on .msheet__card { transform:none; }
+  .msheet__grip { display:block; width:40px; height:5px; margin:0 auto 12px; border-radius:3px; background:var(--line); }
+  .msheet__x { position:absolute; right:14px; top:14px; width:36px; height:36px; border-radius:50%; border:1px solid #4b5263; background:var(--bg); color:var(--fg2); font:400 20px/1 sans-serif; }
+  .msheet__lbl { display:block; font:600 12px var(--mono); color:var(--pur); } .msheet__lbl::before { content:'// '; color:var(--com); }
+  .msheet h3 { margin:8px 44px 12px 0; font:800 24px/1.12 'Manrope Variable', sans-serif; color:var(--fg2); }
+  .msheet__price { font:600 30px/1.1 var(--mono); color:var(--ora); white-space:nowrap; } .msheet__price.noprice { font-size:22px; }
+  .msheet__term { align-self:flex-start; display:inline-block; margin:10px 0 18px; padding:7px 12px; border-radius:10px; background:rgba(86,182,194,.14); border:1px solid rgba(86,182,194,.5); font:600 14px/1.35 var(--mono); color:#9be7ef; }
+  .msheet__pills { list-style:none; margin:10px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:7px; }
+  .msheet__pills :global(li) { display:flex; align-items:center; gap:7px; height:32px; padding:0 12px 0 8px; border-radius:99px; background:var(--bg); border:1px solid var(--line); font-size:13.5px; color:var(--fg2); }
+  .msheet__pills :global(li)::before { content:'✓'; display:grid; place-items:center; width:18px; height:18px; border-radius:50%; background:rgba(152,195,121,.16); color:var(--grn); font:700 11px sans-serif; }
+  .msheet__steps { list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; counter-reset:s; }
+  .msheet__steps li { position:relative; padding-top:26px; font-size:12px; line-height:1.3; color:var(--fg); }
+  .msheet__steps li::before { counter-increment:s; content:counter(s); position:absolute; left:0; top:0; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; background:var(--blu); color:#1d2026; font:700 11px var(--mono); }
+  .msheet__acts { display:grid; gap:8px; margin-top:auto; padding-top:20px; } /* the buttons at the sheet's foot */
+  .msheet__go, .msheet__call { display:flex; align-items:center; justify-content:center; height:52px; border-radius:14px; font:600 16px 'Roboto Flex Variable', sans-serif; text-decoration:none; }
+  .msheet__call { background:var(--grn); color:#1d2026; } .msheet__go { background:var(--bg); border:1px solid var(--line); color:var(--blu); } /* the call is the main action */
+  @media (prefers-reduced-motion: reduce) { .msheet__back, .msheet__card { transition:none; } }
+</style>

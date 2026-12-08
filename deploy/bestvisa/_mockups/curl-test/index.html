@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Загнутый угол · проверка · макет</title>
+<style>
+  /* a check page for /media/js/page-curl.js: the corner over a screen in the wall's colour, shown at once.
+     ?raf=timer drives the frames by a timer (for a hidden browser tab, where requestAnimationFrame does not run) */
+  html, body { margin:0; height:100%; }
+  body { background:linear-gradient(135deg,#ffb199,#ff7a55); font-family:Manrope,system-ui,sans-serif; }
+  h1 { margin:0; position:absolute; inset:0; display:grid; place-items:center; font-size:64px; color:#121216; }
+</style>
+<script>
+  if (new URLSearchParams(location.search).get('raf') === 'timer') window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+</script>
+</head><body>
+<h1>Не нашли свою страну?</h1>
+<script type="module">
+  const { mountCurl } = await import('/media/js/page-curl.js');
+  window.__opened = 0;
+  window.__curl = mountCurl({ host: document.body, frontColor: () => '#ff7a55', onOpen: () => { window.__opened++; } });
+  window.__curl.setShown(true);
+</script>
+</body></html>

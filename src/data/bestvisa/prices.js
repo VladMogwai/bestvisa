@@ -1,9 +1,16 @@
 // The phone prices screen («Цены и услуги»): folders of rows, each row a page of this site.
 // Prices and terms are the service pages' own figures (checked against bestvisa.ru 26.11.2026); an empty price means "назовём по телефону".
 // A row: [name, term, price, page slug, icon (only for rows without a country photo), a note under the price].
+// Countries whose page names neither a term nor a price are not here: the folder's «Все страны» link leads to them.
 
 export const FOLDERS = [
-  { name: 'Чаще всего', color: '#dff26a', more: ['Все страны', '/uslugi/oformlenie-viz/'], rows: [
+  { name: 'Загранпаспорт', color: '#ffc145', more: ['Все сроки и цены', '/uslugi/poluchit-zagranpasport-v-moskve/'], rows: [
+    ['Взрослый, 10 лет', '4–20 рабочих дней, биометрический', 'от 16 000 ₽', 'zagranpasport-10-lev-novogo-obrazca', 'pass', '+ пошлина 6\u00a0000\u00a0₽'],
+    ['Взрослый, 5 лет', '4–20 рабочих дней, старого образца', 'от 16 000 ₽', 'zagran-starogo-obrazca-5-let', 'pass', '+ пошлина 2\u00a0000\u00a0₽'],
+    ['Детский, 10 лет', '2–10 рабочих дней, биометрический', 'от 20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 3\u00a0000\u00a0₽'],
+    ['Детский, 5 лет', 'от 2–3 часов до 10 дней, старого образца', 'от 14 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 1\u00a0000\u00a0₽'],
+  ] },
+  { name: 'Популярное', color: '#dff26a', more: ['Все страны', '/uslugi/oformlenie-viz/'], rows: [
     ['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'],
     ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'],
     ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'],
@@ -17,24 +24,6 @@ export const FOLDERS = [
     ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'],
     ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'],
     ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'],
-    ['Австрия', '', '', 'viza-v-avstriyu'],
-    ['Бельгия', '', '', 'viza-v-belgiyu'],
-    ['Латвия', '', '', 'viza-v-latviyu'],
-    ['Литва', '', '', 'viza-v-litvu'],
-    ['Мальта', '', '', 'viza-na-maltu'],
-    ['Нидерланды', '', '', 'viza-v-niderlandy'],
-    ['Норвегия', '', '', 'viza-v-norvegiyu'],
-    ['Польша', '', '', 'viza-v-polshe'],
-    ['Португалия', '', '', 'viza-v-portugaliyu'],
-    ['Румыния', '', '', 'viza-v-rumyniyu'],
-    ['Словакия', '', '', 'viza-v-slovakiyu'],
-    ['Словения', '', '', 'viza-v-sloveniyu'],
-    ['Финляндия', '', '', 'viza-v-finlyandiyu'],
-    ['Хорватия', '', '', 'viza-v-khorvatiyu'],
-    ['Чехия', '', '', 'viza-v-chehiyu'],
-    ['Швейцария', '', '', 'viza-v-shveytsariyu'],
-    ['Швеция', '', '', 'viza-v-shvetsiyu'],
-    ['Эстония', '', '', 'viza-v-estoniyu'],
   ] },
   { name: 'Другие страны', color: '#ff8f73', more: ['Все страны', '/uslugi/oformlenie-viz/'], rows: [
     ['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'],
@@ -47,12 +36,6 @@ export const FOLDERS = [
     ['Сингапур', '4–6 рабочих дней', '15 000 ₽', 'viza-v-singapur'],
     ['Тайвань', '5–7 рабочих дней', 'от 18 000 ₽', 'viza-v-taivan'],
   ] },
-  { name: 'Загранпаспорт', color: '#ffc145', more: ['Все сроки и цены', '/uslugi/poluchit-zagranpasport-v-moskve/'], rows: [
-    ['Взрослый, 10 лет', '4–20 рабочих дней, биометрический', 'от 16 000 ₽', 'zagranpasport-10-lev-novogo-obrazca', 'pass', '+ пошлина 6\u00a0000\u00a0₽'],
-    ['Взрослый, 5 лет', '4–20 рабочих дней, старого образца', 'от 16 000 ₽', 'zagran-starogo-obrazca-5-let', 'pass', '+ пошлина 2\u00a0000\u00a0₽'],
-    ['Детский, 10 лет', '2–10 рабочих дней, биометрический', 'от 20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 3\u00a0000\u00a0₽'],
-    ['Детский, 5 лет', 'от 2–3 часов до 10 дней, старого образца', 'от 14 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 1\u00a0000\u00a0₽'],
-  ] },
   // every service of the site besides visas and passports is here, so this folder has no «all» link
   { name: 'Другие услуги', color: '#b9b7ff', more: null, rows: [
     ['Карты иностранных банков', 'банки Казахстана, Киргизии, Грузии, Турции', '', 'karty-inostrannykh-bankov', 'card'],
@@ -64,10 +47,48 @@ export const FOLDERS = [
   ] },
 ];
 
-// a city photo for a country (Unsplash, free licence; deploy/bestvisa/media/cities); no photo → its first letters
+// a country's photo in its ring: 128 px squares (deploy/bestvisa/media/thumbs), made from the site's own country
+// photos (public/shared/assets/images/*-country.webp) and photos from Unsplash (free licence: the cities, Чехия,
+// Словакия); no photo → its first letters
 export const PHOTO = {
-  'Япония': 'tokyo', 'Таиланд': 'bangkok', 'Франция': 'paris', 'США': 'new-york', 'Испания': 'barcelona',
-  'Италия': 'rome', 'Греция': 'santorini', 'Великобритания': 'london', 'Австрия': 'alps', 'Германия': 'alps',
+  'Япония': 'tokyo',
+  'Таиланд': 'bangkok',
+  'Франция': 'paris',
+  'США': 'new-york',
+  'Испания': 'barcelona',
+  'Италия': 'rome',
+  'Греция': 'santorini',
+  'Великобритания': 'london',
+  'Германия': 'germany',
+  'Австрия': 'austria',
+  'Венгрия': 'hungary',
+  'Болгария': 'bulgaria',
+  'Кипр': 'cyprus',
+  'Бельгия': 'belgium',
+  'Латвия': 'latvia',
+  'Литва': 'lithuania',
+  'Мальта': 'malta',
+  'Нидерланды': 'netherlands',
+  'Норвегия': 'norway',
+  'Польша': 'poland',
+  'Португалия': 'portugal',
+  'Румыния': 'romania',
+  'Словения': 'slovenia',
+  'Финляндия': 'finland',
+  'Хорватия': 'croatia',
+  'Швейцария': 'switzerland',
+  'Швеция': 'sweden',
+  'Эстония': 'estonia',
+  'Китай': 'china',
+  'Южная Корея': 'south-korea',
+  'Канада': 'canada',
+  'Индия': 'india',
+  'Австралия': 'australia',
+  'Новая Зеландия': 'new-zealand',
+  'Сингапур': 'singapore',
+  'Тайвань': 'taiwan',
+  'Чехия': 'czechia',
+  'Словакия': 'slovakia',
 };
 
 // line icons for rows without a photo, in a 48-unit box

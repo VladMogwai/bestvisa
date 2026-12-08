@@ -1,0 +1,1338 @@
+---
+// bestvisa home on a computer (wider than 860 px), in the stryds.com manner: the rings scene with three short lines and
+// the manifesto, the wall of services with the camera diving into it, reviews and refusals, contacts with the request
+// form; the plane cursor; the «Цены» tab with the price folders. Moved from the desktop concept
+// (deploy/bestvisa/_mockups/home-desktop/), its styles under .dhome. Phones get MobileHome.astro instead.
+// Contacts, the rating and the hours come from site.js; the form is sent by src/scripts/lead.js like every form.
+import { company, messengers } from '../data/site.js';
+import Icon from './Icon.astro';
+import SkyBackground from './SkyBackground.astro';
+const phone = company.phone.replace(/[()]/g, '');
+const chat = messengers.filter((m) => m.enabled);
+const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+---
+
+<div class="dhome" data-dhome>
+<div class="d-lead">
+
+  <section class="scene" data-scene>
+    <div class="scene__pin">
+      <canvas class="rings" data-rings aria-hidden="true"></canvas>
+      <SkyBackground />
+      <div class="d-top">
+        <a class="d-logo" href="/">Best<i>Visa</i></a>
+      </div>
+      <div class="say on" data-say><p class="brand">BestVisa</p><p class="since">Визы и&nbsp;загранпаспорта с&nbsp;2013 года</p></div>
+      <div class="say" data-say><p class="msg"><span>Справки</span> бесконечные.</p></div>
+      <div class="say" data-say><p class="msg"><span>Консульства</span> строгие.</p></div>
+      <div class="say" data-say><p class="msg"><span>Анкеты</span> на&nbsp;чужом языке.</p></div>
+      <div class="say" data-say>
+        <p class="d-man">BestVisa там, где виза перестаёт быть <em>квестом.</em> Вы&nbsp;<em>звоните,</em> мы&nbsp;делаем <em>остальное.</em></p>
+        <a class="ring" href={company.phoneHref} data-goal="click_phone"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить</span><b>{phone}</b></a>
+        <div class="also"><span>Написать нам</span>{chat.map((m) => <a class={`chat chat--${m.id}`} href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name}><Icon name={m.id} /></a>)}</div>
+      </div>
+      <div class="hint" data-hint><span class="lbl">Листайте дальше</span></div>
+    </div>
+  </section>
+
+</div>
+<section class="mosaic" id="services" data-mosaic>
+  <div class="mosaic__pin" data-mpin>
+    <div class="mosaic__grid" data-mgrid></div>
+    <div class="mcta" data-mcta>
+      <p class="mcta__t">Не&nbsp;нашли свою страну? Позвоните, подскажем.</p>
+      <div class="mcta__row"><a class="mcta__call" href={company.phoneHref} data-goal="click_phone"><i class="live" aria-hidden="true"></i>{phone}</a></div>
+    </div>
+    <div class="mosaic__fade" data-mfade></div>
+    <div class="mosaic__dim" data-mdim></div>
+    <div class="mosaic__hint" data-mhint><span class="lbl">Листайте, услуг станет больше</span></div>
+    <div class="mdet" data-mdet aria-hidden="true">
+      <p class="lbl" data-dk></p>
+      <h2 data-dt></h2>
+      <dl class="mdet__facts" data-dfacts></dl>
+      <ul class="mdet__list" data-dl></ul>
+      <div class="mdet__acts"><button type="button" class="mbtn mbtn--ghost" data-dback>← Назад к&nbsp;услугам</button><a class="mbtn" data-dmore href="#">Посмотреть услугу подробно →</a></div>
+    </div>
+  </div>
+</section>
+<div class="stage" data-stage="trust">
+<section class="screen" id="trust">
+  <span class="lbl">Отзывы и&nbsp;отказы</span>
+  <div class="d-trust">
+    <div class="rv">
+      <h2>Всё ещё не&nbsp;уверены, можно&nbsp;ли нам доверять?</h2>
+      <p class="sub">Проверьте отзывы о&nbsp;нас на&nbsp;Яндекс Картах.</p>
+      <div class="rate"><span class="d-num">{company.rating.value}</span><span>{company.rating.count} {plural(company.rating.count, ["отзыв", "отзыва", "отзывов"])}</span></div>
+      <a class="ya" href={company.rating.url} target="_blank" rel="noopener nofollow">Все отзывы на&nbsp;Яндекс Картах →</a>
+    </div>
+    <div class="d-rows rv" data-rows></div>
+  </div>
+  <div class="d-refusal">
+    <div class="rv">
+      <h2>А&nbsp;если откажут?</h2>
+      <p class="sub">Решение принимает консульство. Говорим честно, как есть.</p>
+    </div>
+    <div class="risks rv">
+      <div class="risk"><b>Таиланд</b><p>У&nbsp;наших клиентов не&nbsp;было отказов. Если всё же откажут, вернём деньги полностью.</p></div>
+      <div class="risk"><span class="d-num">98%</span><b>Япония</b><p>Одобряют более 98% заявлений наших клиентов.</p></div>
+      <div class="risk risk--warn"><b>Шенген, США, Великобритания, Канада, Австралия, Новая Зеландия</b><p>Решение принимает консульство, и&nbsp;отказы бывают. Оплата наших услуг при отказе не&nbsp;возвращается. Чтобы снизить риск, проверяем документы и&nbsp;консультируем до&nbsp;подачи.</p></div>
+      <div class="risk"><b>Любая страна</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="stage" data-stage="contact">
+<section class="screen contact" id="contact">
+  <span class="lbl">Связаться</span>
+  <div class="rv">
+    <h2>Позвоните, оформим визу или&nbsp;загранпаспорт</h2>
+    <a class="ring" href={company.phoneHref} data-goal="click_phone"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить</span><b>{phone}</b></a>
+    <div class="also"><span>Написать нам</span>{chat.map((m) => <a class={`chat chat--${m.id}`} href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name}><Icon name={m.id} /></a>)}</div>
+  </div>
+  <div class="rv">
+    <form class="leadf" data-lead="cta" novalidate>
+      <h3>Оставить заявку</h3>
+      <p class="lead__sub">Оставьте телефон: менеджер перезвонит, ответит на&nbsp;вопросы и&nbsp;назовёт точную стоимость.</p>
+      <label class="sr" for="lead-phone">Телефон</label>
+      <input class="lead__f" id="lead-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="+7 ___ ___ __ __" required />
+      <label class="sr" for="lead-name">Имя</label>
+      <input class="lead__f" id="lead-name" type="text" name="name" autocomplete="given-name" placeholder="Ваше имя" required />
+      <label class="sr" for="lead-comment">Куда и&nbsp;когда</label>
+      <textarea class="lead__f" id="lead-comment" name="comment" rows="2" placeholder="Куда и&nbsp;когда планируете поездку (необязательно)"></textarea>
+      <input class="hp" type="email" name="email" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="hidden" name="page" value="Главная" />
+      <button class="lead__go" type="submit">Отправить заявку <i aria-hidden="true">→</i></button>
+      <p class="lead__status" role="status" aria-live="polite" data-lead-status></p>
+      <p class="d-lead__note">Нажимая кнопку, вы&nbsp;даёте согласие на&nbsp;обработку <a href="/personal-data/">персональных данных</a>.</p>
+    </form>
+    <div class="addr">
+      <div><span class="lbl">Адрес</span><p>Москва, ул.&nbsp;Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</p></div>
+      <div><span class="lbl">Часы</span><p>с&nbsp;10:00 до&nbsp;<span class="inf">∞</span></p></div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="pmob" data-pmob aria-hidden="true" role="dialog" aria-modal="true" aria-label="Цены и услуги"></div>
+<div class="spot" data-spot aria-hidden="true"><span data-spot-a></span><span data-spot-b>Цены</span></div>
+<a class="ftab" href="#prices" data-pricebar aria-hidden="true" tabindex="-1" aria-label="Цены и услуги" data-ftab>
+  <svg aria-hidden="true" data-ftab-svg></svg><span>Цены</span>
+</a>
+<div class="pcur" data-pcur><svg width="26" height="31" viewBox="-36 -6 76 90" overflow="visible" aria-hidden="true">
+  <!-- the logo's paper plane, tilted a little to the left: the wings in the logo's blue-violet, the fold in the middle
+       orange, a thin ink outline -->
+  <defs>
+    <linearGradient id="pc-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8cff"/><stop offset="1" stop-color="#3a36e0"/></linearGradient>
+    <linearGradient id="pc-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc145"/><stop offset="1" stop-color="#ff7a55"/></linearGradient>
+    <filter id="pc-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".28"/></filter>
+  </defs>
+  <g transform="rotate(15) translate(-5 -5)" filter="url(#pc-sh)" stroke="#101010" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M33.2 69.6L5.4 7.2Q4.0 4.0 7.3 5.0L66.4 23.6Q74.0 26.0 67.6 30.8L53.2 41.6Q50.0 44.0 48.4 47.7L38.8 69.6Q36.0 76.0 33.2 69.6Z" fill="url(#pc-w)"/>
+    <path d="M53.0 44.5L67.1 47.1Q72.0 48.0 68.2 44.7L61.0 38.6Q58.0 36.0 55.2 38.8L52.1 41.9Q50.0 44.0 53.0 44.5Z" fill="url(#pc-f)"/>
+    <path d="M47.0 41.4L6.6 6.3Q4.0 4.0 6.1 6.8L39.0 50.0Q42.0 54.0 45.1 50.1L47.5 47.1Q50.0 44.0 47.0 41.4Z" fill="url(#pc-f)"/>
+  </g>
+</svg></div>
+</div>
+
+<style is:global>
+  /* Desktop home concept in the stryds.com manner, our palette: big rounded cards that stick and slide over each other,
+     the card underneath shrinks and dims. Same content and order as the phone home: what we do (prices and terms first),
+     can we be trusted, if refused, all services, contacts. No pill buttons: the call is a big number with a live dot. */
+  .dhome { --night:#121216; --card:#1b1b21; --paper:#f5f2ea; --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+    --mute:#8a8a96; --soft:#c9c6be; --line:rgba(245,242,234,.14); }
+  .dhome, .dhome * { box-sizing:border-box; margin:0; padding:0; }
+  .dhome { position:relative; font-family:'Manrope',system-ui,sans-serif; background:var(--night); color:var(--paper); -webkit-font-smoothing:antialiased; }
+  .dhome a { color:inherit; }
+  .dhome .lbl { display:block; font:500 12px/1 ui-monospace,'SFMono-Regular',Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .dhome .d-num { font-weight:800; font-stretch:118%; letter-spacing:-.045em; line-height:.92; color:var(--sun); font-variant-numeric:tabular-nums; }
+
+  /* every screen takes the whole width of the window, no inset cards */
+  .dhome .screen { position:relative; z-index:2; min-height:100vh; padding:120px 6vw 96px; background:var(--night); overflow-x:clip; }
+  .dhome .screen > .lbl { position:absolute; left:6vw; top:48px; }
+  /* content comes up as its screen arrives */
+  .dhome .rv { will-change:opacity, transform; }
+  .dhome h1, .dhome h2 { font-size:clamp(48px,4.6vw,80px); line-height:.96; font-weight:800; letter-spacing:-.045em; text-wrap:balance; }
+  .dhome .sub { margin-top:20px; max-width:22em; font-size:clamp(20px,1.6vw,26px); line-height:1.25; font-weight:600; letter-spacing:-.02em; color:#6e6e7a; }
+
+  /* 1 · the rings scene (stryds hero, same rings as the phone home): pinned while you scroll; the rings come closer,
+     the lines in the middle follow one another, then the call; the first card slides over it */
+  /* Screen changes as on stryds: the old screen slides up and away; the new one already stands still underneath it
+     and comes up out of the dark; scrolling back, the old one slides down over it again. So each screen after the
+     first starts 100vh early (margin-top:-100vh), lies under the one before (lower z-index) and holds still (sticky)
+     while that one leaves. */
+  .dhome .d-lead { position:relative; z-index:4; }
+  .dhome .scene { position:relative; height:320vh; } /* 220vh of rings and lines, then the screen slides away at once */
+  .dhome .scene__pin { background:var(--night); box-shadow:0 40px 90px rgba(0,0,0,.55); } /* opaque: the services screen waits underneath and must not show through the rings */
+  .dhome .stage { position:relative; height:200vh; margin-top:-100vh; }
+  .dhome .stage[data-stage='trust'] { z-index:2; height:300vh; } /* 100vh coming up, 100vh standing still to be read, then it leaves */
+  .dhome .stage[data-stage='contact'] { z-index:1; }
+  .dhome .stage > .screen { position:sticky; top:0; box-shadow:0 40px 90px rgba(0,0,0,.55); }
+  .dhome .scene__pin { position:sticky; top:0; height:100vh; overflow:hidden; display:grid; place-items:center; }
+  .dhome .rings { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  /* the new background (mockup deploy/bestvisa/_mockups/sky): it replaces the rings, which stay hidden and idle */
+  .dhome .rings { display:none; }
+  .dhome .say { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; text-align:center; padding:0 24px; opacity:0; pointer-events:none; }
+  .dhome .say { transform:scale(.75); filter:blur(14px); transition:opacity .6s, transform .6s, filter .6s; }
+  .dhome .say.on { opacity:1; transform:none; filter:none; pointer-events:auto; transition-delay:.35s; }
+  .dhome .brand { font-size:clamp(64px,7vw,120px); font-weight:800; font-stretch:125%; letter-spacing:-.05em; line-height:.9; }
+  .dhome .since { margin-top:14px; font-size:20px; font-weight:600; color:var(--soft); }
+  .dhome .msg { max-width:9em; font-size:clamp(48px,5.4vw,92px); line-height:1; font-weight:800; font-stretch:125%; letter-spacing:-.045em; color:var(--soft); }
+  .dhome .msg span { color:var(--paper); }
+  .dhome .d-man { max-width:16em; font-size:clamp(36px,3.6vw,60px); line-height:1.05; font-weight:800; letter-spacing:-.04em; text-wrap:balance; }
+  .dhome .d-man em { font-style:normal; color:var(--sun); }
+  .dhome .say .also { justify-content:center; }
+  /* «scroll on» on the first screen: the words and a big round light arrow nudging down (the services screen has the
+     same arrow in dark) */
+  .dhome .hint { position:absolute; z-index:2; opacity:0; visibility:hidden; bottom:calc(max(72px, 9vh) + 74px); left:0; right:0; display:grid; justify-items:center; gap:14px; text-align:center; transition:opacity .4s, visibility .4s; pointer-events:none; }
+  .dhome .hint .lbl { color:var(--soft); font-size:13px; }
+  /* the «scroll on» arrow, the same on every screen (the script shows it): light, round, nudging down; a press moves to
+     the next screen and a ring spreads out from it */
+  .dhome .nextcue { position:fixed; z-index:45; left:50%; bottom:max(72px, 9vh); translate:-50% 0; display:grid; place-items:center; width:58px; height:58px;
+    border:0; padding:0; border-radius:50%; background:var(--paper); color:#121216; cursor:pointer; box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0; visibility:hidden; transition:opacity .4s, visibility .4s; animation:dh-nudge 1.6s ease-in-out infinite; }
+  .dhome .nextcue.on { opacity:1; visibility:visible; }
+  .dhome .nextcue svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .dhome .ripple { position:absolute; inset:0; border-radius:50%; border:2px solid var(--paper); pointer-events:none; animation:dh-ripple .7s ease-out forwards; }
+  @media (prefers-reduced-motion:reduce) { .dhome .nextcue { animation:none; } }
+  @keyframes dh-ripple { from { transform:scale(1); opacity:.8; } to { transform:scale(2.4); opacity:0; } }
+  .dhome .scene__pin::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:150px; background:linear-gradient(rgba(18,18,22,.85),transparent); pointer-events:none; }
+  .dhome .d-top { position:absolute; z-index:2; left:56px; right:56px; top:36px; display:flex; justify-content:space-between; align-items:center; }
+  .dhome .d-logo { font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+  .dhome .d-logo i { font-style:normal; color:var(--sun); }
+  .dhome .d-top nav { display:flex; gap:28px; font-size:15px; }
+  .dhome .d-top nav a { text-decoration:none; color:var(--soft); }
+  .dhome .d-top nav a:hover { color:var(--paper); }
+  .dhome .ring { display:inline-block; margin-top:40px; text-decoration:none; }
+  .dhome .ring .lbl { display:flex; align-items:center; gap:10px; color:var(--soft); }
+  .dhome .live { width:8px; height:8px; border-radius:50%; background:var(--call); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:dh-live 2s infinite; }
+  @keyframes dh-live { 70% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  .dhome .ring b { display:block; margin-top:10px; font-size:clamp(36px,3.2vw,54px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; line-height:1;
+    padding-bottom:8px; background:linear-gradient(currentColor,currentColor) 0 100% / 0 3px no-repeat; transition:background-size .35s; }
+  .dhome .ring:hover b { background-size:100% 3px; }
+  .dhome .also { display:flex; gap:24px; margin-top:18px; font-size:16px; }
+  .dhome .also a { color:var(--soft); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .dhome .also a:hover { color:var(--paper); border-color:var(--soft); }
+
+  /* 2 · trust: rating on the left, drifting rows of real quotes on the right */
+  .dhome .rate { display:flex; align-items:baseline; gap:18px; margin-top:36px; }
+  .dhome .rate .d-num { font-size:clamp(72px,7vw,120px); }
+  .dhome .rate span { font-size:18px; color:var(--soft); }
+  .dhome .ya { display:inline-block; margin-top:20px; font-size:17px; font-weight:700; color:var(--sky); text-decoration:none; }
+  .dhome .ya:hover { text-decoration:underline; }
+  .dhome .d-rows { display:grid; gap:14px; margin-right:-6vw; -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%); mask-image:linear-gradient(90deg,transparent,#000 12%); }
+  .dhome .row { display:flex; width:max-content; gap:14px; animation:dh-drift 60s linear infinite; }
+  .dhome .row.back { animation-direction:reverse; }
+  .dhome .row:hover { animation-play-state:paused; }
+  @keyframes dh-drift { to { transform:translateX(-50%); } }
+  .dhome .q { width:340px; padding:22px 24px; border-radius:28px; background:var(--paper); color:#121216; }
+  .dhome .q[data-tone='1'] { background:#e9e7ff; } .dhome .q[data-tone='2'] { background:#ffe6dc; } .dhome .q[data-tone='3'] { background:#fff1cf; }
+  .dhome .q header { display:flex; align-items:center; gap:12px; }
+  .dhome .q i { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#121216; color:var(--paper); font-style:normal; font-size:14px; font-weight:700; }
+  .dhome .q b { font-size:16px; } .dhome .q em { display:block; font-style:normal; font-size:12px; letter-spacing:.1em; color:#c98a00; }
+  .dhome .q p { margin-top:12px; font-size:16px; line-height:1.4; color:#3f3f48; }
+
+  /* reviews and refusals: one screen, no scrolling inside it */
+  .dhome #trust { height:100vh; min-height:640px; padding:56px 6vw 40px; display:flex; flex-direction:column; justify-content:center; gap:4vh; }
+  .dhome #trust > .lbl { top:28px; }
+  .dhome #trust h2 { font-size:clamp(34px,3.2vw,56px); }
+  .dhome #trust .sub { margin-top:10px; font-size:clamp(16px,1.25vw,20px); }
+  .dhome .d-trust { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:40px; align-items:center; }
+  .dhome #trust .rate { margin-top:18px; }
+  .dhome #trust .rate .d-num { font-size:clamp(56px,5vw,88px); }
+  .dhome #trust .ya { margin-top:10px; font-size:15px; }
+  .dhome #trust .d-rows { gap:10px; }
+  .dhome #trust .q { width:300px; padding:16px 20px; border-radius:22px; }
+  .dhome #trust .q p { margin-top:8px; font-size:14px; line-height:1.35; }
+  /* 3 · refusal, on the same screen below the reviews: printed-policy cards in one row */
+  .dhome .d-refusal { margin-top:0; }
+  .dhome .d-refusal .sub { margin-top:12px; }
+  .dhome .risks { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; color:#121216; }
+  .dhome .risk { padding:18px 20px; border-radius:22px; background:#fff; }
+  .dhome .risk b { display:block; font-size:16px; font-weight:800; letter-spacing:-.01em; }
+  .dhome .risk p { margin-top:6px; font-size:14px; line-height:1.4; color:#3f3f48; }
+  .dhome .risk .d-num { display:block; margin-bottom:4px; font-size:30px; color:#121216; }
+  .dhome .risk--warn { background:#ffe6dc; }
+
+  /* services mosaic (stryds "Let's Make Stryds"): outlined pills in rows that touch, every other row shifted;
+     the middle row holds the five most visited services, scrolling adds rows above and below by demand,
+     then, if nothing is picked, it darkens away. A click zooms into the pill and opens the service's screen. */
+  .dhome .mosaic { position:relative; z-index:3; height:560vh; margin-top:-100vh; }
+  .dhome .mosaic__pin { box-shadow:0 40px 90px rgba(0,0,0,.55); }
+  .dhome .mosaic__dim { position:absolute; inset:0; z-index:4; background:#0b0b0d; pointer-events:none; }
+  .dhome .mosaic__pin { position:sticky; top:0; height:100vh; overflow:hidden;
+    background:radial-gradient(circle at var(--mx,30%) var(--my,30%), rgba(255,255,255,.45) 0, rgba(255,255,255,0) 38%), linear-gradient(120deg,var(--mbg1,#ffc145),var(--mbg2,#ff9a4d));
+    color:#121216; }
+  .dhome .mosaic__lbl { position:absolute; left:6vw; top:40px; z-index:2; color:rgba(18,18,22,.6); }
+  /* «scroll on»: the words and a big round arrow under them that keeps nudging down, so nobody waits for the wall to
+     move by itself */
+  .dhome .mosaic__hint { position:absolute; left:0; right:0; opacity:0; visibility:hidden; bottom:calc(max(72px, 9vh) + 74px); z-index:2; display:grid; justify-items:center; gap:14px; text-align:center; transition:opacity .4s, visibility .4s; pointer-events:none; }
+  .dhome .mosaic__hint .lbl { color:rgba(18,18,22,.72); font-size:13px; }
+  @keyframes dh-nudge { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(10px); } }
+  /* rows run edge to edge: each row is packed from the services in rank order and its pills stretch to the full width */
+  .dhome .mosaic__cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .dhome .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  /* the brick wall: every pill is placed by the script (left/top/width), rows touch, every other row is shifted */
+  .dhome .wrow { position:absolute; left:0; top:0; height:0; margin-top:50vh; will-change:transform; }
+  .dhome .mpill.b { position:absolute; top:0; flex:none; margin:0; translate:0 -50%; transition-duration:.12s, .16s, .25s; }
+  .dhome .mcta { position:absolute; inset:0; z-index:3; display:grid; place-content:center; justify-items:center; gap:34px; padding:0 6vw; text-align:center;
+    opacity:0; pointer-events:none; }
+  .dhome .mcta.on { pointer-events:auto; }
+  .dhome .mcta__t { max-width:12em; font-size:clamp(56px,7vw,124px); line-height:.95; font-weight:800; letter-spacing:-.05em; color:#121216; text-wrap:balance; }
+  .dhome .mcta__call { display:inline-flex; align-items:center; gap:12px; height:58px; padding:0 26px; border-radius:999px; background:#121216; color:var(--mbg1,#ffc145);
+    font-size:22px; font-weight:800; letter-spacing:-.02em; text-decoration:none; }
+  .dhome .mosaic__fade { position:absolute; inset:0; z-index:4; background:var(--night); opacity:0; pointer-events:none; }
+  .dhome .mpill { flex:1 1 auto; justify-content:center; display:flex; align-items:baseline; gap:10px; height:var(--h); margin-left:-2px; padding:0 calc(var(--h) * .5);
+    border:2px solid #121216; border-radius:999px; align-items:center; color:#121216; text-decoration:none;
+    font-size:calc(var(--h) * .34); font-weight:600; letter-spacing:-.02em;
+    opacity:0; scale:.6; transition:opacity .5s, scale .6s cubic-bezier(.2,.9,.3,1.2), background-color .25s; }
+  .dhome .mpill small { font-size:.62em; font-weight:700; opacity:.6; }
+  .dhome .mpill.on { opacity:1; scale:1; }
+  .dhome .mpill:hover { background-color:rgba(255,255,255,.45); }
+  .dhome .mosaic.is-going .mpill { transition:opacity .4s; }
+  .dhome .mosaic.is-going .mpill:not(.picked) { opacity:.15; }
+
+  /* the service screen after the zoom (stryds "Let's make Stryds. Together."): the main points and two buttons */
+  .dhome .mdet { position:absolute; inset:0; z-index:3; display:grid; place-content:center; justify-items:center; gap:26px; padding:48px; text-align:center;
+    opacity:0; visibility:hidden; transition:opacity .45s, visibility 0s .45s; }
+  .dhome .mdet.on { opacity:1; visibility:visible; transition:opacity .45s; }
+  .dhome .mdet .lbl { color:rgba(18,18,22,.6); }
+  .dhome .mdet h2 { max-width:14em; font-size:clamp(48px,5.6vw,100px); line-height:.95; letter-spacing:-.05em; color:#121216; }
+  .dhome .mdet__facts { display:flex; gap:56px; }
+  .dhome .mdet__facts dt { font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:rgba(18,18,22,.6); }
+  .dhome .mdet__facts dd { margin-top:8px; font-size:clamp(28px,2.6vw,44px); font-weight:800; font-stretch:118%; letter-spacing:-.04em; }
+  .dhome .mdet__list { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:8px 28px; max-width:900px; font-size:18px; font-weight:600; color:#3a2a08; }
+  .dhome .mdet__list li::before { content:'✓ '; }
+  .dhome .mdet__acts { display:flex; gap:12px; margin-top:8px; }
+  .dhome .mbtn { display:inline-flex; align-items:center; height:58px; padding:0 28px; border-radius:999px; background:#121216; color:var(--sun); border:2px solid #121216;
+    font:inherit; font-size:18px; font-weight:700; text-decoration:none; cursor:pointer; transition:transform .2s; }
+  .dhome .mbtn:hover { transform:translateY(-2px); }
+  .dhome .mbtn--ghost { background:transparent; color:#121216; }
+  .dhome .mosaic.is-open .mosaic__lbl, .dhome .mosaic.is-open .mosaic__hint { opacity:0; }
+  /* a service's own screen replaces the closing line, never lies over it */
+  .dhome .mosaic.is-open .mcta, .dhome .mosaic.is-going .mcta { opacity:0 !important; pointer-events:none !important; transition:opacity .2s; }
+
+  /* 5 · contacts */
+  .dhome .contact { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; background:linear-gradient(160deg,#121216 40%,#24224f); }
+  .dhome .addr { display:grid; gap:26px; }
+  .dhome .addr div { padding-top:18px; border-top:1px solid var(--line); }
+  .dhome .addr p { margin-top:10px; font-size:22px; font-weight:600; letter-spacing:-.015em; }
+  /* the infinity sign: centred on the line of text, its colour flows through the rings' palette */
+  .dhome .inf { display:inline-block; font-size:1.25em; line-height:1; vertical-align:baseline; font-weight:800;
+    background:linear-gradient(90deg,#10b981,#3ec9d6,#3a36e0,#7b78ff,#b06cff,#e0619a,#ff7a55,#ffc145,#10b981) 0 0 / 300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:dh-inf 5s linear infinite; }
+  @keyframes dh-inf { to { background-position:-150% 0; } }
+  
+
+  /* "all prices": the bottom right corner of the page turned up, «Цены» on what shows under it. It is born from the
+     last pill of the services wall: as the camera ends its dive the pill shrinks into that word (.spot carries the
+     move), then the corner turns up and stays over the reviews. A tap, or pulling it, opens the prices; the corner
+     lies down again as the contacts come up. */
+  .dhome .spot { position:fixed; left:0; top:0; z-index:50; display:grid; place-items:center; box-sizing:border-box; border:0 solid #121216;
+    color:#121216; font-weight:700; letter-spacing:-.02em; white-space:nowrap; pointer-events:none; visibility:hidden; }
+  .dhome .spot::before { content:''; position:absolute; inset:0; border-radius:inherit; background:var(--c, #ffc145); opacity:var(--fill, 0); }
+  .dhome .spot span { position:relative; grid-area:1/1; }
+  .dhome .ftab { position:fixed; right:0; bottom:0; z-index:50; width:var(--cw); height:var(--cw); transform:scale(0); transform-origin:100% 100%;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1); text-decoration:none; color:#121216; touch-action:none; pointer-events:none; --cw:150px; }
+  .dhome .ftab.ready { transform:none; }
+  .dhome .ftab.gone { transform:scale(0); }
+  .dhome .ftab.ready:hover { transform:scale(1.18); } /* the corner turns up further */
+  .dhome .ftab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .dhome .ftab svg path { pointer-events:visiblePainted; cursor:pointer; } /* only the corner itself takes a tap, not the page beside it */
+  .dhome .ftab span { position:absolute; right:14px; bottom:12px; display:flex; align-items:center; gap:6px; pointer-events:none; color:#f5f2ea;
+    font-size:18px; font-weight:800; letter-spacing:-.02em; }
+  .dhome .ftab span::after { content:''; width:7px; height:7px; border-top:2.5px solid currentColor; border-right:2.5px solid currentColor; transform:translateY(1px); opacity:.6; } /* ↗ */
+  .dhome .ftab.pull { transition:none; }
+  /* the WebGL corner has taken over: the flat one only keeps the state */
+  .dhome .ftab.has-curl { opacity:0 !important; } .dhome .ftab.has-curl svg path { pointer-events:none !important; }
+  @media (max-width:860px) { .dhome .curl { display:none !important; } }
+  /* on a phone it stands at the right of the bottom edge: under the thumb, where the reviews screen is empty */
+  /* never on a phone or a screen up to 860 px wide (the owner's rule): the prices there are the phone home's folders */
+  @media (max-width:860px) { .dhome .ftab, .dhome .spot { display:none !important; } }
+  @media (prefers-reduced-motion:reduce) { .dhome .ftab { transition:none; } }
+  @media (prefers-reduced-motion:reduce) { .dhome .row, .dhome .live, .dhome .inf { animation:none; } }
+  /* the prices tab never covers content: screens it shows over keep its height free at the bottom */
+  .dhome #trust { padding-bottom:96px; }
+
+
+  /* the prices sheet: everything the current home page says, laid out to be scanned; it rises from the bottom over
+     the screen the person is on and goes back down to the same place */
+  html.sheet-open, html.sheet-open body { overflow:hidden; }
+  /* «Все услуги»: a panel with a folder tab that slides up over everything, holding the wall of service cells */
+  .dhome .mcta__row { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .dhome .mcta__all { height:58px; padding:0 26px; border:2.5px solid #121216; border-radius:999px; background:transparent; color:#121216; font:inherit; font-size:20px; font-weight:700; cursor:pointer;
+    transition:background .2s, color .2s; }
+  .dhome .mcta__all:hover { background:#121216; color:var(--mbg1,#ffc145); }
+  /* the phone prices screen, sliding up over the whole page */
+  .dhome .pmob { position:fixed; inset:0; z-index:66; background:#0e0e11; transform:translateY(100%); visibility:hidden;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), visibility 0s .5s; }
+  .dhome .pmob.on { transform:none; visibility:visible; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+  .dhome .pmob iframe { width:100%; height:100%; border:0; display:block; }
+  html:has(.pmob.on) .dhome .pcur { display:none; }
+  
+  
+  
+  
+  
+  
+  /* its folder tab, on the top edge; dragging it down (or the cross, Esc, the dark above) closes the panel */
+   /* its own layer: the tab shape stays above the dark scrim */
+  
+  
+  
+  
+  
+  
+  /* the page's plane pointer cannot follow the mouse into the panel's frame: there the usual pointer shows */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  /* the folder's top edge: the tab in front covers it, so it reads as one sheet with the tab */
+  
+  
+  
+  
+  
+  
+  
+  
+  /* folder tabs: each a trapezoid with a rounded top and an ink outline, in a colour of the palette, overlapping the
+     one to its right; the open one is the colour of the sheet, comes to the front and has no bottom edge */
+  /* real folder tabs: each is the top of a coloured card folder. The shape (sloping sides, rounded top, the base
+     flaring out into the folder's edge) is drawn per tab in an SVG sized to the tab (see the sheet script); card
+     colour lit from above with a bright rim, a soft shadow onto the folder behind. The open folder comes to the front:
+     its tab carries a white paper label, and the folder itself frames the price list in its colour. */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  /* the label stuck on the open tab */
+  
+  /* the open folder: its card around the list, the list on paper inside */
+  /* the folders behind the open one: their top edges peek above it, each a little higher, each tab standing on its
+     own folder's edge (set by the script) */
+   /* under every tab */
+  
+  
+  /* the open folder can be swiped aside: it follows the finger, tilts, and flies off; the next one comes forward */
+  
+  
+  
+  
+  @keyframes dh-fold-come { from { transform:translateY(-22px) scale(.96); filter:brightness(.9); } }
+  
+  
+  
+  
+  
+  @keyframes dh-pp-in { from { opacity:0; translate:0 10px; } }
+  
+  
+  
+  /* eight folders (?folders=8): tabs stand in four fixed places, only the open one and the next three show */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  @media (max-width:760px) {
+    
+    
+    
+    
+    
+    
+      /* short names: all four tabs fit a phone */
+    
+    
+    
+    
+    
+    
+  }
+
+  /* the request form on the contacts screen: the same fields as the home page's form (phone, name, an optional line
+     about the trip), in this page's manner: soft filled fields without borders, the liquid-glass button */
+  .dhome .leadf { padding:26px 26px 20px; border-radius:28px; background:rgba(255,255,255,.05);
+    box-shadow:inset 0 10px 20px -12px rgba(255,255,255,.18), 0 30px 60px rgba(0,0,0,.25); }
+  .dhome .leadf h3 { font-size:clamp(24px,2vw,32px); font-weight:800; letter-spacing:-.03em; }
+  .dhome .lead__sub { margin:8px 0 16px; font-size:15px; line-height:1.4; color:var(--soft); }
+  .dhome .lead__f { display:block; width:100%; margin-top:10px; padding:15px 18px; border:0; border-radius:16px; background:rgba(255,255,255,.08); color:var(--paper);
+    font:inherit; font-size:17px; resize:none; outline:none; transition:background .2s, box-shadow .2s; }
+  .dhome .lead__f::placeholder { color:#8a8a96; }
+  .dhome .lead__f:focus { background:rgba(255,255,255,.12); box-shadow:0 0 0 2px rgba(255,193,69,.55); }
+  .dhome .lead__f.bad { box-shadow:0 0 0 2px rgba(255,122,85,.8); }
+  .dhome .lead__go { position:relative; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:58px; margin-top:14px; border:0; border-radius:18px; overflow:hidden; cursor:pointer;
+    background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.07) 60%, rgba(255,255,255,.12));
+    -webkit-backdrop-filter:blur(10px) saturate(1.9); backdrop-filter:blur(10px) saturate(1.9);
+    box-shadow:inset 0 6px 10px -4px rgba(255,255,255,.55), inset 0 -8px 16px -6px rgba(255,255,255,.2), 0 10px 30px rgba(0,0,0,.25), 0 0 40px rgba(255,193,69,.12);
+    color:#fff; font:inherit; font-size:18px; font-weight:700; text-shadow:0 1px 10px rgba(0,0,0,.35); }
+  .dhome .lead__go::after { content:''; position:absolute; top:0; bottom:0; left:-30%; width:30%; pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,240,200,.18),transparent); animation:pb-sweep 6s ease-in-out infinite; }
+  .dhome .lead__go i { font-style:normal; transition:transform .25s; }
+  .dhome .lead__go:hover i { transform:translateX(4px); }
+  .dhome .lead__status { min-height:1.4em; margin-top:10px; font-size:15px; color:var(--sun); }
+  .dhome .d-lead__note { font-size:12px; color:#8a8a96; }
+  .dhome .d-lead__note a { color:var(--soft); }
+  .dhome .contact .addr { margin-top:24px; }
+  /* a narrow window on a computer (760–1000 px): the heading and the number keep clear of the form */
+  @media (max-width:1000px) { .dhome .contact { gap:28px; } .dhome .contact h2 { font-size:clamp(34px,4.6vw,48px); } .dhome .ring b { font-size:clamp(28px,3.6vw,40px); white-space:nowrap; } }
+  .dhome .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* phones */
+  @media (max-width:760px) {
+    .dhome .screen { padding:72px 20px 40px; }
+    .dhome .screen > .lbl { left:20px; top:24px; }
+    .dhome h2 { font-size:clamp(30px,8.5vw,40px); }
+    .dhome .sub { font-size:16px; }
+    .dhome #trust { padding:52px 20px 112px; gap:22px; justify-content:flex-start; }
+    .dhome #trust > .lbl { top:20px; }
+    .dhome #trust h2 { font-size:26px; }
+    .dhome #trust .sub { font-size:14px; margin-top:6px; }
+    .dhome .d-trust { grid-template-columns:minmax(0,1fr); gap:14px; }
+    .dhome #trust .rate { margin-top:10px; gap:10px; }
+    .dhome #trust .rate .d-num { font-size:44px; }
+    .dhome #trust .ya { font-size:14px; margin-top:4px; }
+    .dhome #trust .d-rows { margin-right:-20px; margin-left:-20px; -webkit-mask-image:none; mask-image:none; }
+    .dhome #trust .row.back { display:none; }
+    .dhome #trust .q { width:230px; padding:12px 14px; border-radius:18px; }
+    .dhome #trust .q p { font-size:13px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .dhome .d-refusal .sub { display:none; }
+    .dhome .risks { grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; align-items:start; } /* the short cards stay short */
+    .dhome .risk { padding:12px 12px; border-radius:16px; }
+    .dhome .risk b { font-size:13px; }
+    .dhome .risk p { font-size:12px; line-height:1.35; margin-top:4px; }
+    .dhome .risk .d-num { font-size:22px; margin-bottom:2px; }
+    .dhome .contact { grid-template-columns:minmax(0,1fr); gap:28px; align-content:start; }
+    .dhome .leadf { padding:20px 18px 16px; }
+    .dhome .ring b { font-size:clamp(28px,9vw,40px); white-space:nowrap; }
+    .dhome .addr p { font-size:18px; }
+    .dhome .mcta__t { font-size:clamp(34px,10vw,48px); }
+    .dhome .mcta__call { font-size:18px; height:52px; }
+    .dhome .mdet { padding:24px 20px; gap:18px; }
+    .dhome .mdet h2 { font-size:clamp(34px,10vw,48px); }
+    .dhome .mdet__facts { gap:24px; }
+    .dhome .mdet__list { flex-direction:column; align-items:center; gap:6px; font-size:15px; }
+    .dhome .mdet__acts { flex-direction:column; width:100%; }
+    .dhome .mbtn { justify-content:center; height:52px; font-size:16px; }
+    .dhome .since { font-size:16px; }
+  }
+  /* the mouse pointer: the BestVisa paper plane from the logo, nose up like the stryds arrow, white with a thin ink
+     outline and a slightly darker fold; nothing under it. Mouse only; text fields keep their own caret. */
+  html.plane-on .dhome, html.plane-on .dhome * { cursor:none !important; }
+  html.plane-on .dhome input, html.plane-on .dhome textarea { cursor:text !important; }
+  .dhome .pcur { position:fixed; left:0; top:0; z-index:100; pointer-events:none; opacity:0; transition:opacity .2s; }
+  .dhome .pcur.on { opacity:1; }
+  .dhome .pcur svg { display:block; overflow:visible; }
+  /* in the site: shown on a computer (wider than 860 px, or any width when the device is not a phone: a computer's
+     browser made narrow keeps this home, see the device check in Base.astro); the site's own header gives way to the
+     scene's top line */
+  .dhome { display:none; }
+  @media (min-width: 861px) {
+    .dhome { display:block; }
+    body:has(.dhome) .header { display:none; }
+    html:has(.dhome) { background:#121216; }
+  }
+  html.dev-phone .dhome .ftab, html.dev-phone .dhome .spot, html.dev-phone .dhome .curl { display:none !important; } /* never on a phone, at any width */
+  html.dev-desk .dhome { display:block; }
+  html.dev-desk body:has(.dhome) .header { display:none; }
+  html.dev-desk:has(.dhome) { background:#121216; }
+  @media (max-width: 860px) {
+    html.dev-desk .callhero, html.dev-desk .rscene, html.dev-desk .mhome, html.dev-desk body:has(.dhome) .mbar { display:none !important; }
+  }
+  /* «Написать нам» and the messengers as round icons, as on the phone */
+  .dhome .also { align-items:center; gap:12px; }
+  .dhome .also span { margin-right:4px; color:var(--soft); }
+  .dhome .also a.chat { display:grid; place-items:center; width:46px; height:46px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.08); }
+  .dhome .also a.chat svg { width:22px; height:22px; }
+  .dhome .chat--tg { color:#2aabee !important; } .dhome .chat--wa { color:#25d366 !important; } .dhome .chat--max { color:#8b6cff !important; }
+  /* the regular home blocks stay in the page for search engines only (hidden), as on the phone */
+  @media (min-width: 861px) {
+    body:has(.dhome) .home-rest:not(.is-open) { display:none; }
+    /* the old first screen stays only as the page's heading for screen readers and search engines */
+    body:has(.dhome) .hero--desktop { position:absolute !important; width:1px; height:1px; min-height:0 !important; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    body:has(.dhome) .hero--desktop .strip, body:has(.dhome) .hero--desktop .hero__photo, body:has(.dhome) .hero--desktop .hero__panel > :not(h1) { display:none !important; }
+  }
+  .dhome .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+</style>
+
+<script is:inline>
+  if (document.querySelector('[data-dhome]') && getComputedStyle(document.querySelector('[data-dhome]')).display !== 'none') { // only when shown
+  // reviews: short verbatim quotes from Yandex Maps (the same ones as the phone home)
+  const Q = [["Александр","Виза в Новую Зеландию одобрена! … Однозначно рекомендую Владимира и агентство!"],["Юра","Была сложная ситуация, никто не мог помочь в решении моего вопроса, а ребята взялись и сделали к тому же в кратчайшие сроки!"],["Юлия П.","Огромная благодарность Владимиру и его компании за крайне оперативное оформление загранпаспорта для ребенка…"],["Advocate Moscow","Через 11 дней у меня в руках паспорт! Быстро, четко и по делу."],["Анастасия Г.","Срочно нужен был загран. Сделали все быстро, точно в срок."],["Татьяна Калетина","Сделали все очень быстро! … через 5 раб дней паспорт на руках."],["Ирина Кремлева","Компания помогла нам сделать второй паспорт для визы в Китай. Все очень четко, быстро, удобно."],["Александр Осипов","Визу для Тайланда помогли оформить во время. Всегда на связи."],["Витас","В итоге и новый загранпаспорт оформил быстро, и Шенген сделали, хотя у меня был не простой случай."],["Анна Осипова","Уже не первый год пользуюсь услугами Бествиза. Паспорт сделали быстро, без задержек , все четко."],["Дмитрий Слободянюк","Очень оперативно и по делу оказали консультацию и помогли с оформлением документов."],["Сергей Петрович","Справились с задачей на 5+. … Паспорт получил в оговорённые сроки."]];
+  const ini = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const quote = ([a, t], k) => `<figure class="q" data-tone="${k % 4}"><header><i>${ini(a)}</i><div><b>${a}</b><em>★★★★★</em></div></header><p>${t}</p></figure>`;
+  document.querySelector('[data-rows]').innerHTML = [0, 1].map((r) => {
+    const part = Q.slice(r * 6, r * 6 + 6).map((q, j) => quote(q, r + j)).join('');
+    return `<div class="row${r === 1 ? ' back' : ''}" style="animation-duration:${50 + r * 12}s">${part}${part}</div>`;
+  }).join('');
+
+  // services by demand: visitors of each service page over the last year (Yandex Metrika, 2026-11-25), most
+  // visited first; prices are the pages' own figures
+  const SV = [
+    ['Срочный загранпаспорт','zagran-passport-srochno'],['Япония','viza-v-yaponiyu','от 5 900 ₽'],['Загранпаспорт','poluchit-zagranpasport-v-moskve','от 16 000 ₽'],
+    ['Таиланд','viza-v-tailand','от 30 000 ₽'],['Франция','viza-vo-francziyu','от 9 900 ₽'],
+    ['США','viza-v-ssha','от 10 900 ₽'],['Шенген','oformit-shengenskuyu-vizu','от 10 900 ₽'],['Испания','viza-v-ispaniyu','от 9 900 ₽'],['Зарубежные карты','karty-inostrannykh-bankov'],
+    ['Загран на 10 лет','zagranpasport-10-lev-novogo-obrazca'],['ВНЖ в Европе','vnzh-v-evrope'],['Срочный шенген','srochno-shengenskaya-viza','от 9 900 ₽'],['Карта АТЭС','karta-ates'],
+    ['Германия','viza-v-germaniyu','от 9 900 ₽'],['Туры за рубеж','tury-za-rubezh'],['Италия','viza-v-italiyu','от 9 900 ₽'],['Загран на 5 лет','zagran-starogo-obrazca-5-let'],
+    ['Австралия','viza-v-avstraliyu','29 000 ₽'],['Приглашения в РФ','priglasheniya-v-rf'],['Страхование','strakhovanie'],['Новая Зеландия','viza-v-novuyu-zelandiyu','43 000 ₽'],
+    ['Великобритания','viza-v-britaniyu','от 15 900 ₽'],['Венгрия','viza-v-vengriyu','от 9 900 ₽'],['Канада','viza-v-kanadu','от 29 000 ₽'],['Болгария','viza-v-bolgariyu','от 9 900 ₽'],
+    ['Кипр','viza-na-kipr','от 9 900 ₽'],['Китай','viza-v-kitay','от 9 900 ₽'],['Южная Корея','viza-v-yuzhnuyu-koreyu','от 3 900 ₽'],['Тайвань','viza-v-taivan','от 18 000 ₽'],
+    ['Швейцария','viza-v-shveytsariyu'],['Португалия','viza-v-portugaliyu'],['Греция','viza-v-greciyu','от 9 900 ₽'],['Индия','viza-v-indiyu','от 2 000 ₽'],
+    ['Сингапур','viza-v-singapur','15 000 ₽'],['Польша','viza-v-polshe'],['Чехия','viza-v-chehiyu'],['Австрия','viza-v-avstriyu'],
+    ['Нидерланды','viza-v-niderlandy'],['Финляндия','viza-v-finlyandiyu'],['Хорватия','viza-v-khorvatiyu'],['Мальта','viza-na-maltu'],
+  ];
+  // each service's main points, taken from its page (H1, price, term, the first features without "guarantee" claims)
+  const DET = {"zagran-passport-srochno":["Срочное оформление загранпаспорта в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-yaponiyu":["Виза в Японию под ключ","от 5 900 ₽","5-6 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"poluchit-zagranpasport-v-moskve":["Загранпаспорт в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-tailand":["Виза в Таиланд","от 30 000 ₽","от 2 дней",["Оформление официально через посольство Таиланда","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-vo-francziyu":["Виза во Францию","от 9 900 ₽","4-5 недель",["Оформление официально через визовый центр Франции","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-ssha":["Виза в США","от 10 900 ₽","от 2-4 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"oformit-shengenskuyu-vizu":["Оформление шенгенской визы в Москве","от 10 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-ispaniyu":["Виза в Испанию","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"karty-inostrannykh-bankov":["Зарубежные банковские карты","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"zagranpasport-10-lev-novogo-obrazca":["Биометрический загранпаспорт на 10 лет в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"vnzh-v-evrope":["ВНЖ в Европе","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"srochno-shengenskaya-viza":["Шенгенская виза срочно в Москве","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"karta-ates":["Карта АТЭС","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-germaniyu":["Виза в Германию","от 9 900 ₽","3-4 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"tury-za-rubezh":["Туры за рубеж","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-italiyu":["Виза в Италию","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"zagran-starogo-obrazca-5-let":["Загранпаспорт старого образца на 5 лет в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-avstraliyu":["Виза в Австралию","29 000 ₽","5-6 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"priglasheniya-v-rf":["Приглашения в РФ","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"strakhovanie":["Страхование","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-novuyu-zelandiyu":["Виза в Новую Зеландию","43 000 ₽","1,5-2 месяца",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-britaniyu":["Виза в Великобританию","от 15 900 ₽","от 3-х недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-vengriyu":["Виза в Венгрию","от 9 900 ₽","2-3 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-kanadu":["Виза в Канаду","от 29 000 ₽","2-4 месяца",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-bolgariyu":["Виза в Болгарию","от 9 900 ₽","4-6 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-na-kipr":["Виза на Кипр","от 9 900 ₽","2-3 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-kitay":["Виза в Китай","от 9 900 ₽","5-7 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-yuzhnuyu-koreyu":["Виза в Южную Корею","от 3 900 ₽","1-2 рабочих дня",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-taivan":["Виза в Тайвань","от 18 000 ₽","5-7 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-shveytsariyu":["Виза в Швейцарию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-portugaliyu":["Виза в Португалию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-greciyu":["Виза в Грецию","от 9 900 ₽","3-4 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-indiyu":["Виза в Индию","от 2 000 ₽","1-2 рабочих дня",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-singapur":["Виза в Сингапур","15 000 ₽","4-6 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-polshe":["Виза в Польшу","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-chehiyu":["Виза в Чехию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-avstriyu":["Виза в Австрию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-niderlandy":["Виза в Нидерланды","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-finlyandiyu":["Виза в Финляндию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-khorvatiyu":["Виза в Хорватию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-na-maltu":["Виза на Мальту","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]]};
+  // "see in detail": France leads to the paper-cloud page concept; the others to their current pages for now
+  const MORE = {}; // every service's own page
+  (() => {
+    const root = document.querySelector('[data-mosaic]'), pin = root.querySelector('[data-mpin]'), grid = root.querySelector('[data-mgrid]');
+    const hint = root.querySelector('[data-mhint]');
+    const fade = root.querySelector('[data-mfade]');
+    // a different background from the site's palette on every visit
+    const BG = [['#ffc145', '#ff9a4d'], ['#ffb199', '#ff7a55'], ['#b9b7ff', '#7b78ff'], ['#7fe3c1', '#22c3a0'], ['#f6a9cb', '#e0619a'], ['#d9b8ff', '#b06cff'], ['#c8e86a', '#8fcf5a']];
+    const bg = BG[Math.floor(Math.random() * BG.length)];
+    pin.style.setProperty('--mbg1', bg[0]);
+    pin.style.setProperty('--mbg2', bg[1]);
+    // The stryds wall, rebuilt from its own Lottie (data-load.json: 1728×1124 at 30 fps; the numbers below are its
+    // keyframes) and drawn the way Lottie draws it there: on a canvas, every frame, so pills and outlines stay sharp at
+    // any zoom and the lines thicken with it. The comp's frame F follows the scroll (Webflow scrubs the Lottie).
+    // 17 rows, 67 units high, touching; the middle row is typed in pill by pill (frames 1.5–13); other rows come in
+    // whole, a pair per frame (14–21); every row slides left 436 units (ease .4,0,.36,1), every other row shifted like
+    // bricks; the wall comes closer 1→1.71 (frames 10–82) and dives into the middle 1→15.77 (41–80). The pills leave
+    // before the dive ends: the middle row's outer ones from frame 45, the one the camera dives into fades over its
+    // last 4 frames, so the dive ends on the clean background. A pill holds one name, as on stryds (prices are on the
+    // service's own screen). Every service sits whole on the screen while the wall is full (frame 32), the most
+    // visited nearest the middle; the rest of the wall is copies of the eight most visited.
+    const BZ = (x1, y1, x2, y2) => (x) => { let t = x; for (let k = 0; k < 8; k++) { const cx = 3*x1*t*(1-t)**2 + 3*x2*t*t*(1-t) + t**3 - x; const d = 3*x1*(1-t)**2 + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(cx) < 1e-5 || d === 0) break; t = Math.min(1, Math.max(0, t - cx / d)); } return 3*y1*t*(1-t)**2 + 3*y2*t*t*(1-t) + t**3; };
+    const eSlide = BZ(0.4, 0, 0.36, 1), eNear = BZ(0.782, 0, 0.09, 1), eDive = BZ(0.674, 0, 0.667, 1), eFly = BZ(0.7, 0, 0.2, 1);
+    const key = (F, f0, f1, v0, v1, e) => (F <= f0 ? v0 : F >= f1 ? v1 : v0 + (v1 - v0) * e((F - f0) / (f1 - f0)));
+    const makeRows = (half) => Array.from({ length: 2 * half + 1 }, (_, i) => i - half).map((k) => {
+      const a = Math.abs(k);
+      return k === 0 ? { k, ip: 13, f0: 13, f1: 51, x0: 400, x1: -36 }
+        : { k, ip: 13 + a, f0: 13 + a, f1: 2 * (13 + a) + 25, x0: a % 2 ? 340 : 374, x1: a % 2 ? -96 : -62 };
+    });
+    let ROWS = makeRows(8); // 17 rows, as in the Lottie; tall narrow screens get more (see layout)
+    const wallScale = (F) => key(F, 10, 82, 1, 1.71, eNear) * key(F, 41, 80, 1, 15.77, eDive);
+    const rowX = (r, F) => (key(F, r.f0, r.f1, r.x0, r.x1, eSlide) - 50) * u;
+    const FULL = 32; // the frame at which every service must sit whole on the screen
+    const TOP = SV.slice(0, 8);
+    // placement order: the camera dives into the middle row's centre pill, which must be short like stryds' "Stryds"
+    // (a long name is wider than the screen at the end of the dive): Japan, the second most visited, goes there
+    const PLACE = [SV[1], SV[0], ...SV.slice(2)];
+    const cv = document.createElement('canvas');
+    cv.className = 'mosaic__cv';
+    grid.replaceWith(cv);
+    const ctx = cv.getContext('2d');
+    // the services as links too, for the keyboard and for search engines (the canvas is only a picture)
+    const nav = document.createElement('nav');
+    nav.className = 'sr';
+    nav.setAttribute('aria-label', 'Услуги');
+    nav.innerHTML = SV.map(([n, slug]) => `<a href="/uslugi/${slug}/">${n}</a>`).join('');
+    pin.append(nav);
+    let W = 0, VH = 0, dpr = 1, u = 1, h = 0, rows = [], going = false, centre = null, centreRow = null, SCAP = Infinity;
+    const scaleAt = (F) => Math.min(wallScale(F), SCAP);
+    const FONT = (px) => `600 ${px}px ${window.__fontFam || '"Manrope"'}, system-ui, sans-serif`;
+    const layout = () => {
+      W = pin.clientWidth; VH = pin.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr);
+      u = Math.max(W / 1728, VH / 1124);           // the comp fills the screen ("slice")
+      // a phone is tall and narrow: sized by its height the pills would be huge and most services would not fit,
+      // so there the pill size follows the width, and more rows fill the height
+      if (W < 760) u = W / 820;
+      ROWS = makeRows(Math.max(8, Math.ceil(VH / (67 * u) / 2) + 2));
+      h = 67 * u;                                  // row height: rows touch
+      ctx.font = FONT(h * 0.34);
+      const width = (item) => Math.max(h * 2.2, ctx.measureText(item[0]).width + h);
+      const S = wallScale(FULL), EXT = 1300 * u;  // a row reaches ±1300 units around its centre, enough for the slide
+      let next = 0, dup = 0;
+      rows = [];
+      // rows by distance from the middle; in each row pills go out from the point that sits at the screen's centre
+      // when the wall is full; a service goes into a slot only if its whole pill is then on the screen
+      [...ROWS].sort((a, b) => Math.abs(a.k) - Math.abs(b.k) || b.k - a.k).forEach((r) => {
+        const rx = rowX(r, FULL), y = r.k * h * S;
+        const rowOk = Math.abs(y) + (h * S) / 2 <= VH / 2 - 8;
+        const onScreen = (x, w) => rowOk && W / 2 + S * (rx + x) >= 8 && W / 2 + S * (rx + x + w) <= W - 8;
+        // the middle row's centre pill is the one the camera dives into: it sits at the screen's centre once the row
+        // has stopped (frame 51 on), as on stryds; the other rows grow from the point at the centre when the wall is full
+        const c0 = r.k === 0 ? -rowX(r, 80) : -rx, pills = [];
+        let R = c0, L = c0;
+        const put = (side, centred) => {
+          const at = (w) => (centred ? c0 - w / 2 : side > 0 ? R : L - w);
+          let item = null, copy = true, w, x;
+          if (next < PLACE.length) { w = width(PLACE[next]); x = at(w); if (centred && r.k === 0 || onScreen(x, w)) { item = PLACE[next++]; copy = false; } }
+          if (!item) { item = TOP[dup++ % TOP.length]; w = width(item); x = at(w); }
+          pills.push({ item, copy, x, w, ip: r.ip, op: 70 - Math.min(8, Math.max(0, Math.abs(r.k) - 1)) }); // all gone by frame 70, so the closing line stands on a clean background
+          if (centred) { L = x; R = x + w; } else if (side > 0) R = x + w; else L = x;
+        };
+        if (r.k % 2 === 0) put(1, true); else { put(1, false); put(-1, false); }
+        let side = 1;
+        while (R < EXT || L > -EXT) { if (side > 0 ? R < EXT : L > -EXT) put(side, false); side = -side; }
+        if (r.k === 0) {
+          // typed in left to right; outer pills leave first (frames 45–66); the pill at the centre fades last
+          // typed in from the screen's left edge to its right edge, as on stryds (the row stands still until frame 13)
+          const dist = (pl) => Math.abs(pl.x + pl.w / 2 + rowX(r, 66));
+          const far = Math.max(...pills.map(dist));
+          pills.forEach((pl) => {
+            const sx = (W / 2 + rowX(r, 0) + pl.x) / W;
+            pl.ip = 1.5 + 11.5 * Math.min(1, Math.max(0, sx));
+            pl.op = 45 + 21 * (1 - dist(pl) / far);
+          });
+          centre = pills[0]; centre.op = 1e9; // the pill the camera dives into stays: it turns into the prices spot
+          centreRow = r;
+          // the dive stops when that pill fills the frame (as on stryds' last "Stryds"), so it is whole when it turns
+          SCAP = Math.min((W * 0.88) / centre.w, (VH * 0.72) / h);
+        }
+        rows.push({ r, pills });
+      });
+      if (next < SV.length) console.warn('wall: not every service fits on the screen', SV.length - next);
+      paint();
+    };
+    // the camera: the wall's scale and offset; a click flies it into one pill
+    let F = 0, target = 0, gliding = false, hover = null, fly = null; // fly: { pill, row, t0, dir }
+    const camera = () => {
+      const S = scaleAt(F);
+      if (!fly) return { S, dx: 0, dy: 0, dim: 0 };
+      const t = Math.min(1, (performance.now() - fly.t0) / 850), e = eFly(fly.dir > 0 ? t : 1 - t);
+      const cx = rowX(fly.row.r, F) + fly.pill.x + fly.pill.w / 2, cy = fly.row.r.k * h;
+      const Sf = S * Math.min((W * 0.92) / (fly.pill.w * S), (VH * 0.9) / (h * S));
+      const Sc = S + (Sf - S) * e;
+      return { S: Sc, dx: -cx * Sc * e, dy: -cy * Sc * e, dim: e };
+    };
+    const paint = () => {
+      const { S, dx, dy, dim } = camera();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, VH);
+      ctx.translate(W / 2 + dx, VH / 2 + dy);
+      ctx.scale(S, S);
+      ctx.font = FONT(h * 0.34);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 2.2 * u;
+      ctx.strokeStyle = '#121216';
+      const left = (-W / 2 - dx) / S, right = (W / 2 - dx) / S, top = (-VH / 2 - dy) / S, bottom = (VH / 2 - dy) / S;
+      for (const { r, pills } of rows) {
+        const y = r.k * h;
+        if (y + h / 2 < top || y - h / 2 > bottom) continue;
+        const rx = rowX(r, F);
+        for (const pl of pills) {
+          if (F < pl.ip || F >= pl.op) continue;
+          if (pl === centre && morph > 0) continue; // the spot has taken it
+          const x = rx + pl.x;
+          if (x + pl.w < left || x > right) continue;
+          // the middle row's pills leave softly: the name fades first, then the empty outline (as stryds' "Stryds")
+          const a = Math.min(1, Math.max(0, (pl.op - F) / 4));
+          const ta = r.k === 0 ? Math.min(1, Math.max(0, (pl.op - 4 - F) / 4)) : 1;
+          const fa = fly && pl !== fly.pill ? 1 - 0.85 * dim : 1;
+          ctx.globalAlpha = a * fa;
+          ctx.beginPath();
+          ctx.roundRect(x, y - h / 2, pl.w, h, h / 2);
+          if (pl === hover && !fly) { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fill(); }
+          ctx.stroke();
+          ctx.globalAlpha = ta * fa;
+          ctx.fillStyle = '#121216';
+          ctx.fillText(pl.item[0], x + pl.w / 2, y + h * 0.02);
+        }
+      }
+      ctx.globalAlpha = 1;
+      spotDraw();
+    };
+    // the prices spot: from the scroll point where only the dive's pill is left (55% of the run) to 70%, that pill
+    // shrinks into the bottom right corner, its outline thins away, it fills with the wall's colour and its name
+    // gives way to "Цены"; scrolling back undoes it. After that it stays in the corner.
+    const spot = document.querySelector('[data-spot]'), ftab = document.querySelector('[data-ftab]');
+    ftab.style.setProperty('--c', bg[0]);
+    // the turned-up corner: the page's corner folded along the diagonal of a square at the bottom right; the flap (the
+    // back of the paper, light, darker towards its tip, curling a little) lies over the page and casts a shadow on it;
+    // the triangle it uncovers is dark, whatever the wall's colour, and «Цены» sits there in light letters
+    const drawFtab = () => {
+      const svg = ftab.querySelector('[data-ftab-svg]'), C = ftab.offsetWidth;
+      if (!C) return;
+      svg.setAttribute('viewBox', `0 0 ${C} ${C}`);
+      svg.innerHTML = `<defs>
+        <linearGradient id="fc-u" x1="1" y1="1" x2=".45" y2=".45"><stop offset="0" stop-color="#121216"/><stop offset=".85" stop-color="#26243a"/></linearGradient>
+        <linearGradient id="fc-f" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ede4"/><stop offset="1" stop-color="#c9c1b0"/></linearGradient></defs>
+        <path d="M${C} 0 L${C} ${C} L0 ${C} Z" fill="url(#fc-u)"/>
+        <path d="M${C} 0 Q${C * 0.36} ${C * 0.1} ${C * 0.05} ${C * 0.05} Q${C * 0.1} ${C * 0.36} 0 ${C} Z" fill="url(#fc-f)" style="filter:drop-shadow(-4px -4px 8px rgba(0,0,0,.35))"/>`;
+    };
+    // pulling the corner up opens the prices, as a tap does
+    let pull = null;
+    ftab.addEventListener('pointerdown', (e) => { pull = { y: e.clientY, d: 0 }; ftab.setPointerCapture(e.pointerId); });
+    ftab.addEventListener('pointermove', (e) => {
+      if (!pull) return;
+      pull.d = Math.min(0, e.clientY - pull.y);
+      if (pull.d < -4) { ftab.classList.add('pull'); ftab.style.transform = `translateY(${pull.d * 0.6}px)`; }
+    });
+    const pullEnd = (e) => {
+      if (!pull) return;
+      const d = pull.d; pull = null; ftab.classList.remove('pull'); ftab.style.transform = '';
+      if (d < -30) { e.preventDefault(); ftab.click(); }
+    };
+    ftab.addEventListener('pointerup', pullEnd); ftab.addEventListener('pointercancel', pullEnd);
+    const spotA = spot.querySelector('[data-spot-a]'), spotB = spot.querySelector('[data-spot-b]');
+    spot.style.setProperty('--c', '#121216'); // it ends as the dark under the corner, its word turning light
+    let morph = 0;
+    const ss = (t) => t * t * (3 - 2 * t);
+    const spotDraw = () => {
+      if (!centre) return;
+      morph = Math.min(1, Math.max(0, (pNow - 0.55) / 0.15));
+      if (going) morph = Math.max(morph, 0);
+      const m = ss(morph);
+      const done = morph >= 1;
+      spot.style.visibility = morph > 0 && !done ? 'visible' : 'hidden';
+      ftab.classList.toggle('ready', done);
+      spotA.textContent = centre.item[0];
+      if (morph <= 0 || done) return;
+      const S = scaleAt(F), r0 = pin.getBoundingClientRect();
+      // the pill on the screen now
+      const pw = centre.w * S, ph = h * S;
+      const px = r0.left + W / 2 + S * (rowX(centreRow, F) + centre.x), py = r0.top + VH / 2 - ph / 2;
+      // where it lands: the word «Цены» under the turned-up corner, at the bottom right
+      const vw = document.documentElement.clientWidth, vh = innerHeight; // without the scrollbar
+      const TW = 96, TH = 40, cx = vw - TW - 6, cy = vh - TH - 4;
+      const w = pw + (TW - pw) * m, hh = ph + (TH - ph) * m;
+      spot.style.width = `${w}px`; spot.style.height = `${hh}px`;
+      spot.style.translate = `${px + (cx - px) * m}px ${py + (cy - py) * m}px`; // not "transform": the hover and hide "scale" would scale the position too
+      spot.style.borderWidth = `${2.2 * u * S * (1 - m)}px`;
+      spot.style.setProperty('--fill', String(m));
+      spot.style.color = m > 0.5 ? '#f5f2ea' : '#121216';
+      const fa = h * 0.34 * S, fb = 18;
+      spot.style.fontSize = `${fa + (fb - fa) * m}px`;
+      spot.style.fontWeight = String(Math.round(600 + 200 * m));
+      spotA.style.opacity = String(1 - ss(Math.min(1, morph / 0.5)));
+      spotB.style.opacity = String(ss(Math.min(1, Math.max(0, (morph - 0.45) / 0.45))));
+      spot.style.borderRadius = `${hh / 2}px`; // a pill all the way, then the corner turns up over it
+    };
+    addEventListener('resize', () => { spotDraw(); drawFtab(); });
+    // the real paper corner (WebGL, three.js; /media/js/page-curl.js), loaded the first time the corner turns up. The flat
+    // corner above keeps the state (in, out, pressed) and stays as it is where WebGL is missing.
+    let curl = null, curlLoading = false;
+    const curlOn = () => ftab.classList.contains('ready') && !ftab.classList.contains('gone') && innerWidth > 860;
+    const cornerColor = () => { const el = document.elementFromPoint(innerWidth - 6, innerHeight - 6); return el && el.closest('[data-mosaic]') ? bg[1] : '#121216'; };
+    new MutationObserver(() => {
+      if (!curl && !curlLoading && curlOn()) {
+        curlLoading = true;
+        import('/media/js/page-curl.js').then(({ mountCurl }) => {
+          curl = mountCurl({ host: ftab.parentElement, frontColor: cornerColor, onOpen: () => ftab.click() });
+          if (curl) { ftab.classList.add('has-curl'); curl.setShown(curlOn()); }
+        }).catch(() => {});
+      }
+      if (curl) curl.setShown(curlOn());
+    }).observe(ftab, { attributes: true, attributeFilter: ['class'] });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(drawFtab); drawFtab();
+    // which pill is under a point of the screen
+    const pick = (mx, my) => {
+      const r0 = pin.getBoundingClientRect(), S = scaleAt(F);
+      const lx = (mx - r0.left - W / 2) / S, ly = (my - r0.top - VH / 2) / S;
+      const row = rows.find(({ r }) => Math.abs(ly - r.k * h) <= h / 2);
+      if (!row) return null;
+      const rx = rowX(row.r, F);
+      // the dive's pill is no longer there to press once it has started turning into the prices tab
+      const pill = row.pills.find((pl) => F >= pl.ip && F < pl.op && !(pl === centre && morph > 0) && lx >= rx + pl.x && lx <= rx + pl.x + pl.w);
+      return pill ? { row, pill } : null;
+    };
+    // scroll → comp frame. While the rings slide away over this screen, the middle row is typed in from the left edge
+    // (frames 0–13), so the screen is never empty once it shows; then the scroll plays frames 13–75 over the first 70%
+    // of the run, as Webflow scrubs the Lottie, eased a little so it glides. The closing line comes up from faint to
+    // full while the last outline goes (58–74%), so there is no empty pause; the screen then slides away
+    let busy = false, seenAt = 0, pNow = 0;
+    const dim = root.querySelector('[data-mdim]');
+    const mcta = root.querySelector('[data-mcta]');
+    const glide = () => {
+      F += (target - F) * 0.18;
+      if (Math.abs(target - F) < 0.02) F = target;
+      paint();
+      if (F !== target) requestAnimationFrame(glide); else gliding = false;
+    };
+    // the «scroll on» arrow comes up only after 2.5 s on this screen (who scrolls on by themselves never sees it)
+    let hintSince = 0, hintTimer = 0;
+    const showHint = (want, redraw) => {
+      if (!want) { hintSince = 0; clearTimeout(hintTimer); }
+      else if (!hintSince) { hintSince = performance.now(); clearTimeout(hintTimer); hintTimer = setTimeout(redraw, 2550); }
+      const on = want && performance.now() - hintSince >= 2500;
+      hint.style.opacity = on ? 1 : 0; hint.style.visibility = on ? 'visible' : 'hidden'; // hidden, its arrow takes no clicks
+    };
+    const draw = () => {
+      busy = false;
+      if (going) return;
+      const rect = root.getBoundingClientRect();
+      // the first 100vh of this section is the rings screen sliding away over it: the wall comes up out of the dark,
+      // and the middle row starts typing while the rings are still partly in view, as on stryds
+      const shown = Math.min(1, Math.max(0, -rect.top / innerHeight));
+      dim.style.opacity = ((1 - shown) * 0.55).toFixed(3); // dimmed, never black: the wall is seen from the start
+      const run = root.offsetHeight - 2 * innerHeight;
+      const p = Math.min(1, Math.max(0, (-rect.top - innerHeight) / Math.max(1, run)));
+      // frames 0–13 (the middle row typed in) follow the rings sliding away: the row is complete when they are gone
+      const typed = 1.5 + 11.5 * Math.min(1, shown / 0.85); // the first pill is there as soon as the screen shows
+      target = shown < 1 ? typed : 13 + 62 * Math.min(1, p / 0.6);
+      pNow = shown < 1 ? 0 : p;
+      if (!gliding) { gliding = true; requestAnimationFrame(glide); }
+      showHint(target < 14 && shown >= 0.99, draw); // the wall standing, the middle row typed in
+      const c = Math.min(1, Math.max(0, (p - 0.7) / 0.14));
+      mcta.style.opacity = (c * c * (3 - 2 * c)).toFixed(3);
+      mcta.style.transform = '';
+      mcta.classList.toggle('on', c > 0.9);
+      fade.style.opacity = '0'; // the screen now leaves by sliding up, not by darkening
+    };
+    // click: the camera flies into the pill, then the service's screen opens over it; "Назад" flies back out
+    const det = root.querySelector('[data-mdet]');
+    const open = (slug) => {
+      const [h1, price, term, feats] = DET[slug] || ['', '', '', []];
+      const sv = SV.find((x) => x[1] === slug) || [];
+      const pr = price || sv[2] || '';
+      det.querySelector('[data-dk]').textContent = sv[0] || '';
+      det.querySelector('[data-dt]').textContent = h1 || sv[0] || '';
+      det.querySelector('[data-dfacts]').innerHTML = (pr ? `<div><dt>Стоимость</dt><dd>${pr}</dd></div>` : '') + (term ? `<div><dt>Срок</dt><dd>${term}</dd></div>` : '');
+      det.querySelector('[data-dl]').innerHTML = feats.map((f) => `<li>${f}</li>`).join('');
+      det.querySelector('[data-dmore]').href = MORE[slug] || `/uslugi/${slug}/`;
+      det.classList.add('on');
+      det.setAttribute('aria-hidden', 'false');
+      root.classList.add('is-open');
+      det.querySelector('[data-dmore]').focus({ preventScroll: true });
+    };
+    const flyLoop = () => { paint(); if (fly && performance.now() - fly.t0 < 850) requestAnimationFrame(flyLoop); };
+    const go = (hit) => {
+      going = true;
+      root.classList.add('is-going');
+      fly = { ...hit, t0: performance.now(), dir: 1 };
+      cv.style.transition = 'opacity .3s .6s';
+      cv.style.opacity = '0';
+      requestAnimationFrame(flyLoop);
+      setTimeout(() => open(hit.pill.item[1]), 800);
+    };
+    cv.addEventListener('click', (e) => {
+      if (going) return;
+      const hit = pick(e.clientX, e.clientY);
+      if (!hit) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(`/uslugi/${hit.pill.item[1]}/`, '_blank'); return; } // a new tab, as with a link
+      go(hit);
+    });
+    const close = () => {
+      det.classList.remove('on');
+      det.setAttribute('aria-hidden', 'true');
+      root.classList.remove('is-open', 'is-going');
+      cv.style.transition = 'opacity .25s';
+      cv.style.opacity = '';
+      fly = { ...fly, t0: performance.now(), dir: -1 };
+      requestAnimationFrame(flyLoop);
+      setTimeout(() => { fly = null; going = false; cv.style.transition = ''; paint(); draw(); }, 870);
+    };
+    det.querySelector('[data-dback]').addEventListener('click', close);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && det.classList.contains('on')) close(); });
+    // hover: the pill under the mouse lights up; a light spot follows the mouse, as on stryds
+    pin.addEventListener('pointermove', (e) => {
+      const r = pin.getBoundingClientRect();
+      pin.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      pin.style.setProperty('--my', `${e.clientY - r.top}px`);
+      if (going) return;
+      const hit = pick(e.clientX, e.clientY);
+      const pl = hit ? hit.pill : null;
+      cv.style.cursor = pl ? 'pointer' : '';
+      if (pl !== hover) { hover = pl; paint(); }
+    });
+    pin.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', () => { if (!going) { layout(); draw(); } });
+    const start = () => { layout(); draw(); };
+    document.fonts ? document.fonts.ready.then(start) : start();
+    start();
+  })();
+
+  // the rings: the stryds hero_mobile Lottie in numbers, as in Rings.astro on the phone home (dark tone, city photos).
+  // A ring is born at the centre every 70 frames and grows 60% → 249% over 604 frames; its gradient arc draws from
+  // the top over 450 frames; the track under it darkens; older rings lie on top. Drawn on a canvas, not in SVG: the
+  // browser threw away its picture of the huge SVG while the page was scrolled down and redrew it on return, which
+  // flashed. A canvas keeps its picture. The scene script sets the zoom (window.__ringsZoom).
+  (() => {
+    const cv = document.querySelector('[data-rings]'), ctx = cv.getContext('2d');
+    // the Lottie's own six gradients, in its order (green-teal, blue-teal, purple-indigo, purple-red, orange-red, green-yellow)
+    const GRADS = [['#2ed158','#17cc8b','#00c7be'],['#0584ff','#03a5df','#00c7be'],['#bf59f2','#8e5af9','#5d5bff'],['#bf59f2','#df48a8','#ff375e'],['#fe9f05','#fe7220','#ff453a'],['#2ed158','#96d430','#fed709']];
+    const CITIES = ['paris','tokyo','new-york','bangkok','rome','london','barcelona','santorini','alps'].map((c) => { const im = new Image(); im.src = `/media/cities/${c}.jpg`; return im; });
+    const POOL = 9;
+    const clamp = (v) => Math.min(1, Math.max(0, v)), mod = (a, b) => ((a % b) + b) % b;
+    const bezier = (x1, y1, x2, y2) => (x) => { let t = x; for (let k = 0; k < 8; k++) { const cx = 3*x1*t*(1-t)**2 + 3*x2*t*t*(1-t) + t**3 - x; const d = 3*x1*(1-t)**2 + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(cx) < 1e-5 || d === 0) break; t = clamp(t - cx / d); } return 3*y1*t*(1-t)**2 + 3*y2*t*t*(1-t) + t**3; };
+    const trimEase = bezier(.305, 0, 0, 1), softEase = bezier(.333, 0, .667, 1), mix = (a, b, t) => Math.round(a + (b - a) * t);
+    const grads = {};
+    const grad = (n) => {
+      const k = mod(n, GRADS.length);
+      if (!grads[k]) { const g = ctx.createLinearGradient(-315, -484, 412, 405); GRADS[k].forEach((c, j) => g.addColorStop(j / 2, c)); grads[k] = g; }
+      return grads[k];
+    };
+    let W = 0, H = 0, dpr = 1;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      grads.length = 0; for (const k in grads) delete grads[k];
+    };
+    const draw = () => {
+      const f = clock / (1000 / 60), nNow = Math.floor(f / 70);
+      // stryds plays the same rings in two frames: 1250×1667 on a phone (hero_mobile), 1932×1257 from 768px wide
+      // (Hero_Desktop); "slice": the frame fills the screen, the larger side decides; then the scene's zoom (stryds starts at 1.15)
+      const [fw, fh] = W < 768 ? [1250, 1667] : [1932, 1257];
+      const unit = Math.max(W / fw, H / fh) * (window.__ringsZoom || 1.15);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // oldest last, so it lies on top
+      for (let n = nNow; n > nNow - POOL; n--) {
+        const age = f - 70 * n;
+        if (age < 0 || age > 604) continue;
+        // on a wide screen the oldest ring is still in the corners when it dies: it fades over its last 120 frames
+        const alpha = softEase(clamp(age / 44)) * softEase(clamp((604 - age) / 120));
+        if (alpha <= 0) continue;
+        const sc = ((60 + (189 * age) / 604) / 100) * unit;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.setTransform(dpr * sc, 0, 0, dpr * sc, (dpr * W) / 2, (dpr * H) / 2);
+        const w = softEase(clamp(age / 269));
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = 149; ctx.strokeStyle = `rgb(${mix(16, 34, w)},${mix(16, 34, w)},${mix(16, 34, w)})`;
+        ctx.beginPath(); ctx.arc(0, 0, 536.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = '#101010'; // the track's edges: a 1-unit line, as in the Lottie
+        ctx.beginPath(); ctx.arc(0, 0, 462, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 611, 0, Math.PI * 2); ctx.stroke();
+        const end = 0.11826 + (1 - 0.11826) * trimEase(clamp(age / 450));
+        ctx.lineWidth = 149.6; ctx.lineCap = 'round'; ctx.strokeStyle = grad(n);
+        ctx.beginPath(); ctx.arc(0, 0, 536, -Math.PI / 2, -Math.PI / 2 + end * Math.PI * 2); ctx.stroke();
+        // the round city photo at the start of the arc
+        ctx.beginPath(); ctx.arc(0, -535, 58.5, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill();
+        const im = CITIES[mod(n, CITIES.length)];
+        if (im.complete && im.naturalWidth) {
+          ctx.clip();
+          const s2 = Math.max(117 / im.naturalWidth, 117 / im.naturalHeight), iw = im.naturalWidth * s2, ih = im.naturalHeight * s2;
+          ctx.drawImage(im, -iw / 2, -535 - ih / 2, iw, ih);
+        }
+        ctx.restore();
+      }
+    };
+    // the rings' own clock runs only while they are on screen, so after scrolling back they go on from where they stopped
+    let on = false, clock = 0, last = 0;
+    const loop = (now) => { if (!on) return; clock += Math.min(50, now - last); last = now; draw(); requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(cv);
+    addEventListener('resize', () => { size(); draw(); });
+    size(); draw();
+  })();
+
+  // the scene: scrolling brings the rings closer (1.15× → 2×) and moves through the lines in the middle:
+  // "BestVisa", three short lines, then the manifesto with the call; the first card then slides over it
+  (() => {
+    const root = document.querySelector('[data-scene]'), rings = root.querySelector('[data-rings]');
+    const says = [...root.querySelectorAll('[data-say]')], hint = root.querySelector('[data-hint]');
+    let busy = false;
+    // the «scroll on» arrow comes up only after 2.5 s on this screen (who scrolls on by themselves never sees it)
+    let hintSince = 0, hintTimer = 0;
+    const showHint = (want, redraw) => {
+      if (!want) { hintSince = 0; clearTimeout(hintTimer); }
+      else if (!hintSince) { hintSince = performance.now(); clearTimeout(hintTimer); hintTimer = setTimeout(redraw, 2550); }
+      const on = want && performance.now() - hintSince >= 2500;
+      hint.style.opacity = on ? 1 : 0; hint.style.visibility = on ? 'visible' : 'hidden'; // hidden, its arrow takes no clicks
+    };
+    const draw = () => {
+      busy = false;
+      const run = root.offsetHeight - innerHeight; // the lines end exactly when the screen starts to slide away (no dead hold)
+      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / Math.max(1, run)));
+      window.__ringsZoom = 1.15 + 0.85 * p; // drawn into the canvas, not a CSS scale, so the rings stay sharp
+      rings.style.opacity = (1 - 0.6 * Math.max(0, (p - 0.75) / 0.25)).toFixed(3);
+      const k = Math.min(says.length - 1, Math.floor(p * says.length * 0.999 + (p >= 1 ? 1 : 0)));
+      says.forEach((s, i) => s.classList.toggle('on', i === k));
+      showHint(p < 0.04, draw);
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', draw);
+    draw();
+  })();
+
+  // one gesture, one step: the home is a row of states (each line of the rings scene, the wall typed, the whole wall,
+  // the dive, the prices tab, the closing line, the reviews, the contacts). However hard the wheel, the trackpad or the
+  // finger goes, the page moves to the next state (or the one before) and stops there; the rest of that gesture —
+  // a trackpad's long tail, a fast flick — is swallowed. Keys do the same. A scroll by other means (the scrollbar,
+  // find on page) settles on the nearest state when it stops. Off while a sheet, a panel or a service screen is open.
+  (() => {
+    if (new URLSearchParams(location.search).has('at')) return; // a still frame for the flow page
+    const H = () => innerHeight;
+    const el = (q) => document.querySelector(q);
+    const top = (n) => n.getBoundingClientRect().top + scrollY;
+    // the states, as scroll positions (recomputed on resize: they depend on the window's height)
+    let stops = [];
+    const build = () => {
+      const scene = el('[data-scene]'), mosaic = el('[data-mosaic]');
+      const sRun = scene.offsetHeight - H(), mTop = top(mosaic), mRun = mosaic.offsetHeight - 2 * H();
+      const mEnd = mTop + mosaic.offsetHeight;
+      const at = (p) => mTop + H() + mRun * p; // the wall's own progress, as its script reads it
+      stops = [
+        0, sRun * 0.3, sRun * 0.5, sRun * 0.7, sRun * 0.94, // «BestVisa», the three lines, the manifesto
+        at(0), at(0.9),                                      // the wall typed; one gesture plays the whole wall (it fills, slides, the camera dives) to the closing line
+        mEnd + H() * 0.5,                                    // the reviews, held
+        (() => { const c = el('[data-stage="contact"]'); return top(c) + c.offsetHeight - H(); })(), // the contacts (below them the site's own blocks scroll as usual)
+      ].map(Math.round);
+    };
+    const nearest = (y) => stops.reduce((b, s, i) => (Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b), 0);
+    const below = (dir) => scrollY >= stops[stops.length - 1] - 2 && (dir > 0 || scrollY > stops[stops.length - 1] + 2);
+    const blocked = () => !!document.querySelector('.mosaic.is-open, .mosaic.is-going, .sheet.on, .drawer.on, .pmob.on');
+    // the move: eased, its length growing a little with the distance
+    let moving = false, cur = 0, run = 0, stepEnd = 0;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const go = (i) => {
+      i = Math.max(0, Math.min(stops.length - 1, i));
+      cur = i;
+      const from = scrollY, to = stops[i], d = to - from;
+      if (Math.abs(d) < 2) return;
+      // a long way (the whole services wall in one go) takes its time, so every state of it is seen on the way
+      const dur = Math.abs(d) > 2 * H() ? 2400 : Math.min(1100, 650 + Math.abs(d) * 0.25), t0 = performance.now(), id = ++run;
+      moving = true;
+      document.documentElement.style.scrollBehavior = 'auto';
+      const step = (now) => {
+        if (id !== run) return;
+        const t = Math.min(1, (now - t0) / dur);
+        scrollTo(0, from + d * ease(t));
+        if (t < 1) requestAnimationFrame(step); else { moving = false; stepEnd = performance.now(); }
+      };
+      requestAnimationFrame(step);
+    };
+    const stepBy = (dir) => { if (blocked()) return; go((moving ? cur : nearest(scrollY)) + dir); };
+    // the wheel (and a trackpad): a gesture is the run of events until a pause of 220 ms; it makes one step as soon as
+    // its movement adds up to 6 px (a trackpad starts with 1–2 px events), and the rest of it is swallowed. A Mac
+    // trackpad keeps sending fading events for a second or two after the fingers leave, so a new swipe often comes with
+    // no pause at all: it is told by its events growing again where the coasting ones only fade
+    let lastWheel = 0, acc = 0, used = false, prev = 0, low = Infinity, fading = false, down = 0, rise = 0, wheelBase = null;
+    addEventListener('wheel', (e) => {
+      if (blocked() || e.ctrlKey) return; // pinch-zoom stays the browser's
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a sideways scroll (the review rows) stays theirs
+      if (!moving && below(e.deltaY)) return; // under the contacts: ordinary scrolling
+      e.preventDefault();
+      const now = performance.now(), a = Math.abs(e.deltaY);
+      let fresh = now - lastWheel > 220;
+      if (!fresh && used) {
+        down = a <= prev ? down + 1 : 0;
+        if (down >= 6) fading = true; // coasting: six events in a row that do not grow (a finger is never that even)
+        if (fading) low = Math.min(low, a);
+        rise = a > prev ? rise + 1 : 0;
+        // a new swipe grows steadily (three events in a row, well above the coasting level); a single jump is only the
+        // browser merging two coasting events, so it never counts. Never while the page is still moving.
+        if (fading && rise >= 3 && a >= low * 3 && a - low >= 20 && !moving && performance.now() - stepEnd > 250) fresh = true;
+      }
+      if (fresh) { acc = 0; used = false; fading = false; low = Infinity; down = 0; rise = 0; wheelBase = null; }
+      lastWheel = now; prev = a;
+      if (used) return;
+      acc += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      // a step takes a clear intent: 80 px in one gesture (a mouse wheel click is about 100); less only leans the page
+      // that way, and it settles back when the gesture stops
+      if (Math.abs(acc) >= 80) { used = true; stepBy(Math.sign(acc)); return; }
+      if (!moving) { if (wheelBase === null) wheelBase = stops[nearest(scrollY)]; scrollTo(0, wheelBase + Math.sign(acc) * Math.min(60, Math.abs(acc) * 0.3)); }
+    }, { passive: false });
+    // a finger: a vertical swipe of 30 px or more is one step; sideways swipes (the review rows) are left alone
+    let ty = null, tx = null, decided = false;
+    addEventListener('touchstart', (e) => { if (blocked()) return; ty = e.touches[0].clientY; tx = e.touches[0].clientX; decided = false; }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if (ty === null || blocked()) return;
+      const dy = e.touches[0].clientY - ty, dx = e.touches[0].clientX - tx;
+      if (!decided && Math.abs(dx) > Math.abs(dy) + 4) { ty = null; return; } // a sideways swipe
+      decided = true;
+      e.preventDefault(); // the page does not scroll by itself under the finger
+    }, { passive: false });
+    addEventListener('touchend', (e) => {
+      if (ty === null) return;
+      const dy = e.changedTouches[0].clientY - ty; ty = null;
+      if (Math.abs(dy) < 30 || moving) return;
+      stepBy(dy < 0 ? 1 : -1);
+    }, { passive: true });
+    // keys
+    addEventListener('keydown', (e) => {
+      if (blocked() || e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (scrollY > stops[stops.length - 1] + 2) return; // under the contacts: keys scroll as usual
+      const k = e.key, dir = k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey) ? 1 : k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey) ? -1 : 0;
+      if (k === 'Home') { e.preventDefault(); go(0); return; }
+      if (!dir) return;
+      e.preventDefault();
+      if (!moving) stepBy(dir);
+    });
+    // any other scroll (the scrollbar, find on page): when it stops, settle on the nearest state
+    let idle = 0;
+    addEventListener('scroll', () => {
+      if (moving) return;
+      clearTimeout(idle);
+      idle = setTimeout(() => { if (!moving && !blocked() && scrollY <= stops[stops.length - 1] + 2) { const i = nearest(scrollY); if (Math.abs(stops[i] - scrollY) > 4) go(i); } }, 180);
+    }, { passive: true });
+    addEventListener('resize', () => { build(); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(build, 200));
+    build();
+    // «scroll on»: one round arrow at the bottom of every screen but the last (the contacts). It comes up 2.5 s after the
+    // page has stopped on a screen (who scrolls on by themselves never sees it); a press is one step down, with a ring
+    // spreading from it. The first screen and the services wall also have words over it (.hint, .mosaic__hint).
+    const cue = document.createElement('button');
+    cue.type = 'button'; cue.className = 'nextcue'; cue.setAttribute('aria-label', 'Листать дальше');
+    cue.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';
+    (document.querySelector('[data-dhome]') || document.body).append(cue);
+    cue.addEventListener('click', () => {
+      const r = document.createElement('span'); r.className = 'ripple'; cue.append(r);
+      r.addEventListener('animationend', () => r.remove());
+      if (!moving) stepBy(1);
+    });
+    let cueSince = 0, cueAt = -1;
+    setInterval(() => {
+      const i = nearest(scrollY), still = !moving && !blocked() && Math.abs(scrollY - stops[i]) < 4 && i < stops.length - 1;
+      if (!still || i !== cueAt) { cueSince = 0; cueAt = i; } // a new screen starts its own 2.5 s
+      if (still && !cueSince) cueSince = performance.now();
+      cue.classList.toggle('on', still && performance.now() - cueSince >= 2500);
+    }, 200);
+    window.__stops = () => stops; // for checks
+  })();
+
+  // the «Цены» tab opens the prices screen over the page (the wide layout of the price folders)
+  (() => {
+    const bar = document.querySelector('[data-pricebar]'), pmob = document.querySelector('[data-pmob]');
+    if (!bar || !pmob) return;
+    const open = () => {
+      let f = pmob.querySelector('iframe');
+      if (!f) { f = document.createElement('iframe'); f.src = '/_mockups/prices-mobile/?embed'; f.title = 'Цены и услуги'; pmob.append(f); f.addEventListener('load', () => f.focus()); }
+      pmob.classList.add('on'); pmob.setAttribute('aria-hidden', 'false');
+      setTimeout(() => f.focus(), 50); // keys (↑ ↓, Esc) go to the screen
+      document.documentElement.classList.add('sheet-open');
+      bar.classList.add('gone');
+    };
+    const close = () => {
+      pmob.classList.remove('on'); pmob.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('sheet-open');
+      window.dispatchEvent(new Event('scroll')); // the tab decides again whether to show
+    };
+    addEventListener('message', (e) => { if (e.data === 'prices:close') close(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && pmob.classList.contains('on')) close(); });
+    bar.addEventListener('click', (e) => { e.preventDefault(); open(); });
+  })();
+
+  // the "all prices" bar: comes up with the closing line of the services screen, stays over the reviews, goes away
+  // as the contacts come up (and while a service's own screen is open)
+  (() => {
+    const bar = document.querySelector('[data-pricebar]');
+    const mosaic = document.querySelector('[data-mosaic]'), contact = document.querySelector('[data-stage="contact"]');
+    const draw = () => {
+      // the same scroll point at which the closing line starts to come up (60% of the services screen's run)
+      const r = mosaic.getBoundingClientRect(), run = mosaic.offsetHeight - 2 * innerHeight;
+      const ctaUp = (-r.top - innerHeight) / run > 0.7;
+      const contactsUp = contact.getBoundingClientRect().top < -innerHeight * 0.4;
+      const open = mosaic.classList.contains('is-open') || mosaic.classList.contains('is-going') || document.querySelector('.sheet.on, .drawer.on, .pmob.on');
+      const on = ctaUp && !contactsUp && !open;
+      bar.classList.toggle('gone', contactsUp || open);
+      bar.setAttribute('aria-hidden', String(!on));
+      bar.tabIndex = on ? 0 : -1;
+    };
+    addEventListener('scroll', draw, { passive: true }); // cheap: a few rects and one class
+    new MutationObserver(draw).observe(mosaic, { attributes: true, attributeFilter: ['class'] });
+    draw();
+  })();
+
+  // the reviews and the contacts: while the screen before slides away, their text comes up with the scroll, from
+  // faint to full and a little from below (each block a bit later than the one before); scrolling back reverses it
+  (() => {
+    const stages = [...document.querySelectorAll('.stage')].map((st) => ({ st, blocks: [...st.querySelectorAll('.rv')] }));
+    let busy = false;
+    const draw = () => {
+      busy = false;
+      stages.forEach(({ st, blocks }) => {
+        const r = Math.min(1, Math.max(0, -st.getBoundingClientRect().top / innerHeight));
+        blocks.forEach((b, i) => {
+          const t = Math.min(1, Math.max(0, (r + 0.25 - i * 0.07) / 0.6)), e = t * t * (3 - 2 * t); // faint from the first moment, never an empty screen
+          b.style.opacity = e.toFixed(3);
+          b.style.transform = e < 1 ? `translateY(${((1 - e) * 36).toFixed(1)}px)` : '';
+        });
+      });
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', draw);
+    draw();
+  })();
+  (() => {
+    if (!matchMedia('(pointer:fine)').matches) return;
+    const cur = document.querySelector('[data-pcur]');
+    const K = 26 / 76, HX = 36 * K, HY = 6 * K; // the nose sits at the drawing's origin: that is the hot spot
+    let x = -100, y = -100, on = false, run = false;
+    const show = (v) => { if (v === on) return; on = v; cur.classList.toggle('on', v); document.documentElement.classList.toggle('plane-on', v); };
+    const tick = () => { cur.style.transform = `translate(${x - HX}px,${y - HY}px)`; run = false; };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') { show(false); return; }
+      x = e.clientX; y = e.clientY;
+      const t = e.target;
+      show(!!(t.closest && t.closest('[data-dhome]') && !t.closest('input, textarea'))); // the plane flies over the home's screens only
+      if (!run) { run = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => show(false));
+  })();
+  // this way); ?sheet=1..4 also opens the prices sheet on that tab
+  (() => {
+    const P = new URLSearchParams(location.search), at = P.get('at');
+    if (!at) return;
+    const [name, f] = at.split(':'), SEL = { scene: '[data-scene]', mosaic: '[data-mosaic]', trust: '[data-stage="trust"]', contact: '[data-stage="contact"]' };
+    const go = () => {
+      const el = document.querySelector(SEL[name]); if (!el) return;
+      document.documentElement.style.scrollBehavior = 'auto';
+      const run = el.offsetHeight - innerHeight;
+      scrollTo(0, el.getBoundingClientRect().top + scrollY + run * Number(f || 0));
+      const tab = Number(P.get('sheet'));
+      if (tab) setTimeout(() => { document.querySelector('[data-pricebar]').click(); setTimeout(() => 0, 500); }, 900);
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 300));
+  })();
+  }
+  // the first screen's sky (SkyBackground.astro) takes the colours of the line in the middle, with a ripple
+  (() => {
+    const sky = document.querySelector('[data-scene] [data-sky]'), says = [...document.querySelectorAll('[data-scene] [data-say]')];
+    if (!sky) return;
+    let step = 0;
+    new MutationObserver(() => {
+      const n = says.findIndex((el) => el.classList.contains('on'));
+      if (n >= 0 && n !== step) { step = n; sky.dispatchEvent(new CustomEvent('sky:look', { detail: n })); }
+    }).observe(document.querySelector('[data-scene]'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  })();
+</script>

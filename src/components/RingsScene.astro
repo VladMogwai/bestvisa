@@ -1,7 +1,8 @@
 ---
 // Phone home, right after the call screen: a pinned scroll scene that follows the stryds.com hero; the rings
 // themselves (and their Lottie numbers) live in Rings.astro.
-// Scrolling only zooms the whole picture 1.15× → 1.7× and fades it out at the end; then a manifesto lights up.
+// Scrolling only zooms the whole picture 1.15× → 1.7×; at the end a manifesto lights up inside the rings, with the
+// phone number and the messengers under it, as on the desktop home.
 // On first view the picture comes in from 1.7× and transparent, as on stryds. Phones only (max-width: 860px).
 const say = [
   { a: 'Справки', b: 'бесконечные.' },
@@ -11,8 +12,7 @@ const say = [
 import { company, messengers } from '../data/site.js';
 import Rings from './Rings.astro';
 import Icon from './Icon.astro';
-const tg = messengers.find((m) => m.id === 'tg');
-const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+const chat = messengers.filter((m) => m.enabled);
 const manifesto = 'BestVisa там, где виза перестаёт быть *квестом.* Вы *звоните,* мы делаем *остальное.*';
 ---
 
@@ -32,20 +32,15 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
           <p class="rscene__say"><span>{s.a}</span> {s.b}</p>
         </div>
       ))}
-      <p class="rscene__hint" data-hint aria-hidden="true"><span>Листайте дальше</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg></p>
       <div class="rscene__manifesto" data-manifesto>
         <p>
           {manifesto.split(' ').map((w) => <span class:list={['w', { hi: w.startsWith('*') }]}>{w.replace(/\*/g, '')} </span>)}
         </p>
         <div class="rscene__after" data-after>
-          <dl class="rscene__facts">
-            <div><dt>{company.since}</dt><dd>год основания</dd></div>
-            <div><dt>{company.clients}</dt><dd>клиента</dd></div>
-            <div><dt>{company.rating.value}<span aria-hidden="true">★</span></dt><dd>{company.rating.count} {plural(company.rating.count, ['отзыв', 'отзыва', 'отзывов'])} на&nbsp;Яндекс Картах</dd></div>
-          </dl>
-          <div class="rscene__acts">
-            <a class="rscene__call" href={company.phoneHref} data-goal="click_phone"><Icon name="phone" />Позвонить</a>
-            {tg && <a class="rscene__write" href={tg.href} data-goal="click_tg" target="_blank" rel="noopener"><Icon name="tg" />Написать в&nbsp;Телеграм</a>}
+          <a class="rscene__ring" href={company.phoneHref} data-goal="click_phone"><span><i aria-hidden="true"></i>Позвонить</span><b>{company.phone.replace(/[()]/g, '')}</b></a>
+          <div class="rscene__also">
+            <span>Написать нам</span>
+            {chat.map((m) => <a class={`rscene__chat rscene__chat--${m.id}`} href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" aria-label={m.name}><Icon name={m.id} /></a>)}
           </div>
         </div>
       </div>
@@ -60,7 +55,6 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
     const box = root.querySelector('[data-stagebox]');
     const stages = [...root.querySelectorAll('[data-stage]')];
     const man = root.querySelector('[data-manifesto]');
-    const hint = root.querySelector('[data-hint]');
     const after = root.querySelector('[data-after]');
     const words = [...man.querySelectorAll('.w')];
     const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -84,22 +78,20 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
       el.style.transform = `scale(${(coming ? 0.7 + 0.3 * e : 0.6 + 0.4 * e).toFixed(4)})`;
       el.style.filter = e > 0.995 ? '' : `blur(${((1 - e) * 16).toFixed(1)}px)`;
     };
-    // the lines change by the clock, not by the scroll position: once the page passes half-way to another step,
-    // the current line takes 0.65 s to drift back and dissolve, and only then the new one comes forward (0.8 s).
-    // Three steps: 0 — "BestVisa"; 1 — the rings come closer and the short lines follow one another by themselves
-    // (MSG_MS each, no swipes needed); 2 — the closing screen.
+    // one step of the page per line: "BestVisa", the three short lines, the closing screen (the page's step scroller
+    // stops at the same points, MobileHome.astro). Once the page passes half-way to another step, the current line
+    // takes 0.65 s to drift back and dissolve, and only then the new one comes forward (0.8 s). No line changes by
+    // itself, so a swipe never skips one unread.
     const lines = [...stages, man];
-    const STEP_P = [0, 0.5, 1];
-    const MSG_MS = 2600;
-    const msgs = stages.length - 1;
+    const STEP_P = lines.map((_, i) => i / (lines.length - 1));
     const vis = lines.map(() => 0), coming = lines.map(() => true);
-    let shownAt = -1, lastNow = performance.now(), step = 0, stepAt = 0;
+    let shownAt = -1, lastNow = performance.now(), step = 0, manAt = -1;
 
     const draw = () => {
       const now = performance.now();
       const dt = Math.min(64, now - lastNow);
       lastNow = now;
-      // scroll: zoom 1× → 1.7× over the scene, fade the rings out at the end, then the manifesto
+      // scroll: zoom 1× → 1.7× over the scene, then the manifesto inside the rings
       const r = root.getBoundingClientRect();
       const run = root.querySelector('.rscene__track').offsetHeight - innerHeight;
       const p = clamp(-r.top / Math.max(1, run));
@@ -107,15 +99,14 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
       const since = shownAt < 0 ? 0 : now - shownAt;
       const enter = softEase(clamp(since / 1100)); // first view: from 1.7× and transparent
       // 1.15× at the top of the scene (as on stryds); the second step brings the rings clearly closer, so a swipe
-      // is felt; then they keep coming and fade before the closing screen
-      const zoom = 1.15 + 0.6 * softEase(clamp(p / 0.5)) + 0.6 * clamp((p - 0.5) / 0.5) + 0.55 * (1 - enter);
+      // is felt; then they keep coming, and the closing screen sits in their dark middle
+      const zoom = 1.15 + 0.6 * softEase(clamp(p / 0.5)) + 0.15 * softEase(clamp((p - 0.5) / 0.5)) + 0.55 * (1 - enter);
       box.style.transform = `scale(${zoom.toFixed(4)})`;
-      box.style.opacity = (enter * (1 - clamp((p - 0.6) / 0.3))).toFixed(3);
+      box.style.opacity = enter.toFixed(3);
       let near = 0;
       STEP_P.forEach((sp, i) => { if (Math.abs(p - sp) < Math.abs(p - STEP_P[near])) near = i; });
-      if (near !== step) { step = near; stepAt = now; }
-      const msgAt = Math.min(msgs - 1, Math.floor((now - stepAt) / MSG_MS));
-      let active = step === 0 ? 0 : step === 1 ? 1 + msgAt : lines.length - 1;
+      step = near;
+      let active = step;
       if (shownAt < 0 || since < 300) active = -1; // the first line waits for the rings to come in
       lines.forEach((el, i) => {
         if (i === active) {
@@ -127,15 +118,16 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
         }
         depth(el, vis[i], coming[i]);
       });
-      const k = Math.round(clamp((p - 0.8) / 0.17) * words.length);
+      // the manifesto's words light up one after another by the clock once it has come forward (1.1 s for all of
+      // them): tied to the scroll, a step that stops a hair short of the end left the last word dark
+      const last = lines.length - 1;
+      if (active === last) { if (manAt < 0 && vis[last] > 0.6) manAt = now; } else manAt = -1;
+      const k = manAt < 0 ? 0 : Math.round(clamp((now - manAt) / 1100) * words.length);
       words.forEach((w, j) => w.classList.toggle('on', j < k));
-      // facts and the two buttons come up once every word is lit; the buttons take taps only while shown
+      // the number and the messengers come up once every word is lit; they take taps only while shown
       const shown = vis[lines.length - 1] > 0.9 && k >= words.length;
       after.classList.toggle('is-on', shown);
       man.style.pointerEvents = shown ? 'auto' : 'none';
-      // "keep scrolling": on the first step, and again once the last short line has been read
-      const lastRead = step === 1 && now - stepAt > MSG_MS * (msgs - 1) + 1600;
-      hint.style.opacity = step === 0 ? Math.min(clamp(since / 600 - 1.5), 1 - clamp(p / 0.03)) : lastRead ? clamp((now - stepAt - MSG_MS * (msgs - 1) - 1600) / 500) : 0;
     };
     // redraw every frame while the scene is on screen; stop when it is scrolled away
     let on = false;
@@ -143,7 +135,7 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
     new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) loop(); }).observe(root);
     draw();
   })();
-  // step scrolling for the whole phone home (this scene's three steps included) lives in MobileHome.astro
+  // step scrolling for the whole phone home (this scene's five steps included) lives in MobileHome.astro
 </script>
 
 <style>
@@ -159,25 +151,26 @@ const manifesto = 'BestVisa там, где виза перестаёт быть 
   .rscene__sub { margin: 10px auto 0; max-width: 13em; font-size: min(26px, 5.2vw); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; color: #77777f; }
   .rscene__say { margin: 0; font-size: min(40px, 10.6vw); line-height: 1.04; font-weight: 800; letter-spacing: -0.04em; max-width: 9em; }
   .rscene__say span { color: #6b6b78; display: block; }
-  /* "keep scrolling" at the bottom of the screen */
-  .rscene__hint { position: absolute; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom)); margin: 0; display: grid; justify-items: center; gap: 2px;
-    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f5f2ea; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); opacity: 0; pointer-events: none; }
-  .rscene__hint svg { width: 22px; height: 22px; fill: none; stroke: #f5f2ea; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: rs-nudge 1.4s ease-in-out infinite; }
-  @keyframes rs-nudge { 50% { transform: translateY(6px); } }
-  .rscene__manifesto { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: min(7svh, 52px); padding: 0 24px calc(16px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; }
-  .rscene__after { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .rscene__after.is-on { opacity: 1; transform: none; }
-  .rscene__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 18px 0 0; border-top: 1px solid #2a2a30; }
-  .rscene__facts dt { font-size: min(26px, 6.6vw); font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-  .rscene__facts dt span { color: #ffc145; font-size: 0.8em; margin-left: 2px; }
-  .rscene__facts dd { margin: 6px 0 0; font-size: 13px; line-height: 1.25; color: #8a8a96; }
-  .rscene__acts { display: grid; gap: 10px; margin-top: 26px; }
-  .rscene__acts a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border-radius: 999px; font-size: 18px; font-weight: 700; text-decoration: none; }
-  .rscene__acts :global(svg) { width: 20px; height: 20px; }
-  .rscene__call { background: #10b981; color: #fff; }
-  .rscene__write { background: rgba(255, 255, 255, 0.08); color: #f5f2ea; }
-  .rscene__manifesto p { margin: 0; font-size: clamp(34px, 9.6vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+  /* the closing screen, as on the desktop home: the manifesto in the middle of the rings, the number under it */
+  .rscene__manifesto { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: min(5svh, 36px);
+    padding: 0 28px calc(16px + env(safe-area-inset-bottom)); text-align: center; opacity: 0; pointer-events: none; }
+  .rscene__manifesto p { margin: 0; max-width: 11em; font-size: clamp(28px, 8vw, 44px); line-height: 1.06; font-weight: 800; letter-spacing: -0.04em; text-wrap: balance; }
   .rscene__manifesto .w { color: #3c3c47; transition: color 0.25s; }
   .rscene__manifesto .w.on { color: #f5f2ea; }
-  .rscene__manifesto .w.on.hi { color: #ff7a55; }
+  .rscene__manifesto .w.on.hi { color: #ffc145; }
+  .rscene__after { display: grid; justify-items: center; opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .rscene__after.is-on { opacity: 1; transform: none; }
+  .rscene__ring { display: grid; justify-items: center; color: #f5f2ea; text-decoration: none; }
+  .rscene__ring span { display: flex; align-items: center; gap: 8px; font: 600 12px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #c9c6be; }
+  .rscene__ring i { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: rs-live 2s infinite; }
+  @keyframes rs-live { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } }
+  .rscene__ring b { margin-top: 10px; font-size: clamp(30px, 8.4vw, 44px); font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+  /* «Написать нам» and the messengers as round icons in their own colours */
+  .rscene__also { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
+  .rscene__also span { margin-right: 6px; font-size: 16px; font-weight: 600; color: #c9c6be; }
+  .rscene__chat { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+  .rscene__chat :global(svg) { width: 24px; height: 24px; }
+  .rscene__chat--tg { color: #2aabee; }
+  .rscene__chat--wa { color: #25d366; }
+  .rscene__chat--max { color: #8b6cff; }
 </style>

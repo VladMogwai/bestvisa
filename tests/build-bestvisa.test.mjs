@@ -50,14 +50,16 @@ test('home', () => {
   assert.equal($('h1').text().trim(), 'Помощь в оформлении виз и загранпаспортов в Москве');
   assert.equal($('.refusal li').length, 4);
   assert.doesNotMatch($('script[type="application/ld+json"]').text(), /BreadcrumbList|"Service"/);
-  assert.doesNotMatch($('body').text(), /Запишем на подачу/);
+  // no service-page steps block on the home («разобрали за вас» — the sheets home's card and the phone's sheet — names its steps by design)
+  const b = $('body').clone(); b.find('.shome, [data-msheet]').remove();
+  assert.doesNotMatch(b.text(), /Запишем на подачу/);
   assert.equal($('.crumbs').length, 0);
 });
 
 test('no unconfirmed claims', () => {
   for (const p of PAGES) {
     const $ = load(p);
-    $('.refusal, .mhome__risks').remove(); // the home refusal table (and its phone version) names Japan's 98% by design
+    $('.refusal, .mhome__risks, .d-refusal').remove(); // the home refusal table (phone and computer versions) names Japan's 98% by design
     const t = $('body').text();
     assert.doesNotMatch(t, /24\/7|15 минут|гарантией результата/, p);
     if (p !== '/uslugi/viza-v-yaponiyu/') assert.doesNotMatch(t, /98%/, p);
@@ -322,7 +324,7 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   const $ = load('/');
   const c = $('.callhero');
   assert.equal(c.length, 1);
-  assert.equal(c.find('.callhero__bars span').length, 16);
+  assert.equal(c.find('canvas[data-voicewave]').length, 1);
   const lines = c.find('.callhero__line').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
   assert.equal(lines.length, 3);
   assert.match(lines[2], /с 2013 года\. 21 623 клиента/);
@@ -333,31 +335,29 @@ test('home first screen on phones: an incoming call with real facts only, a tel:
   assert.doesNotMatch(c.text(), /Анна/);
 });
 
-test('home on phones below the call screen: the price folders as a screen, the Yandex reviews link, refusal policy, the rest behind "Подробнее"', async () => {
-  const { existsSync } = await import('node:fs');
+test('home on phones below the call screen: the services screen, the Yandex reviews link, refusal policy, the regular blocks hidden for search engines', () => {
   const $ = load('/');
   const m = $('.mhome');
   assert.equal(m.length, 1);
-  // the first card is the price folders themselves (no pills, no conveyor): four rows of each, the first folder in front
-  assert.equal(m.find('.mhome__tile, [data-conveyor]').length, 0);
-  const home = m.find('[data-card]').first().find('[data-pf-stack]');
-  assert.equal(home.find('.pf-fold').length, 5);
-  home.find('.pf-fold').each((_, f) => assert.ok($(f).find('.pf-row').length <= 4));
-  const first = home.find('.pf-fold[data-name="Чаще всего"] .pf-row').first();
+  assert.equal($('[data-rscene]').length, 0, 'no rings scene on the phone any more (owner\'s request)');
+  // the first card is the services screen (MobileCatalog.astro): categories, rows, the call and the messengers
+  const c = m.find('[data-card]').first().find('[data-mcat]');
+  assert.equal(c.length, 1);
+  assert.deepEqual(c.find('.mcat__chip').map((i, b) => $(b).text().replace(/\d+$/, '').trim()).get(), ['Паспорт', 'Популярное', 'Шенген', 'Страны', 'Услуги']);
+  assert.equal(c.find('.mcat__row').length, 30, 'every row of every category is in the HTML');
+  const first = c.find('[data-list="1"] .mcat__row').first();
   assert.equal(first.find('b').text(), 'Япония');
-  assert.equal(first.find('.pf-row__p').text().trim(), 'от 5 900 ₽');
-  assert.match(home.find('.pf-fold[data-name="Загранпаспорт"] .pf-note').text(), /госпошлина/);
+  assert.equal(first.find('em').text().trim(), '5 900 ₽');
+  assert.ok(c.find('a.mcat__call[href="tel:+74950859997"][data-goal="click_phone"]').length);
+  assert.deepEqual(c.find('.mcat__msg').map((i, a) => $(a).attr('data-goal')).get(), ['click_tg', 'click_wa', 'click_max']);
+  assert.equal($('[data-msheet] .msheet__go').text().trim(), 'Посмотреть подробнее', 'only the sheet\'s button goes to the page');
   assert.match(m.find('.mhome__card--trust .mhome__title').text(), /доверять/);
   assert.equal(m.find('.mhome__ya').attr('href'), 'https://yandex.ru/maps/org/42347843733/reviews');
   assert.equal(m.find('.mhome__widget iframe').attr('src'), 'https://yandex.ru/maps-reviews-widget/42347843733?comments');
   assert.equal(m.find('.mhome__risk').length, 4);
-  // no «Остальные услуги» card: every service is in the prices folders (opened from the prices card)
-  assert.equal(m.find('.mhome__card--more').length, 0);
-  assert.doesNotMatch(m.find('[data-card]').text(), /Остальные услуги/);
-  void existsSync;
-  assert.equal(m.find('[data-more]').length, 1);
-  assert.equal($('.home-rest').length, 1);
-  assert.doesNotMatch(m.text(), / — /);
+  assert.equal($('[data-more]').length, 0, 'no «Подробнее» button (owner\'s request)');
+  assert.equal($('.home-rest').length, 1, 'the regular blocks stay in the HTML for search engines');
+  assert.doesNotMatch(m.find('.mhome__card--trust, .mhome__risks').text(), / — /);
 });
 
 test('call screen voice: one clip per subtitle line, all clips are in the build', async () => {
@@ -379,7 +379,7 @@ test('france pilot in the new look: country photo over the rings, stacked cards,
   assert.equal($('.chero h1').text().trim(), 'Виза во Францию');
   assert.equal($('.chero img[src="/media/countries/france.jpg"]').length, 1);
   // the swaying palette lines as the whole page's background; the rings stay on the home page only
-  assert.equal($('main > svg.pagebg[data-wavelines] path').length, 10);
+  assert.equal($('.sitebg [data-sky]').length, 1); // the site's sky (SkyBackground.astro) lies under the page
   assert.equal($('.chero svg[data-rings-anim]').length, 0);
   // price and term as plain text; no buttons on the first screen, the call is in the phone bar
   assert.equal($('.chero__facts').text().trim(), 'от 9 900 ₽ · 4-5 недель');
@@ -397,21 +397,77 @@ test('france pilot in the new look: country photo over the rings, stacked cards,
   assert.equal($('title').text().trim().startsWith('Виза во Францию'), true);
 });
 
-test('phone home: prices folders open from the cards, every row goes to a page of this site', () => {
+test('phone home: every service row goes to a page of this site', () => {
   const $ = load('/');
-  assert.equal($('[data-pf-tab]').length, 0, 'no folder tab sticking up on the phone');
-  // «Ещё N →» on each folder longer than the home shows opens the full screen on that folder
-  const more = $('.mhome [data-card] [data-pf-open]').map((i, a) => `${$(a).attr('data-pf-open')} ${$(a).text().trim()}`).get();
-  assert.deepEqual(more, ['0 Ещё 2 страны →', '1 Ещё 19 стран →', '2 Ещё 5 стран →', '4 Ещё 2 услуги →']);
-  const folds = $('[data-pf] .pf-fold');
-  assert.deepEqual(folds.map((i, f) => $(f).attr('data-name')).get(), ['Чаще всего', 'Шенген', 'Другие страны', 'Загранпаспорт', 'Другие услуги']);
-  const hrefs = $('[data-pf] a[href^="/uslugi/"]').map((i, a) => $(a).attr('href')).get();
+  assert.equal($('[data-pf-tab], [data-pf], [data-pf-open]').length, 0, 'no price folders any more');
+  const hrefs = $('.mhome [data-mcat] a.mcat__row').map((i, a) => $(a).attr('href')).get();
   assert.ok(hrefs.length >= 25, `rows: ${hrefs.length}`);
   for (const h of new Set(hrefs)) assert.ok(existsSync(`dist${h}index.html`) || existsSync(`dist${h.replace(/\/$/, '')}.html`), `missing page ${h}`);
-  const other = $('[data-pf] .pf-fold[data-name="Другие услуги"]');
-  assert.equal(other.find('.pf-row').length, 6);
-  assert.equal(other.find('.pf-more').length, 0, 'the other services folder lists them all: no «Все услуги» link');
-  assert.equal($('[data-pf] .pf-fold[data-name="Загранпаспорт"] .pf-more').text().trim(), 'Все сроки и цены →');
+  assert.equal($('.mhome [data-mcat] [data-list="4"] .mcat__row').length, 6);
+  assert.deepEqual($('.mhome [data-mcat] .mcat__more').map((i, a) => $(a).attr('href')).get().includes('/uslugi/oformit-shengenskuyu-vizu/'), true);
+});
+
+
+test('home on a computer: the sheets home with real contacts, every service as a plain link, the regular blocks hidden', () => {
+  const $ = load('/');
+  const d = $('.shome[data-shome]');
+  assert.equal(d.length, 1);
+  assert.equal($('h1').length, 1, 'one h1: the old first screen keeps it for search engines');
+  // the scene's place, the column, «разобрали за вас»
+  assert.equal(d.find('canvas#sh-scene').length, 1);
+  assert.equal(d.find('#sh-done #sh-dGo').text().trim(), 'Посмотреть подробнее', 'only this button goes to the page');
+  // every service of the price folders is a link in the HTML (search engines, no script needed)
+  const rows = d.find('#sh-list a');
+  assert.ok(rows.length >= 25, `${rows.length} service links`);
+  rows.each((_, a) => assert.match($(a).attr('href'), /^\/uslugi\/[a-z0-9-]+\/$/));
+  const folders = JSON.parse(d.find('script[data-folders]').html());
+  assert.equal(folders.length, 5);
+  // contacts from site.js, no mockup leftovers
+  assert.ok(d.find('a.call[href="tel:+74950859997"][data-goal="click_phone"]').length >= 2);
+  assert.deepEqual(d.find('.acts a.msg').map((i, a) => $(a).attr('data-goal')).get(), ['click_tg', 'click_wa', 'click_max']);
+  assert.match(d.find('.rate').text(), /5,0 · 132 отзыва/);
+  assert.doesNotMatch(d.text(), /Макет|макет/);
+  assert.doesNotMatch(d.html(), /_mockups|cdn\.jsdelivr|fonts\.googleapis/);
+  assert.equal($('.home-rest').length, 1);
+});
+
+test('phone services screen: a photo for every country row (the files exist)', () => {
+  const $ = load('/');
+  const noPhoto = [];
+  $('.mhome [data-mcat] .mcat__row').each((_, r) => {
+    const img = $(r).find('img');
+    if ($(r).find('.mcat__ico, .mcat__pass').length) return; // passports (a little cover) and other services (line icons)
+    if (!img.length) { noPhoto.push($(r).find('b').text()); return; }
+    assert.ok(existsSync('dist' + img.attr('src')), img.attr('src'));
+  });
+  assert.deepEqual(noPhoto, [], 'every country has its photo');
+});
+
+
+test('home: phone or computer by the device, not by the window width', () => {
+  const html = raw('/');
+  const head = html.slice(0, html.indexOf('</head>'));
+  assert.match(head, /classList\.add\(phone \? 'dev-phone' : 'dev-desk'\)/, 'the device check runs in the head, before the page is drawn');
+  const css = readFileSync('src/components/SheetsHome.astro', 'utf8');
+  assert.match(css, /html\.dev-desk \.shome \{ display:block; \}/, 'a narrow computer window keeps the computer home');
+});
+
+test('the «Цены» folder tab never shows on a phone or a screen up to 860 px (owner\'s rule)', () => {
+  assert.doesNotMatch(readFileSync('src/components/SheetsHome.astro', 'utf8'), /ftab|data-pf-tab/, 'the sheets home has no prices tab at all');
+  assert.match(readFileSync('deploy/bestvisa/_mockups/home-desktop/index.html', 'utf8'), /@media \(max-width:860px\) \{ \.ftab, \.spot \{ display:none !important; \} \}/);
+  assert.equal(load('/')('.mhome [data-pf-tab], .mhome .ftab').length, 0);
+});
+
+test('the paper corner: three.js from our own server, loaded only when the corner first turns up', () => {
+  assert.ok(existsSync('dist/media/js/three-0.170.min.js'));
+  const curl = readFileSync('dist/media/js/page-curl.js', 'utf8');
+  assert.match(curl, /from '\.\/three-0\.170\.min\.js'/);
+  const html = raw('/');
+  assert.doesNotMatch(html, /<script[^>]+three/i, 'no three.js on page load');
+  // the sheets home: three.js from the same copy, loaded only where that home shows
+  assert.match(readFileSync('dist/media/js/sheets-home.js', 'utf8'), /from '\.\/three-0\.170\.min\.js'/);
+  assert.match(readFileSync('src/components/SheetsHome.astro', 'utf8'), /import\('\/media\/js\/sheets-home\.js'\)/);
+  assert.ok(existsSync('dist/media/passport-cover.png'));
 });
 
 test('phone home: one step scroller for the whole page (call screen, rings, every card)', () => {

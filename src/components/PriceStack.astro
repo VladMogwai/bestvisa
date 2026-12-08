@@ -2,29 +2,27 @@
 // The price folders, stacked one on another: each folder a soft wave tab, the front one open as a list (the country's
 // photo in a ring, name and term, the price); a tap on a folder behind brings it to the front. Only the painted shapes
 // take taps, so a tap never opens the folder lying over the one that shows. Phones only (≤860px).
-// Used twice: the full «Цены и услуги» screen (PricesFolders.astro, every row) and the prices screen of the phone home
-// (`limit`: the first rows of each folder, then «Ещё N →», which opens the full screen on that folder).
+// On the phone home (`fit`): the open folder shows as many rows as the screen holds; when some are left out, a small
+// «Больше ↓» at its foot opens the rest right there (and «Меньше ↑» folds them again). Without `fit`: every row and
+// the folder's own page link.
 // Data: src/data/bestvisa/prices.js.
 import { FOLDERS, PHOTO, ICONS, RINGS } from '../data/bestvisa/prices.js';
 
-interface Props { limit?: number; compact?: boolean }
-const { limit, compact = false } = Astro.props;
+interface Props { fit?: boolean }
+const { fit = false } = Astro.props;
 const R = 27.25, LEN = +(2 * Math.PI * R).toFixed(1);
 const START = [0.3, 0.42, 0.22, 0.55, 0.36, 0.48]; // how far round each ring already is, as in the rings of the home page
 const initials = (n: string) => n.slice(0, 2).toUpperCase();
-const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
-const NOUN: Record<string, string[]> = { 'Загранпаспорт': ['вариант', 'варианта', 'вариантов'], 'Другие услуги': ['услуга', 'услуги', 'услуг'] };
-const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on the page
+const uid = fit ? 'c' : 'f'; // gradient ids stay unique with two stacks on the page
 ---
 
-<div class:list={['pf-stack', { 'pf-stack--compact': compact }]} data-pf-stack>
+<div class:list={['pf-stack', { 'pf-stack--compact': fit }]} data-pf-stack data-fit={fit ? '' : undefined}>
   {FOLDERS.map((f, i) => {
-    const rest = limit ? Math.max(0, f.rows.length - limit) : 0;
     return (
       <section class="pf-fold" data-name={f.name} data-i={i} style={`--c:${f.color}`}>
-        <div class="pf-fold__tab"><svg aria-hidden="true"><path fill={f.color} /></svg><span>{f.name}<i>{f.rows.length}</i></span></div>
+        <div class="pf-fold__tab"><svg aria-hidden="true"><path class="pf-band" /><path class="pf-lab" fill={f.color} /></svg><span>{f.name}<i>{f.rows.length}</i></span></div>
         <div class="pf-fold__body">
-          {f.rows.slice(0, limit || f.rows.length).map(([n, t, p, slug, icon, extra], k) => {
+          {f.rows.map(([n, t, p, slug, icon, extra], k) => {
             const [c1, c2] = RINGS[k % RINGS.length], id = `pfg${uid}${i}-${k}`;
             const note = p ? t : t ? `${t} · цена по телефону` : 'срок и цена по телефону';
             return (
@@ -38,7 +36,7 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
                     {icon ? (
                       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[icon]} />
                     ) : PHOTO[n] ? (
-                      <img src={`/media/cities/${PHOTO[n]}.jpg`} alt="" width="42" height="42" loading="lazy" />
+                      <img src={`/media/thumbs/${PHOTO[n]}.jpg`} alt="" width="42" height="42" loading="lazy" />
                     ) : initials(n)}
                   </span>
                 </span>
@@ -47,10 +45,11 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
               </a>
             );
           })}
-          {limit && f.rows.some((r) => r[5]) && <p class="pf-note">+ госпошлина, оплачивается отдельно</p>}
-          {rest > 0 ? (
-            <a class="pf-more" href={f.more ? f.more[1] : '/uslugi/'} data-pf-open={i}>Ещё {rest} {plural(rest, NOUN[f.name] || ['страна', 'страны', 'стран'])} →</a>
-          ) : f.more && <a class="pf-more" href={f.more[1]}>{f.more[0]} →</a>}
+          {fit && f.rows.some((r) => r[5]) && <p class="pf-note">+ госпошлина, оплачивается отдельно</p>}
+          {fit && <button class="pf-toggle" type="button" data-pf-rest hidden><span>Больше</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>}
+          {/* the home screen keeps only the Schengen folder's link: the Schengen countries without a term or price live on
+              that page */}
+          {f.more && (!fit || f.name === 'Шенген') && <a class="pf-more" href={f.more[1]}>{f.more[0]} →</a>}
         </div>
       </section>
     );
@@ -69,13 +68,16 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
     .pf-fold__tab svg path { pointer-events: visiblePainted; cursor: pointer; }
     .pf-fold__tab span { position: absolute; left: 24px; top: 16px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; pointer-events: none; }
     .pf-fold__tab i { font: 600 12px/1 ui-monospace, Menlo, monospace; font-style: normal; opacity: 0.6; }
-    .pf-fold__body { margin-top: -1px; padding: 4px 20px 18px; border-radius: 0 0 30px 30px; background: var(--c); pointer-events: auto; }
+    /* the folders are dark, only their labels are in colour (whole bright folders were too loud) */
+    .pf-fold__tab svg .pf-band { fill: #2a2a33; }
+    .pf-fold__body { margin-top: -1px; padding: 4px 20px 18px; border-radius: 0 0 30px 30px; background: #2a2a33; color: #f5f2ea; pointer-events: auto; }
     .pf-fold:not(.front) .pf-fold__body { height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; }
     .pf-fold:not(.front) .pf-fold__body > * { visibility: hidden; }
     .pf-fold:not(.front) { filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.35)); }
     .pf-fold.front { filter: drop-shadow(0 -8px 20px rgba(0, 0, 0, 0.45)); }
     .pf-fold.come { animation: pf-come 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
     @keyframes pf-come { from { transform: translateY(-60px) scale(0.97); } }
+    .pf-stack .pf-row[hidden] { display: none; }
     .pf-row { position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 0; color: inherit; text-decoration: none; }
     .pf-fold__body > .pf-row:first-child { margin-top: -14px; }
     .pf-row__t { min-width: 0; }
@@ -83,15 +85,20 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
     .pf-row small { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 600; opacity: 0.62; }
     .pf-row__p small { display: block; white-space: normal; margin-top: 3px; font-size: 12.5px; font-weight: 600; letter-spacing: 0; opacity: 0.62; }
     .pf-row__p { margin-left: auto; text-align: right; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
-    .pf-more { display: block; margin-top: 8px; padding: 14px 0 2px; border-top: 1.5px solid rgba(18, 18, 22, 0.15); font-size: 14px; font-weight: 800; color: inherit; text-decoration: none; }
-    /* «Ещё N →» (and the folder's own link) on the home screen: a dark button on the folder, the one thing to press */
-    .pf-stack--compact .pf-more { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 15px 20px; border: 0; border-radius: 999px; background: #121216; color: var(--c); font-size: 16px; }
+    .pf-more { display: block; margin-top: 8px; padding: 14px 0 2px; border-top: 1.5px solid rgba(245, 242, 234, 0.14); font-size: 14px; font-weight: 800; color: inherit; text-decoration: none; }
+    /* «Больше ↓» on the home screen: small, at the folder's foot; the arrow turns up once the folder is open */
+    .pf-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 6px; padding: 12px 0 2px; border: 0;
+      background: none; color: #f5f2ea; font: inherit; font-size: 14px; font-weight: 800; opacity: 0.7; cursor: pointer; }
+    .pf-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s; }
+    .pf-toggle.is-open svg { transform: rotate(180deg); }
+    .pf-stack .pf-toggle[hidden] { display: none; }
     /* the badge: the country's photo in a ring; the arc runs full round when the row is pressed */
     .pf-ico { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; }
     .pf-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     .pf-ring circle { fill: none; stroke-width: 5.5; }
-    .pf-track { stroke: rgba(18, 18, 22, 0.16); }
-    .pf-arc { stroke-linecap: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: calc(var(--len) * (1 - var(--p))); transition: stroke-dashoffset 0.7s cubic-bezier(0.305, 0, 0, 1); }
+    .pf-track { stroke: rgba(245, 242, 234, 0.14); }
+    /* the ring is empty (only its track) and fills all the way round when the row is pointed at or pressed */
+    .pf-arc { stroke-linecap: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.7s cubic-bezier(0.305, 0, 0, 1); }
     .pf-row:hover .pf-arc, .pf-row:focus-visible .pf-arc, .pf-row:active .pf-arc { stroke-dashoffset: 0; }
     .pf-face { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #121216; color: var(--c); display: grid; place-items: center; font-size: 13.5px; font-weight: 800; }
     .pf-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -103,7 +110,7 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
     .pf-stack--compact .pf-fold__tab span { top: 9px; }
     .pf-stack--compact .pf-row { padding: 6px 0; }
     .pf-stack--compact .pf-fold__body { padding-bottom: 16px; border-radius: 0 0 26px 26px; }
-    /* one line per note here (the full text is in the full screen): every folder fits the same screen */
+    /* one line per note here (the full text is on the row's own page): every folder fits the same screen */
     .pf-stack--compact .pf-row__t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
     .pf-stack--compact .pf-row__p small { display: none; } /* the duty: once under the list instead (.pf-note) */
     .pf-stack--compact .pf-row b { font-size: 16px; }
@@ -118,7 +125,7 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
 
 <script is:inline>
   // every stack on the page (the component is used twice; this runs once): wave tabs drawn to the folder's width, a tap
-  // on a folder behind brings it to the front. stack.pfFront(i) puts folder i in front (the full screen opens on a folder)
+  // on a folder behind brings it to the front. stack.pfFront(i) puts folder i in front (for checks)
   (() => {
     if (window.__pfStacks) return;
     window.__pfStacks = true;
@@ -126,12 +133,17 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
       const a = Math.min(W * 0.5, 230), b = a + 70;
       return `M0 ${T + r + 6} L0 ${r} Q0 0 ${r} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - r} ${T} Q${W} ${T} ${W} ${T + r} L${W} ${T + r + 6} Z`;
     };
+    // the folder's colour: only its label, the raised part above the folder's top edge
+    const labPath = (W, T = 44, r = 30) => {
+      const a = Math.min(W * 0.5, 230), b = a + 70;
+      return `M0 ${T} L0 ${r} Q0 0 ${r} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} Z`; // closed along the folder's top edge
+    };
     const init = (stack) => {
       const folds = [...stack.querySelectorAll('.pf-fold')];
       const shapes = () => folds.forEach((f) => {
         const svg = f.querySelector('.pf-fold__tab svg'), W = f.clientWidth;
         if (!W) return;
-        svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('path').setAttribute('d', tabPath(W));
+        svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('.pf-band').setAttribute('d', tabPath(W)); svg.querySelector('.pf-lab').setAttribute('d', labPath(W));
       });
       // the open folder lies last (in front), the others above it in their own order
       let front = 0;
@@ -152,20 +164,44 @@ const uid = limit ? 'c' : 'f'; // gradient ids stay unique with two stacks on th
         }
         return null;
       };
+      // the home screen: as many rows of the open folder as the screen holds (the card is one screen tall), four at
+      // least; «Больше ↓» shows the rest in place (the card grows; the page steps through it), «Меньше ↑» folds them
+      const card = stack.hasAttribute('data-fit') && stack.closest('[data-card]');
+      let opened = false;
+      const fit = () => {
+        if (!card || !card.offsetParent) return;
+        const f = folds[front], rows = [...f.querySelectorAll('.pf-row')], more = f.querySelector('[data-pf-rest]');
+        rows.forEach((r) => { r.hidden = false; });
+        more.hidden = true; more.classList.toggle('is-open', opened); more.querySelector('span').textContent = opened ? 'Меньше' : 'Больше';
+        if (opened) { more.hidden = false; return; }
+        const max = parseFloat(getComputedStyle(card).minHeight) || innerHeight - 24; // one screen (the small one, with the browser bars)
+        let n = rows.length;
+        while (n > 4 && card.offsetHeight > max + 1) { rows[--n].hidden = true; more.hidden = false; }
+        // one row left out: it takes about the toggle's room, so show it instead when it nearly fits
+        if (rows.length - n === 1) {
+          rows[n].hidden = false; more.hidden = true;
+          if (card.offsetHeight > max + 16) { rows[n].hidden = true; more.hidden = false; }
+        }
+      };
+      if (card) stack.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-pf-rest]')) return;
+        opened = !opened; fit();
+        // folded again: back to the card's top, the folders in view
+        if (!opened) { const p = card.style.position, t = card.style.top; card.style.position = 'relative'; card.style.top = '0px';
+          let y = 0; for (let n = card; n; n = n.offsetParent) y += n.offsetTop; card.style.position = p; card.style.top = t;
+          if (scrollY > y) scrollTo({ top: y - 12, behavior: 'smooth' }); }
+      });
       stack.addEventListener('click', (e) => {
         const f = e.target.closest('.pf-fold') || foldAt(e.clientX, e.clientY);
-        if (!f || f.classList.contains('front') || stack.classList.contains('is-search')) return;
+        if (!f || f.classList.contains('front')) return;
         e.preventDefault();
-        front = +f.dataset.i; order(true);
-        // inside the full screen the opened folder comes into view: its tab near the top, the one behind just peeking
-        const sc = stack.closest('[data-pf-scroll]');
-        if (sc) sc.scrollTo({ top: sc.scrollTop + f.getBoundingClientRect().top - sc.getBoundingClientRect().top - 56, behavior: 'smooth' });
+        front = +f.dataset.i; opened = false; order(true); fit();
       });
-      stack.pfFront = (i) => { front = i; order(false); };
+      stack.pfFront = (i) => { front = i; opened = false; order(false); fit(); };
       stack.pfShapes = shapes;
-      addEventListener('resize', shapes);
-      order(false);
-      (document.fonts ? document.fonts.ready : Promise.resolve()).then(shapes);
+      addEventListener('resize', () => { shapes(); fit(); });
+      order(false); fit();
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { shapes(); fit(); });
       shapes();
     };
     const all = () => document.querySelectorAll('[data-pf-stack]').forEach((s) => { if (!s.pfFront) init(s); });

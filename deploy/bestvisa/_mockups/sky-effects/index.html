@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Небо · пять эффектов · макет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&display=swap" rel="stylesheet">
+<style>
+/* Five ways for the sky to move. All of them move ready layers with CSS transforms / opacity (the graphics card),
+   nothing is redrawn frame by frame. The sky itself: colour blobs (CSS radial gradients) seen through thin vertical
+   bars (a striped overlay) with grain (a static noise image, no blend modes). */
+:root{--ink:#121216;--paper:#fbfaf7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Roboto Flex',system-ui,sans-serif;background:#2a7f73;overflow:hidden}
+.sky{position:fixed;inset:0;overflow:hidden}
+.look{position:absolute;inset:0;overflow:hidden}
+.blob{position:absolute;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;will-change:transform}
+.bars{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(10,20,25,.38) 2px 4px)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5}
+
+/* 1 · drift */
+@keyframes d0{50%{transform:translate(14vw,9vh) scale(1.08)}}
+@keyframes d1{50%{transform:translate(-12vw,12vh) scale(.94)}}
+@keyframes d2{50%{transform:translate(10vw,-10vh) scale(1.1)}}
+@keyframes d3{50%{transform:translate(-9vw,-12vh) scale(.92)}}
+.fx1 .now .blob:nth-child(1){animation:d0 26s ease-in-out infinite}
+.fx1 .now .blob:nth-child(2){animation:d1 31s ease-in-out infinite}
+.fx1 .now .blob:nth-child(3){animation:d2 23s ease-in-out infinite}
+.fx1 .now .blob:nth-child(4){animation:d3 29s ease-in-out infinite}
+
+/* 2 · sheen over fluted glass */
+.sheen{position:absolute;top:-20%;bottom:-20%;left:0;width:38vw;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,transparent 0,rgba(255,255,255,.07) 30%,rgba(255,255,255,.26) 50%,rgba(255,255,255,.07) 70%,transparent 100%);
+  transform:translateX(-45vw) skewX(-14deg);will-change:transform}
+.fx2 .sheen{opacity:1;animation:sheen 22s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes sheen{0%{transform:translateX(-45vw) skewX(-14deg)}14%{transform:translateX(110vw) skewX(-14deg)}100%{transform:translateX(110vw) skewX(-14deg)}}
+
+/* 3 · domino: the new look in slices that turn over one after another */
+.slices{position:absolute;inset:0;display:flex;perspective:1400px;pointer-events:none}
+.slice{position:relative;flex:1;overflow:hidden;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform}
+.slice .look{width:100vw}
+
+/* 4 · lens under the cursor / finger */
+.lens{position:absolute;left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;pointer-events:none;opacity:0;
+  transition:opacity .4s;will-change:transform;
+  -webkit-backdrop-filter:blur(6px) brightness(1.45) saturate(1.35);backdrop-filter:blur(6px) brightness(1.45) saturate(1.35);
+  background:radial-gradient(circle,rgba(255,255,255,.18) 0,transparent 60%),repeating-linear-gradient(90deg,transparent 0 6px,rgba(10,20,25,.42) 6px 10px);
+  -webkit-mask:radial-gradient(circle,#000 55%,transparent 72%);mask:radial-gradient(circle,#000 55%,transparent 72%)}
+.fx4 .lens.on{opacity:1}
+
+/* 5 · dissolve in dots */
+.dots{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:240px 240px;mask-size:240px 240px}
+
+/* demo chrome */
+.ui{position:fixed;z-index:5;left:50%;top:22px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(251,250,247,.9);flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+.ui button{border:0;border-radius:99px;padding:10px 14px;font:600 14px 'Roboto Flex',sans-serif;background:transparent;color:var(--ink);cursor:pointer}
+.ui button.on{background:var(--ink);color:var(--paper)}
+.ui .go{background:#10b981;color:#04342C}
+.card{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 32px));background:var(--paper);border-radius:28px;padding:32px;color:var(--ink)}
+.card h1{margin:0 0 10px;font-size:clamp(28px,4vw,44px);line-height:1.02;font-weight:700;font-stretch:125%;letter-spacing:-.02em}
+.card p{margin:0;font-size:17px;line-height:1.55;color:#4f4a5e}
+.card b{font-weight:700;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.fx1 .blob,.fx2 .sheen{animation:none}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky">
+  <div class="look now" id="now"></div>
+  <div class="bars"></div>
+  <div class="sheen"></div>
+  <div class="lens" id="lens"></div>
+  <img class="grain" id="grain" alt="">
+</div>
+
+<div class="ui" id="ui">
+  <button data-fx="1">1 · Перетекание</button>
+  <button data-fx="2">2 · Блик</button>
+  <button data-fx="3">3 · Домино</button>
+  <button data-fx="4">4 · Линза</button>
+  <button data-fx="5">5 · Точки</button>
+  <button class="go" id="go">Сменить цвет</button>
+</div>
+<div class="card"><h1 id="t"></h1><p id="d"></p></div>
+
+<script>
+const LOOKS=[
+ [['#3aa391','#b98af0','#6f97e0','#e8763a'],[[0,0],[0,0],[0,0],[0,0]]],
+ [['#dcb2fb','#2a7f73','#e8763a','#6f97e0'],[[260,80],[-220,120],[-300,-60],[120,200]]],
+ [['#6f97e0','#dcb2fb','#3aa391','#cc5a26'],[[480,-60],[-460,0],[-80,-200],[-200,-120]]],
+ [['#2a7f73','#6a58b0','#45609e','#cc5a26'],[[120,160],[60,-80],[-140,-60],[-60,260]]],
+ [['#e8763a','#3aa391','#dcb2fb','#b98af0'],[[-80,100],[-140,-140],[380,-60],[-300,180]]]];
+const BASE=[[.08,.02],[.95,.4],[.35,1.05],[.7,-.08]];
+const TXT={
+ 1:['Перетекание','Пятна под полосами медленно плывут и меняются местами. Смена цвета — плавное перетекание. Самый спокойный вариант.'],
+ 2:['Блик','Раз в 22 секунды по полосам наискосок проходит светлый отблеск, как по ребристому стеклу. Цвета не меняются.'],
+ 3:['Домино','Новый цвет приходит полосками, которые по очереди переворачиваются слева направо. Нажмите «Сменить цвет».'],
+ 4:['Линза','Подвигайте курсором или проведите пальцем: под ним полосы расходятся и светлеют, как под лупой.'],
+ 5:['Точки','Новый цвет проявляется россыпью точек, всё гуще, как пиксельный холм на экране звонка. Нажмите «Сменить цвет».']};
+const shade=(h,k)=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k))+')';
+function fill(el,L){
+  el.innerHTML='';el.style.background=shade(L[0][0],.8);
+  L[0].forEach((c,j)=>{const b=document.createElement('div');b.className='blob';
+    b.style.left=(BASE[j][0]*100+L[1][j][0]/14)+'%';b.style.top=(BASE[j][1]*100+L[1][j][1]/9)+'%';
+    b.style.background=`radial-gradient(circle,${c} 0,${c}cc 22%,${c}66 36%,${c}00 50%)`;el.appendChild(b)})}
+// grain: a static noise image with its own alpha (no blend mode, so it costs nothing while things move under it)
+(()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d'),im=x.createImageData(200,200);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*46|0}
+  x.putImageData(im,0,0);const g=document.getElementById('grain');g.style.background=`url(${c.toDataURL()})`;g.removeAttribute('src')})();
+// dot masks for «Точки»: each step shows more dots of a fixed random order
+const DOTMASKS=(()=>{const N=10,S=240,CELL=6,cells=[];for(let y=0;y<S;y+=CELL)for(let x=0;x<S;x+=CELL)cells.push([x,y,Math.random()]);
+  return Array.from({length:N},(_,k)=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#000';
+    const lim=(k+1)/N;cells.forEach(([a,b,r])=>{if(r<lim){if(k===N-1)x.fillRect(a,b,CELL,CELL);else x.fillRect(a+1,b+1,CELL-2,CELL-2)}});return 'url('+c.toDataURL()+')'})})();
+
+const sky=document.getElementById('sky'),now=document.getElementById('now');
+let cur=0,fx=1,busy=false;fill(now,LOOKS[0]);
+function setFx(n){fx=n;sky.className='sky fx'+n;document.querySelectorAll('[data-fx]').forEach(b=>b.classList.toggle('on',+b.dataset.fx===n));
+  document.getElementById('t').textContent=TXT[n][0];document.getElementById('d').innerHTML=TXT[n][1];fill(now,LOOKS[cur])}
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>setFx(+b.dataset.fx));
+document.getElementById('go').onclick=()=>change((cur+1)%LOOKS.length);
+
+function change(n){
+  if(busy)return;busy=true;const L=LOOKS[n];
+  const done=(layer)=>{cur=n;fill(now,L);layer&&layer.remove();busy=false};
+  if(fx===3){
+    const wrap=document.createElement('div');wrap.className='slices';const K=24;
+    for(let i=0;i<K;i++){const s=document.createElement('div');s.className='slice';const lk=document.createElement('div');lk.className='look';
+      lk.style.left=-(i*100/K)+'vw';fill(lk,L);s.appendChild(lk);wrap.appendChild(s);
+      s.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:520,delay:i*45,easing:'cubic-bezier(.3,.7,.3,1)',fill:'backwards'})}
+    sky.insertBefore(wrap,sky.querySelector('.bars'));setTimeout(()=>done(wrap),520+K*45+30);return}
+  const next=document.createElement('div');next.className='look';fill(next,L);sky.insertBefore(next,sky.querySelector('.bars'));
+  if(fx===5){next.classList.add('dots');let k=0;const step=()=>{if(k<DOTMASKS.length){next.style.webkitMaskImage=next.style.maskImage=DOTMASKS[k++];setTimeout(step,90)}else{next.style.webkitMaskImage=next.style.maskImage='none';done(next)}};step();return}
+  // 1, 2, 4: a slow cross-fade (in 1 the blobs keep drifting through it)
+  next.animate([{opacity:0},{opacity:1}],{duration:fx===1?2600:1400,easing:'ease-in-out'}).onfinish=()=>done(next)}
+
+// lens follows the pointer; one transform per frame at most, only while it moves
+const lens=document.getElementById('lens');let lx=0,ly=0,queued=false,hideT=0;
+function aim(e){if(fx!==4)return;lx=e.clientX;ly=e.clientY;lens.classList.add('on');clearTimeout(hideT);
+  if(e.pointerType!=='mouse')hideT=setTimeout(()=>lens.classList.remove('on'),900);
+  if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;lens.style.transform=`translate(${lx}px,${ly}px)`})}}
+addEventListener('pointermove',aim,{passive:true});addEventListener('pointerdown',aim,{passive:true});
+document.addEventListener('pointerleave',()=>lens.classList.remove('on'));
+setFx(1);
+</script>
+</body>
+</html>

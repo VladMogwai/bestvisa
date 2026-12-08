@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE, SITE_URL, IS_PREVIEW, METRIKA_ID, YANDEX_VERIFICATION, company } from '../data/site.js';
+import SkyBackground from '../components/SkyBackground.astro';
+import { SITE, SITE_URL, IS_PREVIEW, IS_BESTVISA, METRIKA_ID, YANDEX_VERIFICATION, company } from '../data/site.js';
 
 interface Props {
   title: string;
@@ -81,6 +82,14 @@ const org = {
 
     <script is:inline>
       document.documentElement.classList.add('js');
+      // phone or computer by the device, not by the window's width: a computer's browser made narrow keeps the
+      // computer home. A phone: a mobile browser, or a touch screen with no mouse up to 860 px wide (a small tablet).
+      (() => {
+        const ua = navigator.userAgent, mm = (q) => matchMedia(q).matches;
+        const phone = (navigator.userAgentData && navigator.userAgentData.mobile) || /Android.+Mobile|iPhone|iPod|Windows Phone|Mobi/i.test(ua) ||
+          (mm('(pointer: coarse)') && !mm('(any-pointer: fine)') && innerWidth <= 860);
+        document.documentElement.classList.add(phone ? 'dev-phone' : 'dev-desk');
+      })();
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
 
@@ -110,6 +119,7 @@ const org = {
         </feDisplacementMap>
       </filter>
     </svg>
+    {IS_BESTVISA && <div class="sitebg"><SkyBackground /></div>}
     <Header />
     <main>
       <slot />

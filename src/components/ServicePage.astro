@@ -7,9 +7,8 @@ import CallBlock from './CallBlock.astro';
 import WhereBlock from './WhereBlock.astro';
 import CallHero from './CallHero.astro';
 import MobileHome from './MobileHome.astro';
-import RingsScene from './RingsScene.astro';
+import SheetsHome from './SheetsHome.astro';
 import CountryHero from './CountryHero.astro';
-import WaveLines from './WaveLines.astro';
 import CardStack from './CardStack.astro';
 import FinalColor from './FinalColor.astro';
 import StrydsBlock from './StrydsBlock.astro';
@@ -85,7 +84,6 @@ if (faq && !home) {
 ---
 
 <Base title={page.title} description={page.description} path={page.path} image={heroBg} schema={schema}>
-  {stryds && <WaveLines class="pagebg" />}
   {stryds ? (
     <CountryHero h1={page.h1} photo={stryds.photo} photoAlt={stryds.photoAlt} photos={stryds.photos} price={price} term={term} lead={page.hero?.lead} crumbs={crumbs} />
   ) : (
@@ -149,8 +147,8 @@ if (faq && !home) {
   </section>
   )}
   {deskHome && <CallHero />}
-  {deskHome && <RingsScene />}
   {deskHome && <MobileHome />}
+  {deskHome && <SheetsHome />}
 
   {IS_BESTVISA && !home && !stryds && (
     <CallBlock

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Главная · десктоп · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..900&display=swap" rel="stylesheet">
+<style>
+  /* Desktop home concept in the stryds.com manner, our palette: big rounded cards that stick and slide over each other,
+     the card underneath shrinks and dims. Same content and order as the phone home: what we do (prices and terms first),
+     can we be trusted, if refused, all services, contacts. No pill buttons: the call is a big number with a live dot. */
+  :root { --night:#121216; --card:#1b1b21; --paper:#f5f2ea; --plane:#3a36e0; --sky:#7b78ff; --fold:#ff7a55; --sun:#ffc145; --call:#10b981;
+    --mute:#8a8a96; --soft:#c9c6be; --line:rgba(245,242,234,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Roboto Flex',system-ui,sans-serif; background:var(--night); color:var(--paper); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .lbl { display:block; font:500 12px/1 ui-monospace,'SFMono-Regular',Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  .num { font-weight:800; font-stretch:118%; letter-spacing:-.045em; line-height:.92; color:var(--sun); font-variant-numeric:tabular-nums; }
+
+  /* every screen takes the whole width of the window, no inset cards */
+  .screen { position:relative; z-index:2; min-height:100vh; padding:120px 6vw 96px; background:var(--night); overflow-x:clip; }
+  .screen > .lbl { position:absolute; left:6vw; top:48px; }
+  /* content comes up as its screen arrives */
+  .rv { opacity:0; transform:translateY(40px); transition:opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
+  .rv.on { opacity:1; transform:none; }
+  .rv:nth-child(2) { transition-delay:.12s; } .rv:nth-child(3) { transition-delay:.24s; }
+  h1, h2 { font-size:clamp(48px,4.6vw,80px); line-height:.96; font-weight:800; letter-spacing:-.045em; text-wrap:balance; }
+  .sub { margin-top:20px; max-width:22em; font-size:clamp(20px,1.6vw,26px); line-height:1.25; font-weight:600; letter-spacing:-.02em; color:#6e6e7a; }
+
+  /* 1 · the rings scene (stryds hero, same rings as the phone home): pinned while you scroll; the rings come closer,
+     the lines in the middle follow one another, then the call; the first card slides over it */
+  .scene { position:relative; height:420vh; margin-bottom:-100vh; }
+  .scene__pin { position:sticky; top:0; height:100vh; overflow:hidden; display:grid; place-items:center; }
+  .rings { position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 50%; will-change:transform; }
+  .say { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; text-align:center; padding:0 24px; opacity:0; pointer-events:none; }
+  .say { transform:scale(.75); filter:blur(14px); transition:opacity .6s, transform .6s, filter .6s; }
+  .say.on { opacity:1; transform:none; filter:none; pointer-events:auto; transition-delay:.35s; }
+  .brand { font-size:clamp(64px,7vw,120px); font-weight:800; font-stretch:125%; letter-spacing:-.05em; line-height:.9; }
+  .since { margin-top:14px; font-size:20px; font-weight:600; color:var(--soft); }
+  .msg { max-width:9em; font-size:clamp(48px,5.4vw,92px); line-height:1; font-weight:800; font-stretch:125%; letter-spacing:-.045em; color:var(--soft); }
+  .msg span { color:var(--paper); }
+  .man { max-width:16em; font-size:clamp(36px,3.6vw,60px); line-height:1.05; font-weight:800; letter-spacing:-.04em; text-wrap:balance; }
+  .man em { font-style:normal; color:var(--sun); }
+  .say .also { justify-content:center; }
+  .hint { position:absolute; bottom:32px; left:0; right:0; text-align:center; transition:opacity .4s; }
+  .scene__pin::before { content:""; position:absolute; z-index:1; left:0; right:0; top:0; height:150px; background:linear-gradient(rgba(18,18,22,.85),transparent); pointer-events:none; }
+  .top { position:absolute; z-index:2; left:56px; right:56px; top:36px; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+  .logo i { font-style:normal; color:var(--sun); }
+  .top nav { display:flex; gap:28px; font-size:15px; }
+  .top nav a { text-decoration:none; color:var(--soft); }
+  .top nav a:hover { color:var(--paper); }
+  .ring { display:inline-block; margin-top:40px; text-decoration:none; }
+  .ring .lbl { display:flex; align-items:center; gap:10px; color:var(--soft); }
+  .live { width:8px; height:8px; border-radius:50%; background:var(--call); box-shadow:0 0 0 0 rgba(16,185,129,.6); animation:live 2s infinite; }
+  @keyframes live { 70% { box-shadow:0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  .ring b { display:block; margin-top:10px; font-size:clamp(36px,3.2vw,54px); font-weight:800; font-stretch:118%; letter-spacing:-.035em; line-height:1;
+    padding-bottom:8px; background:linear-gradient(currentColor,currentColor) 0 100% / 0 3px no-repeat; transition:background-size .35s; }
+  .ring:hover b { background-size:100% 3px; }
+  .also { display:flex; gap:24px; margin-top:18px; font-size:16px; }
+  .also a { color:var(--soft); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .also a:hover { color:var(--paper); border-color:var(--soft); }
+
+  /* 2 · trust: rating on the left, drifting rows of real quotes on the right */
+  .rate { display:flex; align-items:baseline; gap:18px; margin-top:36px; }
+  .rate .num { font-size:clamp(72px,7vw,120px); }
+  .rate span { font-size:18px; color:var(--soft); }
+  .ya { display:inline-block; margin-top:20px; font-size:17px; font-weight:700; color:var(--sky); text-decoration:none; }
+  .ya:hover { text-decoration:underline; }
+  .rows { display:grid; gap:14px; margin-right:-6vw; -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%); mask-image:linear-gradient(90deg,transparent,#000 12%); }
+  .row { display:flex; width:max-content; gap:14px; animation:drift 60s linear infinite; }
+  .row.back { animation-direction:reverse; }
+  .row:hover { animation-play-state:paused; }
+  @keyframes drift { to { transform:translateX(-50%); } }
+  .q { width:340px; padding:22px 24px; border-radius:28px; background:var(--paper); color:#121216; }
+  .q[data-tone='1'] { background:#e9e7ff; } .q[data-tone='2'] { background:#ffe6dc; } .q[data-tone='3'] { background:#fff1cf; }
+  .q header { display:flex; align-items:center; gap:12px; }
+  .q i { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; background:#121216; color:var(--paper); font-style:normal; font-size:14px; font-weight:700; }
+  .q b { font-size:16px; } .q em { display:block; font-style:normal; font-size:12px; letter-spacing:.1em; color:#c98a00; }
+  .q p { margin-top:12px; font-size:16px; line-height:1.4; color:#3f3f48; }
+
+  .trust { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:48px; align-items:center; }
+  /* 3 · refusal, on the same screen below the reviews: printed-policy cards in one row */
+  .refusal { margin-top:120px; }
+  .refusal .sub { margin-top:12px; }
+  .risks { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:36px; color:#121216; }
+  .risk { padding:26px 28px; border-radius:28px; background:#fff; }
+  .risk b { display:block; font-size:18px; font-weight:800; letter-spacing:-.01em; }
+  .risk p { margin-top:8px; font-size:16px; line-height:1.45; color:#3f3f48; }
+  .risk .num { display:block; margin-bottom:10px; font-size:44px; color:#121216; }
+  .risk--warn { background:#ffe6dc; }
+
+  /* services mosaic (stryds "Let's Make Stryds"): outlined pills in rows that touch, every other row shifted;
+     the middle row holds the five most visited services, scrolling adds rows above and below by demand,
+     then, if nothing is picked, it darkens away. A click zooms into the pill and opens the service's screen. */
+  .mosaic { position:relative; z-index:1; height:460vh; }
+  .mosaic__pin { position:sticky; top:0; height:100vh; overflow:hidden;
+    background:radial-gradient(circle at var(--mx,30%) var(--my,30%), rgba(255,255,255,.45) 0, rgba(255,255,255,0) 38%), linear-gradient(120deg,var(--mbg1,#ffc145),var(--mbg2,#ff9a4d));
+    color:#121216; }
+  .mosaic__lbl { position:absolute; left:6vw; top:40px; z-index:2; color:rgba(18,18,22,.6); }
+  .mosaic__hint { position:absolute; left:0; right:0; bottom:36px; z-index:2; text-align:center; color:rgba(18,18,22,.6); transition:opacity .4s; }
+  /* rows run edge to edge: each row is packed from the services in rank order and its pills stretch to the full width */
+  .mosaic__grid { position:absolute; inset:0; transform-origin:50% 50%; will-change:transform; }
+  .mcol { position:absolute; top:0; bottom:0; width:25%; }
+  .mcol[data-g='0'] { left:0; } .mcol[data-g='1'] { left:25%; } .mcol[data-g='2'] { left:50%; } .mcol[data-g='3'] { left:75%; }
+  .mcol + .mcol { margin-left:-2px; }
+  .mhead { position:absolute; left:50%; top:96px; translate:-50% 0; padding:10px 18px; border-radius:999px; background:#121216; color:var(--mbg1,#ffc145);
+    font:600 13px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; white-space:nowrap;
+    opacity:0; scale:.7; transition:opacity .5s, scale .6s cubic-bezier(.2,.9,.3,1.2); }
+  .mhead.on { opacity:1; scale:1; }
+  .mrow { position:absolute; left:0; width:100%; display:flex; white-space:nowrap; translate:0 -50%; }
+  .mpill:first-child { margin-left:0 !important; }
+  .mosaic__fade { position:absolute; inset:0; z-index:4; background:var(--night); opacity:0; pointer-events:none; }
+  .mpill { flex:1 1 auto; justify-content:center; display:flex; align-items:baseline; gap:10px; height:var(--h); margin-left:-2px; padding:0 calc(var(--h) * .5);
+    border:2px solid #121216; border-radius:999px; align-items:center; color:#121216; text-decoration:none;
+    font-size:calc(var(--h) * .34); font-weight:600; letter-spacing:-.02em;
+    opacity:0; scale:.6; transition:opacity .5s, scale .6s cubic-bezier(.2,.9,.3,1.2), background-color .25s; }
+  .mpill small { font-size:.62em; font-weight:700; opacity:.6; }
+  .mpill.on { opacity:1; scale:1; }
+  .mpill:hover { background-color:rgba(255,255,255,.45); }
+  .mosaic.is-going .mpill { transition:opacity .4s; }
+  .mosaic.is-going .mpill:not(.picked) { opacity:.15; }
+
+  /* the service screen after the zoom (stryds "Let's make Stryds. Together."): the main points and two buttons */
+  .mdet { position:absolute; inset:0; z-index:3; display:grid; place-content:center; justify-items:center; gap:26px; padding:48px; text-align:center;
+    opacity:0; visibility:hidden; transition:opacity .45s, visibility 0s .45s; }
+  .mdet.on { opacity:1; visibility:visible; transition:opacity .45s; }
+  .mdet .lbl { color:rgba(18,18,22,.6); }
+  .mdet h2 { max-width:14em; font-size:clamp(48px,5.6vw,100px); line-height:.95; letter-spacing:-.05em; color:#121216; }
+  .mdet__facts { display:flex; gap:56px; }
+  .mdet__facts dt { font:500 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:rgba(18,18,22,.6); }
+  .mdet__facts dd { margin-top:8px; font-size:clamp(28px,2.6vw,44px); font-weight:800; font-stretch:118%; letter-spacing:-.04em; }
+  .mdet__list { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:8px 28px; max-width:900px; font-size:18px; font-weight:600; color:#3a2a08; }
+  .mdet__list li::before { content:'✓ '; }
+  .mdet__acts { display:flex; gap:12px; margin-top:8px; }
+  .mbtn { display:inline-flex; align-items:center; height:58px; padding:0 28px; border-radius:999px; background:#121216; color:var(--sun); border:2px solid #121216;
+    font:inherit; font-size:18px; font-weight:700; text-decoration:none; cursor:pointer; transition:transform .2s; }
+  .mbtn:hover { transform:translateY(-2px); }
+  .mbtn--ghost { background:transparent; color:#121216; }
+  .mosaic.is-open .mosaic__lbl, .mosaic.is-open .mosaic__hint { opacity:0; }
+
+  /* 5 · contacts */
+  .contact { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:center; background:linear-gradient(160deg,#121216 40%,#24224f); }
+  .addr { display:grid; gap:26px; }
+  .addr div { padding-top:18px; border-top:1px solid var(--line); }
+  .addr p { margin-top:10px; font-size:22px; font-weight:600; letter-spacing:-.015em; }
+  /* the infinity sign: centred on the line of text, its colour flows through the rings' palette */
+  .inf { display:inline-block; font-size:1.25em; line-height:1; vertical-align:baseline; font-weight:800;
+    background:linear-gradient(90deg,#10b981,#3ec9d6,#3a36e0,#7b78ff,#b06cff,#e0619a,#ff7a55,#ffc145,#10b981) 0 0 / 300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:inf 5s linear infinite; }
+  @keyframes inf { to { background-position:-150% 0; } }
+  .foot { position:relative; z-index:2; background:var(--night); padding:24px 6vw 48px; display:flex; justify-content:space-between; color:var(--mute); font-size:14px; }
+
+  @media (prefers-reduced-motion:reduce) { .row, .live, .inf { animation:none; } }
+</style>
+</head><body>
+<main>
+<div class="lead">
+
+  <section class="scene" data-scene>
+    <div class="scene__pin">
+      <svg class="rings" data-rings viewBox="-700 -700 1400 1400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="top">
+        <a class="logo" href="/">Best<i>Visa</i></a>
+      </div>
+      <div class="say on" data-say><p class="brand">BestVisa</p><p class="since">Визы и&nbsp;загранпаспорта с&nbsp;2013 года</p></div>
+      <div class="say" data-say><p class="msg"><span>Справки</span> бесконечные.</p></div>
+      <div class="say" data-say><p class="msg"><span>Консульства</span> строгие.</p></div>
+      <div class="say" data-say><p class="msg"><span>Анкеты</span> на&nbsp;чужом языке.</p></div>
+      <div class="say" data-say>
+        <p class="man">BestVisa там, где виза перестаёт быть <em>квестом.</em> Вы&nbsp;<em>звоните,</em> мы&nbsp;делаем <em>остальное.</em></p>
+        <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+        <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+      </div>
+      <p class="hint lbl" data-hint>Листайте дальше ↓</p>
+    </div>
+  </section>
+
+</div>
+<section class="mosaic" id="services" data-mosaic>
+  <div class="mosaic__pin" data-mpin>
+    <p class="mosaic__lbl lbl">Услуги · в&nbsp;середине самые востребованные</p>
+    <div class="mosaic__grid" data-mgrid></div>
+    <div class="mosaic__fade" data-mfade></div>
+    <p class="mosaic__hint lbl" data-mhint>Листайте, услуг станет больше</p>
+    <div class="mdet" data-mdet aria-hidden="true">
+      <p class="lbl" data-dk></p>
+      <h2 data-dt></h2>
+      <dl class="mdet__facts" data-dfacts></dl>
+      <ul class="mdet__list" data-dl></ul>
+      <div class="mdet__acts"><button type="button" class="mbtn mbtn--ghost" data-dback>← Назад к&nbsp;услугам</button><a class="mbtn" data-dmore href="#">Посмотреть услугу подробно →</a></div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="trust">
+  <span class="lbl">Отзывы и&nbsp;отказы</span>
+  <div class="trust">
+    <div class="rv">
+      <h2>Всё ещё не&nbsp;уверены, можно&nbsp;ли нам доверять?</h2>
+      <p class="sub">Проверьте отзывы о&nbsp;нас на&nbsp;Яндекс Картах.</p>
+      <div class="rate"><span class="num">5,0</span><span>132 отзыва</span></div>
+      <a class="ya" href="https://yandex.ru/maps/org/42347843733/reviews" target="_blank" rel="noopener nofollow">Все отзывы на&nbsp;Яндекс Картах →</a>
+    </div>
+    <div class="rows rv" data-rows></div>
+  </div>
+  <div class="refusal">
+    <div class="rv">
+      <h2>А&nbsp;если откажут?</h2>
+      <p class="sub">Решение принимает консульство. Говорим честно, как есть.</p>
+    </div>
+    <div class="risks rv">
+      <div class="risk"><b>Таиланд</b><p>У&nbsp;наших клиентов не&nbsp;было отказов. Если всё же откажут, вернём деньги полностью.</p></div>
+      <div class="risk"><span class="num">98%</span><b>Япония</b><p>Одобряют более 98% заявлений наших клиентов.</p></div>
+      <div class="risk risk--warn"><b>Шенген, США, Великобритания, Канада, Австралия, Новая Зеландия</b><p>Решение принимает консульство, и&nbsp;отказы бывают. Оплата наших услуг при отказе не&nbsp;возвращается. Чтобы снизить риск, проверяем документы и&nbsp;консультируем до&nbsp;подачи.</p></div>
+      <div class="risk"><b>Любая страна</b><p>Если отказ случился из-за нашей ошибки, вернём деньги полностью.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen contact" id="contact">
+  <span class="lbl">Связаться</span>
+  <div class="rv">
+    <h2>Позвоните, разберёмся с&nbsp;вашей поездкой</h2>
+    <a class="ring" href="tel:+74950859997"><span class="lbl"><i class="live" aria-hidden="true"></i>Позвонить · на&nbsp;линии с&nbsp;10 до&nbsp;18</span><b>+7 495 085-99-97</b></a>
+    <div class="also"><a href="https://t.me/bestvisasbot">Телеграм</a><a href="https://wa.me/79060122950">Ватсап</a></div>
+  </div>
+  <div class="addr rv">
+    <div><span class="lbl">Адрес</span><p>Москва, ул.&nbsp;Тверская, 20/1, стр.&nbsp;1, офис&nbsp;427</p></div>
+    <div><span class="lbl">Часы</span><p>с&nbsp;10:00 до&nbsp;<span class="inf">∞</span></p></div>
+  </div>
+</section>
+</main>
+<footer class="foot"><span>© BestVisa</span><span>Макет · десктоп</span></footer>
+
+<script>
+  // reviews: short verbatim quotes from Yandex Maps (the same ones as the phone home)
+  const Q = [["Александр","Виза в Новую Зеландию одобрена! … Однозначно рекомендую Владимира и агентство!"],["Юра","Была сложная ситуация, никто не мог помочь в решении моего вопроса, а ребята взялись и сделали к тому же в кратчайшие сроки!"],["Юлия П.","Огромная благодарность Владимиру и его компании за крайне оперативное оформление загранпаспорта для ребенка…"],["Advocate Moscow","Через 11 дней у меня в руках паспорт! Быстро, четко и по делу."],["Анастасия Г.","Срочно нужен был загран. Сделали все быстро, точно в срок."],["Татьяна Калетина","Сделали все очень быстро! … через 5 раб дней паспорт на руках."],["Ирина Кремлева","Компания помогла нам сделать второй паспорт для визы в Китай. Все очень четко, быстро, удобно."],["Александр Осипов","Визу для Тайланда помогли оформить во время. Всегда на связи."],["Витас","В итоге и новый загранпаспорт оформил быстро, и Шенген сделали, хотя у меня был не простой случай."],["Анна Осипова","Уже не первый год пользуюсь услугами Бествиза. Паспорт сделали быстро, без задержек , все четко."],["Дмитрий Слободянюк","Очень оперативно и по делу оказали консультацию и помогли с оформлением документов."],["Сергей Петрович","Справились с задачей на 5+. … Паспорт получил в оговорённые сроки."]];
+  const ini = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const quote = ([a, t], k) => `<figure class="q" data-tone="${k % 4}"><header><i>${ini(a)}</i><div><b>${a}</b><em>★★★★★</em></div></header><p>${t}</p></figure>`;
+  document.querySelector('[data-rows]').innerHTML = [0, 1, 2].map((r) => {
+    const part = Q.slice(r * 4, r * 4 + 4).map((q, j) => quote(q, r + j)).join('');
+    return `<div class="row${r === 1 ? ' back' : ''}" style="animation-duration:${50 + r * 12}s">${part}${part}</div>`;
+  }).join('');
+
+  // services by demand: visitors of each service page over the last year (Yandex Metrika, 2026-11-25), most
+  // visited first; prices are the pages' own figures
+  const SV = [
+    ['Срочный загранпаспорт','zagran-passport-srochno'],['Япония','viza-v-yaponiyu','от 5 900 ₽'],['Загранпаспорт','poluchit-zagranpasport-v-moskve','от 16 000 ₽'],
+    ['Таиланд','viza-v-tailand','от 30 000 ₽'],['Франция','viza-vo-francziyu','от 9 900 ₽'],
+    ['США','viza-v-ssha','от 10 900 ₽'],['Шенген','oformit-shengenskuyu-vizu','от 10 900 ₽'],['Испания','viza-v-ispaniyu','от 9 900 ₽'],['Зарубежные карты','karty-inostrannykh-bankov'],
+    ['Загран на 10 лет','zagranpasport-10-lev-novogo-obrazca'],['ВНЖ в Европе','vnzh-v-evrope'],['Срочный шенген','srochno-shengenskaya-viza','от 9 900 ₽'],['Карта АТЭС','karta-ates'],
+    ['Германия','viza-v-germaniyu','от 9 900 ₽'],['Туры за рубеж','tury-za-rubezh'],['Италия','viza-v-italiyu','от 9 900 ₽'],['Загран на 5 лет','zagran-starogo-obrazca-5-let'],
+    ['Австралия','viza-v-avstraliyu','29 000 ₽'],['Приглашения в РФ','priglasheniya-v-rf'],['Страхование','strakhovanie'],['Новая Зеландия','viza-v-novuyu-zelandiyu','43 000 ₽'],
+    ['Великобритания','viza-v-britaniyu','от 15 900 ₽'],['Венгрия','viza-v-vengriyu','от 9 900 ₽'],['Канада','viza-v-kanadu','от 29 000 ₽'],['Болгария','viza-v-bolgariyu','от 9 900 ₽'],
+    ['Кипр','viza-na-kipr','от 9 900 ₽'],['Китай','viza-v-kitay','от 9 900 ₽'],['Южная Корея','viza-v-yuzhnuyu-koreyu','от 3 900 ₽'],['Тайвань','viza-v-taivan','от 18 000 ₽'],
+    ['Швейцария','viza-v-shveytsariyu'],['Португалия','viza-v-portugaliyu'],['Греция','viza-v-greciyu','от 9 900 ₽'],['Индия','viza-v-indiyu','от 2 000 ₽'],
+    ['Сингапур','viza-v-singapur','15 000 ₽'],['Польша','viza-v-polshe'],['Чехия','viza-v-chehiyu'],['Австрия','viza-v-avstriyu'],
+    ['Нидерланды','viza-v-niderlandy'],['Финляндия','viza-v-finlyandiyu'],['Хорватия','viza-v-khorvatiyu'],['Мальта','viza-na-maltu'],
+  ];
+  // each service's main points, taken from its page (H1, price, term, the first features without "guarantee" claims)
+  const DET = {"zagran-passport-srochno":["Срочное оформление загранпаспорта в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-yaponiyu":["Виза в Японию под ключ","от 5 900 ₽","5-6 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"poluchit-zagranpasport-v-moskve":["Загранпаспорт в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-tailand":["Виза в Таиланд","от 30 000 ₽","от 2 дней",["Оформление официально через посольство Таиланда","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-vo-francziyu":["Виза во Францию","от 9 900 ₽","4-5 недель",["Оформление официально через визовый центр Франции","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-ssha":["Виза в США","от 10 900 ₽","от 2-4 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"oformit-shengenskuyu-vizu":["Оформление шенгенской визы в Москве","от 10 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-ispaniyu":["Виза в Испанию","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"karty-inostrannykh-bankov":["Зарубежные банковские карты","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"zagranpasport-10-lev-novogo-obrazca":["Биометрический загранпаспорт на 10 лет в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"vnzh-v-evrope":["ВНЖ в Европе","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"srochno-shengenskaya-viza":["Шенгенская виза срочно в Москве","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"karta-ates":["Карта АТЭС","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-germaniyu":["Виза в Германию","от 9 900 ₽","3-4 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"tury-za-rubezh":["Туры за рубеж","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-italiyu":["Виза в Италию","от 9 900 ₽","4-5 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"zagran-starogo-obrazca-5-let":["Загранпаспорт старого образца на 5 лет в Москве","","",["Оформление официально в МФЦ города Москвы","Подача документов в день обращения к нам в офис","Получение без очередей и допдокументов","Возможно оформление без присутствия в офисе"]],"viza-v-avstraliyu":["Виза в Австралию","29 000 ₽","5-6 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"priglasheniya-v-rf":["Приглашения в РФ","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"strakhovanie":["Страхование","","",["Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах","Собираем весь пакет документов"]],"viza-v-novuyu-zelandiyu":["Виза в Новую Зеландию","43 000 ₽","1,5-2 месяца",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-britaniyu":["Виза в Великобританию","от 15 900 ₽","от 3-х недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-vengriyu":["Виза в Венгрию","от 9 900 ₽","2-3 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-kanadu":["Виза в Канаду","от 29 000 ₽","2-4 месяца",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-bolgariyu":["Виза в Болгарию","от 9 900 ₽","4-6 недель",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-na-kipr":["Виза на Кипр","от 9 900 ₽","2-3 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-kitay":["Виза в Китай","от 9 900 ₽","5-7 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-yuzhnuyu-koreyu":["Виза в Южную Корею","от 3 900 ₽","1-2 рабочих дня",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-taivan":["Виза в Тайвань","от 18 000 ₽","5-7 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-shveytsariyu":["Виза в Швейцарию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-portugaliyu":["Виза в Португалию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-greciyu":["Виза в Грецию","от 9 900 ₽","3-4 недели",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-indiyu":["Виза в Индию","от 2 000 ₽","1-2 рабочих дня",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-singapur":["Виза в Сингапур","15 000 ₽","4-6 рабочих дней",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-polshe":["Виза в Польшу","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-chehiyu":["Виза в Чехию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-avstriyu":["Виза в Австрию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-niderlandy":["Виза в Нидерланды","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-finlyandiyu":["Виза в Финляндию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-v-khorvatiyu":["Виза в Хорватию","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]],"viza-na-maltu":["Виза на Мальту","","",["Официальное оформление через визовый центр","Помощь в подаче документов в визовый центр","Запись на подачу без очередей и ожидания","Консультация и поддержка на всех этапах"]]};
+  // "see in detail": France leads to the paper-cloud page concept; the others to their current pages for now
+  const MORE = { 'viza-vo-francziyu': '/_mockups/cloud/' };
+  (() => {
+    const root = document.querySelector('[data-mosaic]'), pin = root.querySelector('[data-mpin]'), grid = root.querySelector('[data-mgrid]');
+    const hint = root.querySelector('[data-mhint]');
+    const fade = root.querySelector('[data-mfade]');
+    // a different background from the site's palette on every visit
+    const BG = [['#ffc145', '#ff9a4d'], ['#ffb199', '#ff7a55'], ['#b9b7ff', '#7b78ff'], ['#7fe3c1', '#22c3a0'], ['#f6a9cb', '#e0619a'], ['#d9b8ff', '#b06cff'], ['#c8e86a', '#8fcf5a']];
+    const bg = BG[Math.floor(Math.random() * BG.length)];
+    pin.style.setProperty('--mbg1', bg[0]);
+    pin.style.setProperty('--mbg2', bg[1]);
+    // four groups side by side; inside each, services by demand (Metrika visitors, most first)
+    const GROUPS = [
+      ['Шенген', ['viza-vo-francziyu','oformit-shengenskuyu-vizu','viza-v-ispaniyu','srochno-shengenskaya-viza','viza-v-germaniyu','viza-v-italiyu','viza-v-vengriyu','viza-v-bolgariyu','viza-na-kipr','viza-v-shveytsariyu','viza-v-portugaliyu','viza-v-greciyu','viza-v-polshe','viza-v-chehiyu','viza-v-avstriyu','viza-v-niderlandy','viza-v-finlyandiyu','viza-v-khorvatiyu','viza-na-maltu']],
+      ['Другие страны', ['viza-v-yaponiyu','viza-v-tailand','viza-v-ssha','viza-v-avstraliyu','viza-v-novuyu-zelandiyu','viza-v-britaniyu','viza-v-kanadu','viza-v-kitay','viza-v-yuzhnuyu-koreyu','viza-v-taivan','viza-v-indiyu','viza-v-singapur']],
+      ['Загранпаспорт', ['zagran-passport-srochno','poluchit-zagranpasport-v-moskve','zagranpasport-10-lev-novogo-obrazca','zagran-starogo-obrazca-5-let']],
+      ['Ещё', ['karty-inostrannykh-bankov','vnzh-v-evrope','karta-ates','tury-za-rubezh','priglasheniya-v-rf','strakhovanie']],
+    ];
+    const BY = Object.fromEntries(SV.map((x) => [x[1], x]));
+    const pill = ([n, slug, price]) => `<a class="mpill" href="/uslugi/${slug}/">${n}${price ? `<small>${price}</small>` : ''}</a>`;
+    grid.innerHTML = GROUPS.map(([t, ls], g) => `<div class="mcol" data-g="${g}"><span class="mhead">${t}</span>${ls.map((sl) => pill(BY[sl])).join('')}</div>`).join('');
+    const cols = [...grid.children].map((c, g) => ({ el: c, head: c.querySelector('.mhead'), pills: [...c.querySelectorAll('.mpill')], more: g === 3 }));
+    // rows inside a column fill from its middle outwards: middle, below, above, below…
+    const OFF = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+    let H = 0, going = false;
+    // each column packs its services into rows as wide as the column (rank order kept); the pill height is the
+    // biggest one at which the tallest column still fits under the headers
+    const layout = () => {
+      const colW = pin.clientWidth / 4, room = pin.clientHeight - 230;
+      root.style.setProperty('--h', '100px');
+      // measure every pill at its natural width in a throwaway row
+      const probe = document.createElement('div');
+      probe.className = 'mrow';
+      probe.style.cssText = 'visibility:hidden;width:auto';
+      grid.append(probe);
+      const w100 = cols.map((c) => c.pills.map((p) => { p.style.flex = 'none'; probe.append(p); return p.offsetWidth - 2; }));
+      cols.forEach((c) => c.pills.forEach((p) => { p.style.flex = ''; c.el.append(p); }));
+      probe.remove();
+      const pack = (h) => {
+        const out = [];
+        for (const w of w100) {
+          const rows = [[]]; let x = 0;
+          w.forEach((v0, i) => { const v = v0 * h / 100 + 14; if (v > colW) return out.push(null); if (x + v > colW && rows.at(-1).length) { rows.push([]); x = 0; } rows.at(-1).push(i); x += v; });
+          if (out.includes(null) || rows.length * (h - 2) > room) return null;
+          out.push(rows);
+        }
+        return out;
+      };
+      let packed = null;
+      for (H = 84; H >= 36 && !(packed = pack(H)); H -= 2);
+      root.style.setProperty('--h', H + 'px');
+      cols.forEach((c, g) => {
+        c.el.querySelectorAll('.mrow').forEach((r) => r.remove());
+        packed[g].forEach((idx, k) => {
+          const r = document.createElement('div');
+          r.className = 'mrow';
+          r.style.top = `calc(50% + 40px + ${OFF[k] * (H - 2)}px)`;
+          idx.forEach((i) => r.append(c.pills[i]));
+          c.el.append(r);
+        });
+      });
+    };
+    let busy = false, step = -1;
+    const draw = () => {
+      busy = false;
+      if (going) return;
+      const run = root.offsetHeight - innerHeight;
+      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / Math.max(1, run)));
+      const seen = root.getBoundingClientRect().top < innerHeight * 0.4;
+      // step 0: the group headers and everything under "Ещё"; every next step adds three services to each of the other
+      // groups (their most visited first, in the middle); all shown by 60% of the scroll, then a pause; at the end,
+      // if nothing was picked, the screen darkens away and the next one comes
+      const steps = Math.max(...cols.map((c) => Math.ceil(c.pills.length / 3)));
+      const s = !seen ? -1 : Math.min(steps, Math.floor(p / (0.6 / steps)));
+      if (s !== step) {
+        step = s;
+        cols.forEach((c) => {
+          c.head.classList.toggle('on', s >= 0);
+          c.pills.forEach((el, i) => {
+            const on = s >= 0 && (c.more || i < 3 * s);
+            if (el.classList.contains('on') !== on) { el.style.transitionDelay = on ? `${(i % 3) * 90 + (c.more ? 150 : 0)}ms` : '0ms'; el.classList.toggle('on', on); }
+          });
+        });
+      }
+      const f = Math.min(1, Math.max(0, (p - 0.8) / 0.17));
+      fade.style.opacity = f.toFixed(3);
+      grid.style.transform = f ? `scale(${(1 - 0.08 * f).toFixed(4)})` : '';
+      hint.style.opacity = p < 0.55 ? 1 : 0;
+    };
+    // click: the mosaic flies into the pill, then the service's screen opens over it; "Назад" flies back out
+    const det = root.querySelector('[data-mdet]');
+    let back = '';
+    const open = (a) => {
+      const slug = a.getAttribute('href').split('/')[2];
+      const [h1, price, term, feats] = DET[slug] || [a.textContent, '', '', []];
+      const sv = SV.find((x) => x[1] === slug) || [];
+      const pr = price || sv[2] || '';
+      det.querySelector('[data-dk]').textContent = sv[0] || '';
+      det.querySelector('[data-dt]').textContent = h1;
+      det.querySelector('[data-dfacts]').innerHTML = (pr ? `<div><dt>Стоимость</dt><dd>${pr}</dd></div>` : '') + (term ? `<div><dt>Срок</dt><dd>${term}</dd></div>` : '');
+      det.querySelector('[data-dl]').innerHTML = feats.map((f) => `<li>${f}</li>`).join('');
+      det.querySelector('[data-dmore]').href = MORE[slug] || a.getAttribute('href');
+      det.classList.add('on');
+      det.setAttribute('aria-hidden', 'false');
+      root.classList.add('is-open');
+      det.querySelector('[data-dmore]').focus({ preventScroll: true });
+    };
+    grid.addEventListener('click', (e) => {
+      const a = e.target.closest('.mpill');
+      if (!a || going || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      going = true;
+      root.classList.add('is-going');
+      a.classList.add('picked');
+      const pr = pin.getBoundingClientRect(), r = a.getBoundingClientRect();
+      const s = Math.min(pr.width * 0.92 / r.width, pr.height * 0.9 / r.height);
+      const cx = r.left + r.width / 2 - (pr.left + pr.width / 2), cy = r.top + r.height / 2 - (pr.top + pr.height / 2);
+      back = grid.style.transform;
+      grid.style.transition = 'transform .85s cubic-bezier(.7,0,.2,1), opacity .3s .75s';
+      grid.style.transform = `scale(${s.toFixed(3)}) translate(${(-cx).toFixed(1)}px, ${(-cy).toFixed(1)}px)`;
+      grid.style.opacity = '0';
+      setTimeout(() => open(a), 800);
+    });
+    const close = () => {
+      det.classList.remove('on');
+      det.setAttribute('aria-hidden', 'true');
+      root.classList.remove('is-open', 'is-going');
+      grid.style.transition = 'transform .75s cubic-bezier(.3,0,.2,1), opacity .25s';
+      grid.style.opacity = '';
+      grid.style.transform = back;
+      setTimeout(() => {
+        grid.querySelectorAll('.picked').forEach((p) => p.classList.remove('picked'));
+        grid.style.transition = '';
+        going = false;
+        draw();
+      }, 780);
+    };
+    det.querySelector('[data-dback]').addEventListener('click', close);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && det.classList.contains('on')) close(); });
+    // a light spot follows the mouse, as on stryds
+    pin.addEventListener('pointermove', (e) => {
+      const r = pin.getBoundingClientRect();
+      pin.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      pin.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', () => { if (!going) { layout(); draw(); } });
+    const start = () => { layout(); draw(); };
+    document.fonts ? document.fonts.ready.then(start) : start();
+    start();
+  })();
+
+  // the rings: the stryds hero_mobile Lottie in numbers, as in Rings.astro on the phone home (dark tone, city photos).
+  // A ring is born at the centre every 70 frames and grows 60% → 249% over 604 frames; its gradient arc draws from
+  // the top over 450 frames; the track under it darkens; older rings lie on top.
+  (() => {
+    const svg = document.querySelector('[data-rings]'), NS = 'http://www.w3.org/2000/svg';
+    const GRADS = [['#10b981','#22c3a0','#3ec9d6'],['#3a36e0','#4f7cec','#3ec9d6'],['#b06cff','#9672ff','#7b78ff'],['#b06cff','#e0619a','#ff5a5f'],['#ffc145','#ff9a4d','#ff6a4d'],['#10b981','#8fcf5a','#ffc145']];
+    const CITIES = ['paris','tokyo','new-york','bangkok','rome','london','barcelona','santorini','alps'].map((c) => `/media/cities/${c}.jpg`);
+    const POOL = 9, C = 2 * Math.PI * 536;
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
+    const defs = el('defs', {}, svg);
+    el('circle', { r: 58.5 }, el('clipPath', { id: 'face' }, defs));
+    const units = Array.from({ length: POOL }, (_, i) => {
+      const g = el('linearGradient', { id: 'g' + i, gradientUnits: 'userSpaceOnUse', x1: -315, y1: -484, x2: 412, y2: 405 }, defs);
+      const stops = [0, 0.5, 1].map((o) => el('stop', { offset: o }, g));
+      const u = el('g', { style: 'display:none' }, svg);
+      const line = el('circle', { r: 536.5, fill: 'none', 'stroke-width': 149 }, u);
+      el('circle', { r: 462, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+      el('circle', { r: 611, fill: 'none', stroke: '#0b0b0b', 'stroke-width': 4 }, u);
+      const arc = el('circle', { r: 536, fill: 'none', stroke: `url(#g${i})`, 'stroke-width': 149.6, 'stroke-linecap': 'round', transform: 'rotate(-90)' }, u);
+      const ph = el('g', { transform: 'translate(0 -535)' }, u);
+      el('circle', { r: 58.5, fill: '#111' }, ph);
+      const photo = el('image', { x: -58.5, y: -58.5, width: 117, height: 117, 'clip-path': 'url(#face)', preserveAspectRatio: 'xMidYMid slice' }, ph);
+      return { g: u, line, arc, photo, stops, n: null };
+    });
+    const clamp = (v) => Math.min(1, Math.max(0, v)), mod = (a, b) => ((a % b) + b) % b;
+    const bezier = (x1, y1, x2, y2) => (x) => { let t = x; for (let k = 0; k < 8; k++) { const cx = 3*x1*t*(1-t)**2 + 3*x2*t*t*(1-t) + t**3 - x; const d = 3*x1*(1-t)**2 + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(cx) < 1e-5 || d === 0) break; t = clamp(t - cx / d); } return 3*y1*t*(1-t)**2 + 3*y2*t*t*(1-t) + t**3; };
+    const trimEase = bezier(.305, 0, 0, 1), softEase = bezier(.333, 0, .667, 1), mix = (a, b, t) => Math.round(a + (b - a) * t);
+    let lastN = null;
+    const draw = () => {
+      const f = performance.now() / (1000 / 60), nNow = Math.floor(f / 70);
+      for (let n = nNow - POOL + 1; n <= nNow; n++) {
+        const u = units[mod(n, POOL)], age = f - 70 * n;
+        if (age > 604) { u.g.style.display = 'none'; continue; }
+        if (u.n !== n) { u.n = n; GRADS[mod(n, GRADS.length)].forEach((c, j) => u.stops[j].setAttribute('stop-color', c)); u.photo.setAttribute('href', CITIES[mod(n, CITIES.length)]); }
+        u.g.style.display = '';
+        u.g.setAttribute('transform', `scale(${((60 + 189 * age / 604) / 100).toFixed(4)})`);
+        // on a wide screen the oldest ring is still in the corners when it dies: fade it out over its last 120 frames
+        // instead of letting it vanish in one frame (that was the blink)
+        u.g.style.opacity = (softEase(clamp(age / 44)) * softEase(clamp((604 - age) / 120))).toFixed(3);
+        u.arc.setAttribute('stroke-dasharray', `${((0.11826 + 0.88174 * trimEase(clamp(age / 450))) * C).toFixed(1)} ${C.toFixed(1)}`);
+        const w = softEase(clamp(age / 269));
+        u.line.setAttribute('stroke', `rgb(${mix(16, 34, w)},${mix(16, 34, w)},${mix(16, 34, w)})`);
+      }
+      // older rings lie on top. Re-stack only when a ring is born (about once a second), not every frame:
+      // taking the groups out and back in each frame made the city photos in them flicker
+      if (nNow !== lastN) {
+        lastN = nNow;
+        for (let n = nNow; n > nNow - POOL; n--) { const g = units[mod(n, POOL)].g; if (svg.lastChild !== g) svg.appendChild(g); }
+      }
+    };
+    let on = false;
+    const loop = () => { if (!on) return; draw(); requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) loop(); }).observe(svg);
+    draw();
+  })();
+
+  // the scene: scrolling brings the rings closer (1.15× → 2×) and moves through the lines in the middle:
+  // "BestVisa", three short lines, then the manifesto with the call; the first card then slides over it
+  (() => {
+    const root = document.querySelector('[data-scene]'), rings = root.querySelector('[data-rings]');
+    const says = [...root.querySelectorAll('[data-say]')], hint = root.querySelector('[data-hint]');
+    let busy = false;
+    const draw = () => {
+      busy = false;
+      const run = root.offsetHeight - 2 * innerHeight;
+      const p = Math.min(1, Math.max(0, -root.getBoundingClientRect().top / Math.max(1, run)));
+      rings.style.transform = `scale(${(1.15 + 0.85 * p).toFixed(4)})`;
+      rings.style.opacity = (1 - 0.6 * Math.max(0, (p - 0.75) / 0.25)).toFixed(3);
+      const k = Math.min(says.length - 1, Math.floor(p * says.length * 0.999 + (p >= 1 ? 1 : 0)));
+      says.forEach((s, i) => s.classList.toggle('on', i === k));
+      hint.style.opacity = p < 0.04 ? 1 : 0;
+    };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', draw);
+    draw();
+  })();
+
+  // content of the later screens comes up as it scrolls into view
+  (() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: 0.15 });
+    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+  })();
+</script>
+</body></html>

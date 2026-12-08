@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Город · 3D-главная · прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Prototype of the 3D home in the manner of believin.ai: a snowy low-poly town at dusk (Three.js) seen from above;
+   every service stands on a round platform ringed with warm bulbs; hovering a platform (or its pill in the menu) lights
+   it up and pops a card next to it; a click flies the camera in. Interface on top in Atom One Dark.
+   Start: the BestVisa billboard in the middle. Done so far: the start and the airport; the passport office and our
+   office are simpler. Cheap by design: drawn only while something moves (a flight, the hover, the turn slider). */
+:root{--bg:#282c34;--bg2:#21252b;--line:#3e4451;--fg:#abb2bf;--fg2:#d7dae0;--com:#5c6370;
+  --ora:#d19a66;--yel:#e5c07b;--grn:#98c379;--cya:#56b6c2;--blu:#61afef;--pur:#c678dd;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#8d88a6;color:var(--fg);font-family:'Roboto Flex',system-ui,sans-serif}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;z-index:2}
+.glass{background:rgba(40,44,52,.88);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.logo{left:22px;top:18px;font-weight:800;font-stretch:125%;font-size:20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.logo i{font-style:normal;color:var(--pur)}
+.call{right:18px;top:14px;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;border:0;font:600 14px 'Roboto Flex',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn--call{background:var(--grn);color:#1d2026}.btn--dark{background:rgba(40,44,52,.88);color:var(--fg2);border:1px solid var(--line)}
+.nav{left:50%;top:14px;translate:-50% 0;display:flex;gap:4px;padding:5px;border-radius:99px}
+.nav button{height:34px;padding:0 14px;border:0;border-radius:99px;background:transparent;color:var(--fg);font:500 14px 'Roboto Flex',sans-serif;cursor:pointer}
+.nav button.on,.nav button:hover{background:var(--fg2);color:#21252b}
+/* the hover card that pops next to a platform */
+.pop{width:270px;border-radius:16px;padding:12px;pointer-events:none;opacity:0;scale:.96;transition:opacity .25s,scale .25s;translate:-50% -100%}
+.pop.on{opacity:1;scale:1}
+.pop .lbl{font:600 11px var(--mono);color:var(--pur)}.pop .lbl::before{content:'// ';color:var(--com)}
+.pop h3{margin:6px 0 4px;font-size:19px;line-height:1.15;color:var(--fg2)}
+.pop p{margin:0 0 8px;font-size:13.5px;line-height:1.45}
+.pop .row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 12px var(--mono);padding:4px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--line)}
+.chip b{color:var(--ora);font-weight:600}.chip i{font-style:normal;color:var(--cya)}
+.pop .go{display:block;margin-top:8px;font:600 11px var(--mono);color:var(--ora)}
+/* the bottom toolbar */
+.bar{left:50%;bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:99px;font:12px var(--mono)}
+.bar label{display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--com)}
+.bar input{width:130px;accent-color:var(--blu)}
+.bar button{height:32px;padding:0 12px;border:0;border-radius:99px;background:transparent;color:var(--fg);font:12px var(--mono);cursor:pointer}
+.bar button:hover{background:var(--bg2)}
+.intro{left:50%;top:84px;translate:-50% 0;text-align:center;color:#fff;pointer-events:none;transition:opacity .8s}
+.intro h1{margin:0;font-size:clamp(34px,4.6vw,64px);font-weight:800;font-stretch:125%;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(40,30,60,.45)}
+.intro p{margin:10px 0 0;font:14px var(--mono);text-shadow:0 1px 10px rgba(40,30,60,.5)}
+.intro.off{opacity:0}
+@media (max-width:860px){.nav{display:none}.bar label{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div class="ui logo">Best<i>Visa</i></div>
+<nav class="ui nav glass" id="nav">
+  <button data-go="start" class="on">Город</button>
+  <button data-go="airport">Визы</button>
+  <button data-go="passport">Загранпаспорт</button>
+  <button data-go="office">Офис</button>
+</nav>
+<div class="ui call"><a class="btn btn--dark" href="#">Телеграм</a><a class="btn btn--call" href="#">Позвонить</a></div>
+<div class="ui intro" id="intro"><h1>Визы и загранпаспорта</h1><p>с 2013 года · 21 623 клиента · Яндекс 5,0</p></div>
+<div class="ui pop glass" id="pop"><span class="lbl" id="pl"></span><h3 id="pt"></h3><p id="pp"></p><div class="row" id="pc"></div><span class="go">нажмите, чтобы открыть →</span></div>
+<div class="ui bar glass">
+  <label>повернуть город <input id="turn" type="range" min="-60" max="60" value="0"></label>
+  <button id="zoomin">приблизить</button>
+  <button id="home">к началу</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x77729a);
+scene.fog = new THREE.Fog(0x77729a, 280, 640);
+const camera = new THREE.PerspectiveCamera(36, 1, 1, 1500);
+
+// dusk light: a lilac sky, white snow, a low warm sun with soft shadows
+scene.add(new THREE.HemisphereLight(0xb7b0dc, 0x9a94b8, 0.85));
+const sun = new THREE.DirectionalLight(0xffcfae, 2.3);
+sun.position.set(-170, 110, 60); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 10, far: 500 });
+sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
+scene.add(sun);
+
+const box = new THREE.BoxGeometry(1, 1, 1);
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, flatShading: true, ...extra });
+const add = (parent, mesh, cast = true) => { mesh.castShadow = cast; mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+const SNOW = 0xf3f1fa, ROCK = 0xb9b5cc, PINE = 0x3d4a5c, WALL = 0xe9e4f0, ROOF = 0x8f8aa8;
+
+// snowy ground with soft hills
+const ground = add(scene, new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400, 1, 1), mat(SNOW)), false); ground.rotation.x = -Math.PI / 2;
+[[-260, -230, 130, 40], [40, -300, 170, 55], [300, -220, 120, 38], [-330, 60, 110, 30], [340, 120, 120, 34], [-120, 300, 140, 26], [200, 320, 120, 24]].forEach(([x, z, r, h]) => {
+  const hill = add(scene, new THREE.Mesh(new THREE.SphereGeometry(r, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(SNOW)), false); hill.scale.y = h / r; hill.position.set(x, 0, z);
+});
+// a river winding through
+{
+  const pts = [[-420, 80], [-250, 40], [-150, 110], [-60, 150], [60, 120], [170, 170], [420, 140]].map(([x, z]) => new THREE.Vector3(x, 0.3, z));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const shape = new THREE.Shape(); shape.moveTo(-9, 0); shape.lineTo(9, 0);
+  const g = new THREE.BufferGeometry(), pos = [], idx = [];
+  const N = 120;
+  for (let i = 0; i <= N; i++) {
+    const p = curve.getPoint(i / N), t = curve.getTangent(i / N), n = new THREE.Vector3(-t.z, 0, t.x).normalize().multiplyScalar(9 + Math.sin(i * 0.4) * 2);
+    pos.push(p.x + n.x, 0.35, p.z + n.z, p.x - n.x, 0.35, p.z - n.z);
+    if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  add(scene, new THREE.Mesh(g, mat(0x3f5f82, { roughness: 0.35 })), false);
+}
+// pines (instanced, two cones each)
+{
+  const N = 260, lo = new THREE.InstancedMesh(new THREE.ConeGeometry(4.2, 9, 6), mat(PINE), N), hi = new THREE.InstancedMesh(new THREE.ConeGeometry(3, 7, 6), mat(PINE), N);
+  lo.castShadow = hi.castShadow = true; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  let i = 0;
+  while (i < N) {
+    const x = (Math.random() - 0.5) * 760, z = (Math.random() - 0.5) * 640;
+    if (Math.hypot(x, z) < 70 || Math.hypot(x - 175, z + 20) < 95 || Math.hypot(x + 160, z - 10) < 60 || Math.hypot(x + 40, z + 110) < 40) continue;
+    const s = 0.7 + Math.random() * 0.9;
+    m4.compose(new THREE.Vector3(x, 4.5 * s, z), q, new THREE.Vector3(s, s, s)); lo.setMatrixAt(i, m4);
+    m4.compose(new THREE.Vector3(x, 10 * s, z), q, new THREE.Vector3(s, s, s)); hi.setMatrixAt(i, m4); i++;
+  }
+  scene.add(lo, hi);
+}
+// little houses scattered around (snow roofs)
+{
+  const N = 46, walls = new THREE.InstancedMesh(box, mat(WALL), N), roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 4), mat(SNOW), N);
+  walls.castShadow = roofs.castShadow = true; walls.receiveShadow = true;
+  const m4 = new THREE.Matrix4(); let i = 0;
+  while (i < N) {
+    const x = (Math.random() - 0.5) * 520, z = (Math.random() - 0.5) * 420;
+    if (Math.hypot(x, z) < 70 || Math.hypot(x - 175, z + 20) < 100 || Math.hypot(x + 160, z - 10) < 65 || Math.hypot(x + 40, z + 110) < 45 || Math.abs(z - 120 - Math.sin(x / 90) * 30) < 25) continue;
+    const w = 7 + Math.random() * 6, h = 6 + Math.random() * 10, d = 7 + Math.random() * 5, ry = Math.random() * Math.PI;
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry);
+    m4.compose(new THREE.Vector3(x, h / 2, z), q, new THREE.Vector3(w, h, d)); walls.setMatrixAt(i, m4);
+    const rq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry + Math.PI / 4);
+    m4.compose(new THREE.Vector3(x, h + 2.5, z), rq, new THREE.Vector3(Math.max(w, d) * 0.78, 5, Math.max(w, d) * 0.78)); roofs.setMatrixAt(i, m4); i++;
+  }
+  scene.add(walls, roofs);
+}
+
+// text on a canvas → texture
+const label = (lines, w, h, bg) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  lines.forEach(([text, font, color, y]) => { g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, y); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+};
+
+// a platform: a low round pad with a ring of warm bulbs; it lights up on hover
+const platforms = [];
+function platform(name, x, z, r) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(r, r + 1.5, 2, 48), mat(0xdcd7ea)), false).position.y = 1;
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0xff9fb0, transparent: true, opacity: 0, depthWrite: false });
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(r * 1.25, 48), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.y = 2.05; g.add(glow);
+  const n = Math.round(r * 1.6), bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.95, 6, 4), bulbMat, n), m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; m4.makeTranslation(Math.cos(a) * (r + 0.4), 2.3, Math.sin(a) * (r + 0.4)); bulbs.setMatrixAt(i, m4); }
+  g.add(bulbs);
+  const lamp = new THREE.PointLight(0xffc98a, 0, r * 3, 2); lamp.position.set(0, 10, 0); g.add(lamp);
+  const p = { name, g, glow: glowMat, bulb: bulbMat, lamp, r, k: 0, target: 0 }; platforms.push(p); g.userData.platform = p;
+  return g;
+}
+
+// --- start: the BestVisa billboard in the middle ---
+const centre = platform('start', 0, 0, 30);
+{
+  const b = new THREE.Group(); b.position.set(0, 2, 0); b.rotation.y = 0.25; b.scale.setScalar(1.45); centre.add(b);
+  [-11, 11].forEach((x) => add(b, new THREE.Mesh(box, mat(0x5c6370))).scale.set(1.4, 20, 1.4) && (b.children.at(-1).position.set(x, 10, 0)));
+  const frame = add(b, new THREE.Mesh(box, mat(0x282c34))); frame.scale.set(40, 15, 1.6); frame.position.set(0, 27, 0);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(38, 13), new THREE.MeshBasicMaterial({ map: label([
+    ['BestVisa', '800 160px "Roboto Flex", sans-serif', '#d7dae0', 150], ['визы и загранпаспорта с 2013 года', '500 46px "JetBrains Mono", monospace', '#98c379', 280]], 1024, 360, '#282c34'), toneMapped: false }));
+  face.position.set(0, 27, 0.85); b.add(face);
+  const snowcap = add(b, new THREE.Mesh(box, mat(SNOW))); snowcap.scale.set(41, 1.2, 2.2); snowcap.position.set(0, 35, 0);
+}
+
+// --- the airport, to the right ---
+const air = platform('airport', 175, -20, 72);
+{
+  const apron = add(air, new THREE.Mesh(box, mat(0xc9c4d8)), false); apron.scale.set(120, 0.6, 90); apron.position.set(0, 2.3, 0);
+  const strip = add(air, new THREE.Mesh(box, mat(0x6e6a82)), false); strip.scale.set(126, 0.7, 14); strip.position.set(0, 2.4, 28);
+  for (let x = -54; x <= 54; x += 12) add(air, new THREE.Mesh(box, mat(0xffffff)), false).scale.set(6, 0.8, 0.9) && (air.children.at(-1).position.set(x, 2.45, 28));
+  const lights = new THREE.InstancedMesh(new THREE.SphereGeometry(0.45, 6, 4), new THREE.MeshBasicMaterial({ color: 0x61afef }), 40), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 20; i++) [20.5, 35.5].forEach((z, j) => { m4.makeTranslation(-57 + i * 6, 3, z); lights.setMatrixAt(i * 2 + j, m4); });
+  air.add(lights);
+  const hall = add(air, new THREE.Mesh(box, mat(WALL))); hall.scale.set(66, 11, 18); hall.position.set(-6, 8, -24);
+  const glass = new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: 0x3a4a66, emissive: 0xffc98a, emissiveIntensity: 0.35, roughness: 0.2 }));
+  glass.scale.set(62, 5, 0.4); glass.position.set(-6, 8, -14.8); air.add(glass);
+  const roof = add(air, new THREE.Mesh(box, mat(SNOW))); roof.scale.set(70, 1.4, 22); roof.position.set(-6, 14.2, -24);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(30, 5), new THREE.MeshBasicMaterial({ map: label([['АЭРОПОРТ', '800 110px "Roboto Flex", sans-serif', '#61afef', 80]], 1024, 160, '#282c34'), toneMapped: false }));
+  sign.position.set(-6, 18, -14.6); air.add(sign);
+  const shaft = add(air, new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.2, 30, 8), mat(WALL))); shaft.position.set(42, 17, -26);
+  const cab = new THREE.Mesh(new THREE.CylinderGeometry(6, 4.6, 5, 8), new THREE.MeshStandardMaterial({ color: 0x3a4a66, emissive: 0x56b6c2, emissiveIntensity: 0.6, flatShading: true })); cab.position.set(42, 34.5, -26); air.add(cab);
+  add(air, new THREE.Mesh(new THREE.ConeGeometry(6.6, 3, 8), mat(SNOW))).position.set(42, 38.5, -26);
+}
+const makePlane = (color) => {
+  const g = new THREE.Group();
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 20, 10), mat(0xffffff))).rotation.z = Math.PI / 2;
+  const nose = add(g, new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.6, 10), mat(0xffffff))); nose.rotation.z = -Math.PI / 2; nose.position.x = 11.8;
+  const wing = add(g, new THREE.Mesh(box, mat(color))); wing.scale.set(4.5, 0.4, 22); wing.position.set(1, -0.4, 0);
+  const tail = add(g, new THREE.Mesh(box, mat(color))); tail.scale.set(3.2, 4.6, 0.4); tail.position.set(-8.6, 2.4, 0);
+  const stab = add(g, new THREE.Mesh(box, mat(color))); stab.scale.set(2.3, 0.3, 7.5); stab.position.set(-8.9, 0.6, 0);
+  return g;
+};
+[[-30, -2, 0xc678dd], [-2, 0, 0x61afef], [26, -2, 0xd19a66]].forEach(([x, z, c]) => { const p = makePlane(c); p.position.set(x, 4.4, z); p.rotation.y = Math.PI / 2; air.add(p); });
+const flyer = makePlane(0x98c379); flyer.position.set(-56, 4.4, 28); air.add(flyer);
+
+// --- the passport office, to the left (simpler for now) ---
+const pas = platform('passport', -160, 10, 42);
+{
+  add(pas, new THREE.Mesh(box, mat(0xd9d3e6))).scale.set(44, 3, 28) && (pas.children.at(-1).position.y = 3.5);
+  const body = add(pas, new THREE.Mesh(box, mat(WALL))); body.scale.set(38, 16, 20); body.position.y = 13;
+  for (let i = 0; i < 6; i++) add(pas, new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 14, 8), mat(0xffffff))).position.set(-15 + i * 6, 12, 11.5);
+  const ped = add(pas, new THREE.Mesh(new THREE.CylinderGeometry(0, 23, 6, 3, 1), mat(SNOW))); ped.rotation.set(Math.PI / 2, 0, Math.PI); ped.scale.set(1, 0.9, 0.5); ped.position.set(0, 24, 4);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.6), new THREE.MeshBasicMaterial({ map: label([['ЗАГРАНПАСПОРТ', '800 96px "Roboto Flex", sans-serif', '#e5c07b', 70]], 1024, 150, '#282c34'), toneMapped: false }));
+  sign.position.set(0, 20.5, 12.1); pas.add(sign);
+}
+
+// --- our office, in front (simpler for now) ---
+const off = platform('office', -40, -110, 26);
+{
+  const t = add(off, new THREE.Mesh(box, mat(WALL))); t.scale.set(16, 44, 16); t.position.y = 24;
+  add(off, new THREE.Mesh(box, mat(SNOW))).scale.set(17, 1.4, 17) && (off.children.at(-1).position.y = 46.5);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(14, 40), new THREE.MeshStandardMaterial({ color: 0x3a4a66, emissive: 0xffc98a, emissiveIntensity: 0.4 })); win.position.set(0, 24, 8.05); off.add(win);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(15, 3), new THREE.MeshBasicMaterial({ map: label([['BESTVISA · ТВЕРСКАЯ', '700 74px "JetBrains Mono", monospace', '#98c379', 64]], 1024, 128, '#282c34'), toneMapped: false }));
+  s.position.set(0, 43, 8.1); off.add(s);
+}
+
+// --- cards for the platforms ---
+const INFO = {
+  start: { l: 'bestvisa', t: 'Визы и загранпаспорта под ключ', p: 'С 2013 года. Документы, запись на подачу, сопровождение до результата.', c: '<span class="chip">Яндекс <b>5,0</b> · 132 отзыва</span><span class="chip"><b>21 623</b> клиента</span>' },
+  airport: { l: 'визы', t: 'Визы в 30+ стран', p: 'Шенген, Япония, США, Таиланд, Великобритания. Цена «от» видна сразу.', c: '<span class="chip">Япония <b>от 5 900 ₽</b></span><span class="chip">Франция <b>от 9 900 ₽</b></span><span class="chip">США <b>от 10 900 ₽</b></span>' },
+  passport: { l: 'загранпаспорт', t: 'Загранпаспорт', p: 'Взрослый и детский, на 5 и 10 лет. Ускоряем получение.', c: '<span class="chip">10 лет <b>от 16 000 ₽</b></span><span class="chip"><i>4–20 рабочих дней</i></span>' },
+  office: { l: 'офис', t: 'Офис на Тверской', p: 'Тверская 20/1, угол с Настасьинским переулком. Приходите или позвоните.', c: '<span class="chip"><i>с 10:00 до 18:00 МСК</i></span>' },
+};
+INFO.airport.t = 'Визы'; // «30+» is not in the site data; keep the claim out
+
+// --- camera: an orbit around a target; flights between views; the turn slider swings the orbit ---
+const V = {
+  start: { at: [15, 14, -15], dist: 300, pitch: 0.58, yaw: 0.25 },
+  airport: { at: [175, 8, -15], dist: 190, pitch: 0.55, yaw: 0.45 },
+  passport: { at: [-160, 10, 10], dist: 130, pitch: 0.5, yaw: -0.2 },
+  office: { at: [-40, 20, -110], dist: 110, pitch: 0.38, yaw: -0.05 },
+};
+const cam = { at: new THREE.Vector3(...V.start.at), dist: V.start.dist, pitch: V.start.pitch, yaw: V.start.yaw };
+let from = null, to = null, t0 = 0, dur = 1, cur = 'start', turn = 0, zoom = 1;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+function fly(name) {
+  if (name === cur && !to) return;
+  cur = name; from = { at: cam.at.clone(), dist: cam.dist, pitch: cam.pitch, yaw: cam.yaw };
+  const v = V[name]; to = { at: new THREE.Vector3(...v.at), dist: v.dist, pitch: v.pitch, yaw: v.yaw };
+  dur = 1.6; t0 = performance.now() / 1000; zoom = 1;
+  if (name === 'airport') tk = t0 + 1.1;
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.go === name));
+  intro.classList.toggle('off', name !== 'start');
+  wake();
+}
+let tk = null;
+function plane(t) {
+  if (tk === null) return false;
+  const k = (t - tk) / 5.5;
+  if (k < 0) return true;
+  if (k > 1) { tk = null; flyer.position.set(-56, 4.4, 28); flyer.rotation.set(0, 0, 0); return true; }
+  const climb = Math.max(0, k - 0.42) / 0.58;
+  flyer.position.set(-56 + 230 * k * k, 4.4 + climb * climb * 70, 28); flyer.rotation.z = climb * 0.28;
+  return true;
+}
+function place() {
+  const d = cam.dist * zoom, yaw = cam.yaw + turn;
+  camera.position.set(cam.at.x + Math.sin(yaw) * Math.cos(cam.pitch) * d, cam.at.y + Math.sin(cam.pitch) * d, cam.at.z + Math.cos(yaw) * Math.cos(cam.pitch) * d);
+  camera.lookAt(cam.at);
+}
+
+// --- hover: light a platform up and pop its card next to it ---
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(-9, -9), pop = document.getElementById('pop'), intro = document.getElementById('intro');
+let hover = null, ptrDirty = false, popFor = null;
+addEventListener('pointermove', (e) => { ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ptrDirty = true; wake(); }, { passive: true });
+canvas.addEventListener('click', () => { if (hover) fly(hover.name); });
+function pick() {
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(platforms.map((p) => p.g), true)[0];
+  let o = hit && hit.object; while (o && !o.userData.platform) o = o.parent;
+  return o ? o.userData.platform : null;
+}
+function showPop(p) {
+  if (!p) { pop.classList.remove('on'); popFor = null; return; }
+  if (popFor !== p) {
+    const d = INFO[p.name];
+    document.getElementById('pl').textContent = d.l; document.getElementById('pt').textContent = d.t;
+    document.getElementById('pp').textContent = d.p; document.getElementById('pc').innerHTML = d.c; popFor = p;
+  }
+  const v = new THREE.Vector3(); p.g.getWorldPosition(v); v.y += p.r * 0.9; v.project(camera);
+  pop.style.left = ((v.x + 1) / 2) * innerWidth + 'px'; pop.style.top = ((1 - v.y) / 2) * innerHeight - 10 + 'px'; pop.classList.add('on');
+}
+document.querySelectorAll('#nav button').forEach((b) => {
+  b.addEventListener('mouseenter', () => { hover = platforms.find((p) => p.name === b.dataset.go); platforms.forEach((p) => (p.target = p === hover ? 1 : 0)); wake(); });
+  b.addEventListener('mouseleave', () => { hover = null; platforms.forEach((p) => (p.target = 0)); wake(); });
+  b.addEventListener('click', () => fly(b.dataset.go));
+});
+document.getElementById('turn').addEventListener('input', (e) => { turn = (+e.target.value * Math.PI) / 180; wake(); });
+document.getElementById('zoomin').addEventListener('click', () => { zoom = zoom > 0.7 ? 0.62 : 1; wake(); });
+document.getElementById('home').addEventListener('click', () => fly('start'));
+
+// --- draw only while something moves ---
+let running = false;
+function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+let zoomNow = 1;
+function frame(ms) {
+  const t = ms / 1000; let busy = false;
+  if (to) {
+    const k = Math.min(1, (t - t0) / dur), e = ease(k);
+    cam.at.lerpVectors(from.at, to.at, e); cam.dist = from.dist + (to.dist - from.dist) * e + Math.sin(Math.PI * e) * 60;
+    cam.pitch = from.pitch + (to.pitch - from.pitch) * e; cam.yaw = from.yaw + (to.yaw - from.yaw) * e;
+    if (k >= 1) to = null; busy = true;
+  }
+  if (Math.abs(zoomNow - zoom) > 0.002) { zoomNow += (zoom - zoomNow) * 0.12; busy = true; }
+  const z = zoom; zoom = zoomNow; place(); zoom = z;
+  if (plane(t)) busy = true;
+  if (ptrDirty) {
+    ptrDirty = false;
+    const navHover = hover && document.querySelector('#nav:hover');
+    if (!navHover) { const h = pick(); if (h !== hover) { hover = h; platforms.forEach((p) => (p.target = p === h ? 1 : 0)); } }
+    canvas.style.cursor = hover ? 'pointer' : 'default';
+  }
+  platforms.forEach((p) => {
+    const d = p.target - p.k;
+    if (Math.abs(d) > 0.01) { p.k += d * 0.18; busy = true; } else p.k = p.target;
+    p.glow.opacity = 0.35 * p.k; p.lamp.intensity = 900 * p.k; p.bulb.color.setHex(p.k > 0.5 ? 0xffefcf : 0xffd9a0);
+  });
+  showPop(hover && hover.k > 0.05 ? hover : null);
+  renderer.render(scene, camera);
+  if (busy) requestAnimationFrame(frame); else running = false;
+}
+function size() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); wake(); }
+addEventListener('resize', size); size();
+document.fonts && document.fonts.ready.then(wake);
+</script>
+</body>
+</html>

@@ -39,7 +39,8 @@
   .fold__tab span { pointer-events:none; }
   .fold__tab span { position:absolute; left:24px; top:16px; display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.02em; }
   .fold__tab span i { font-style:normal; font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; opacity:.6; }
-  .fold__body { margin-top:-1px; padding:4px 20px 18px; border-radius:0 0 30px 30px; background:var(--c); }
+  /* the folders are dark, only their labels are in colour */
+  .fold__body { margin-top:-1px; padding:4px 20px 18px; border-radius:0 0 30px 30px; background:#1b1b21; color:#f5f2ea; }
   .fold__body > .row:first-child { margin-top:-14px; } /* the list starts right under the tab */
   .row { position:relative; display:flex; align-items:center; gap:14px; padding:11px 0; text-decoration:none; color:inherit; }
   /* the badge: the country's photo in a ring, as the rings of the home page — a gradient arc over a dark track; the arc
@@ -47,8 +48,9 @@
   .ico { position:relative; width:60px; height:60px; flex:none; display:grid; place-items:center; }
   .ico .ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
   .ico .ring circle { fill:none; stroke-width:5.5; }
-  .ico .ring .track { stroke:rgba(18,18,22,.16); }
-  .ico .ring .arc { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:calc(var(--len) * (1 - var(--p))); transition:stroke-dashoffset .7s cubic-bezier(.305,0,0,1); }
+  .ico .ring .track { stroke:rgba(245,242,234,.14); }
+  /* the ring is empty (only its track) and fills all the way round when the row is pointed at or pressed */
+  .ico .ring .arc { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); transition:stroke-dashoffset .7s cubic-bezier(.305,0,0,1); }
   .row:hover .ico .ring .arc, .row:focus-visible .ico .ring .arc, .row:active .ico .ring .arc { stroke-dashoffset:0; }
   .ico .face { width:42px; height:42px; border-radius:50%; overflow:hidden; background:var(--ink); color:var(--c); display:grid; place-items:center; font-size:13.5px; font-weight:800; letter-spacing:.02em; }
   .ico .face img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -60,7 +62,7 @@
   .row .pr { margin-left:auto; text-align:right; font-size:19px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
   .row > span:nth-child(2) { min-width:0; } /* no fixed price: «цена по телефону» goes under the name, which keeps the width */
   @media (max-width:350px) { .ico { width:54px; height:54px; } .ico .face { width:38px; height:38px; } .row b { font-size:16px; } .row .pr { font-size:17px; } }
-  .more { display:block; margin-top:8px; padding:14px 0 2px; border-top:1.5px solid rgba(18,18,22,.15); font-size:14px; font-weight:800; text-decoration:none; color:inherit; }
+  .more { display:block; margin-top:8px; padding:14px 0 2px; border-top:1.5px solid rgba(245,242,234,.14); font-size:14px; font-weight:800; text-decoration:none; color:inherit; }
 
   /* the stack: folders behind show their tab and a strip of body, the front one is open */
   .stack { position:relative; margin-top:26px; padding:0 12px; }
@@ -85,11 +87,18 @@
   html.desk h1 { font-size:40px; white-space:nowrap; } html.desk h1 br { display:none; }
   html.desk .q { position:absolute; top:28px; left:420px; right:120px; max-width:660px; margin:0; }
   html.desk .stack { flex:1; min-height:0; display:flex; flex-direction:column; width:min(1240px, 100% - 96px); margin:26px auto 0; padding:0; }
-  html.desk .fold__tab { height:58px; flex:none; }
-  html.desk .fold__tab span { left:26px; top:12px; font-size:16px; }
+  html.desk .fold__tab { height:76px; flex:none; }
+  html.desk .fold__tab span { left:26px; top:14px; font-size:19px; } html.desk .fold__tab span i { font-size:13px; }
   html.desk .stack .fold { transition:transform .3s cubic-bezier(.34,1.6,.5,1); }
   html.desk .stack .fold.front { flex:1; min-height:0; display:flex; flex-direction:column; }
-  html.desk .fold.front .fold__body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); align-content:start; gap:0 40px; padding:6px 34px 26px; scrollbar-width:thin; }
+  html.desk .fold.front .fold__body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); align-content:start; gap:0 40px; padding:6px 34px 26px; }
+  /* the folder's own scrollbar: a thin rounded thumb in the folder's colour, half see-through, on no track, kept clear
+     of the rounded corners */
+  html.desk .fold.front .fold__body::-webkit-scrollbar { width:12px; }
+  html.desk .fold.front .fold__body::-webkit-scrollbar-track { background:transparent; margin:28px 0; }
+  html.desk .fold.front .fold__body::-webkit-scrollbar-thumb { border:4px solid transparent; border-radius:99px; background:color-mix(in srgb, var(--c) 45%, transparent) padding-box; }
+  html.desk .fold.front .fold__body::-webkit-scrollbar-thumb:hover { background:color-mix(in srgb, var(--c) 75%, transparent) padding-box; }
+  @supports not selector(::-webkit-scrollbar) { html.desk .fold.front .fold__body { scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--c) 45%, transparent) transparent; } }
   html.desk .fold__body > .row:first-child { margin-top:0; }
   html.desk .row { padding:12px 0; }
   /* on a computer the labels stand in a row along the top, as tabs of real folders: the open folder joins its own label,
@@ -100,7 +109,39 @@
   html.desk .stack .fold:not(.front) .fold__body { display:none; }
   html.desk .stack .fold:not(.front):hover { transform:translateY(-4px); }
   html.desk .more { grid-column:1 / -1; }
-  @media (max-width:1199px) { html.desk .fold.front .fold__body { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  /* the open folder on a computer: a dark card under its coloured label (bright whole folders were too loud) */
+  html.desk .fold.front .fold__body { background:#2a2a33; color:#f5f2ea; }
+  /* the page on a computer: the site's card grey; the open folder a step lighter */
+  html.desk.embed body, html.desk .phone { background:#1b1b21; }
+  html.desk .q, html.desk .x { background:#2a2a33; }
+  /* labels behind: lower (see DOWN) and quieter; they wake up under the mouse */
+  html.desk .stack .fold:not(.front) .fold__tab svg { filter:saturate(.55) brightness(.72); transition:filter .25s; }
+  html.desk .stack .fold:not(.front) .fold__tab span { opacity:.75; transition:opacity .25s; }
+  html.desk .stack .fold:not(.front):hover .fold__tab svg { filter:none; }
+  html.desk .stack .fold:not(.front):hover .fold__tab span { opacity:1; }
+  /* switching folders, in the manner of the home page: the label rises, the rows come forward out of a blur one after
+     another (as the lines of the rings scene do) */
+  html.desk .stack .fold.come { animation:none; }
+  html.desk .fold.come .fold__tab svg { animation:tabup .45s cubic-bezier(.2,.8,.2,1) both; }
+  html.desk .fold.come .row { animation:rowin .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--k) * 45ms); }
+  @keyframes tabup { from { transform:translateY(12px); } }
+  @keyframes rowin { from { opacity:0; transform:translateY(18px) scale(.96); filter:blur(8px); } }
+  @media (prefers-reduced-motion:reduce) { html.desk .fold.come .fold__tab svg, html.desk .fold.come .row { animation:none; } }
+  html.desk .fold.front .ico .ring .track { stroke:rgba(245,242,234,.14); }
+  html.desk .fold.front .more { border-top-color:rgba(245,242,234,.14); }
+  html.desk .fold.front .ico .face { background:#121216; }
+  /* a computer: one country a line, with more to read: its tariffs and the note on fees, «Подробнее» at the right */
+  .tar, .tnote, .go { display:none; }
+  html.desk .fold.front .fold__body { grid-template-columns:minmax(0,1fr); gap:0; }
+  html.desk .fold.front .row { align-items:flex-start; gap:18px; padding:18px 4px; border-bottom:1px solid rgba(245,242,234,.08); }
+  html.desk .fold.front .row .txt { flex:1; min-width:0; }
+  html.desk .fold.front .row b { font-size:19px; }
+  html.desk .tar { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  html.desk .tar i { display:inline-flex; align-items:baseline; gap:8px; padding:7px 12px; border-radius:12px; background:rgba(245,242,234,.06); font-style:normal; font-size:13.5px; font-weight:600; color:rgba(245,242,234,.78); }
+  html.desk .tar i b { font-size:14px; font-weight:800; color:#f5f2ea; }
+  html.desk .tnote { display:block; margin-top:10px; font-size:13px; color:rgba(245,242,234,.5); }
+  html.desk .pr { padding-top:2px; }
+  html.desk .go { display:block; margin-top:10px; font-style:normal; font-size:13.5px; font-weight:700; color:var(--c); }
 </style>
 </head>
 <body>
@@ -144,10 +185,10 @@
   const ico = (k) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
   // the prices of bestvisa.ru (service pages); a row: [name, term, price, href, badge]
   const FOLDERS = [
-    ['Чаще всего', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'], ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'], ['США', 'от 2–4 недель', 'от 10 900 ₽', 'viza-v-ssha'], ['Испания', '4–5 недель', 'от 9 900 ₽', 'viza-v-ispaniyu'], ['Германия', '3–4 недели', 'от 9 900 ₽', 'viza-v-germaniyu']]],
-    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'], ['Австрия', '', '', 'viza-v-avstriyu'], ['Бельгия', '', '', 'viza-v-belgiyu'], ['Латвия', '', '', 'viza-v-latviyu'], ['Литва', '', '', 'viza-v-litvu'], ['Мальта', '', '', 'viza-na-maltu'], ['Нидерланды', '', '', 'viza-v-niderlandy'], ['Норвегия', '', '', 'viza-v-norvegiyu'], ['Польша', '', '', 'viza-v-polshe'], ['Португалия', '', '', 'viza-v-portugaliyu'], ['Румыния', '', '', 'viza-v-rumyniyu'], ['Словакия', '', '', 'viza-v-slovakiyu'], ['Словения', '', '', 'viza-v-sloveniyu'], ['Финляндия', '', '', 'viza-v-finlyandiyu'], ['Хорватия', '', '', 'viza-v-khorvatiyu'], ['Чехия', '', '', 'viza-v-chehiyu'], ['Швейцария', '', '', 'viza-v-shveytsariyu'], ['Швеция', '', '', 'viza-v-shvetsiyu'], ['Эстония', '', '', 'viza-v-estoniyu']]],
-    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu'], ['Новая Зеландия', '1,5–2 месяца', '43 000 ₽', 'viza-v-novuyu-zelandiyu'], ['Сингапур', '4–6 рабочих дней', '15 000 ₽', 'viza-v-singapur'], ['Тайвань', '5–7 рабочих дней', 'от 18 000 ₽', 'viza-v-taivan']]],
     ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', '4–20 рабочих дней, биометрический', 'от 16 000 ₽', 'zagranpasport-10-lev-novogo-obrazca', 'pass', '+ пошлина 6\u00a0000\u00a0₽'], ['Взрослый, 5 лет', '4–20 рабочих дней, старого образца', 'от 16 000 ₽', 'zagran-starogo-obrazca-5-let', 'pass', '+ пошлина 2\u00a0000\u00a0₽'], ['Детский, 10 лет', '2–10 рабочих дней, биометрический', 'от 20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 3\u00a0000\u00a0₽'], ['Детский, 5 лет', 'от 2–3 часов до 10 дней, старого образца', 'от 14 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass', '+ пошлина 1\u00a0000\u00a0₽']]],
+    ['Популярное', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'], ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'], ['США', 'от 2–4 недель', 'от 10 900 ₽', 'viza-v-ssha'], ['Испания', '4–5 недель', 'от 9 900 ₽', 'viza-v-ispaniyu'], ['Германия', '3–4 недели', 'от 9 900 ₽', 'viza-v-germaniyu']]],
+    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu']]],
+    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu'], ['Новая Зеландия', '1,5–2 месяца', '43 000 ₽', 'viza-v-novuyu-zelandiyu'], ['Сингапур', '4–6 рабочих дней', '15 000 ₽', 'viza-v-singapur'], ['Тайвань', '5–7 рабочих дней', 'от 18 000 ₽', 'viza-v-taivan']]],
     ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'банки Казахстана, Киргизии, Грузии, Турции', '', 'karty-inostrannykh-bankov', 'card'], ['Страхование', 'покрытие 30 000–100 000 €, полис за несколько минут', '', 'strakhovanie', 'shield'], ['Приглашения в РФ', 'деловые, рабочие и частные', '', 'priglasheniya-v-rf', 'mail'], ['ВНЖ в Европе', 'Испания, Португалия, Венгрия и другие', '', 'vnzh-v-evrope', 'globe'], ['Карта АТЭС', 'на 5 лет, оформление 3–6 месяцев', '', 'karta-ates', 'id'], ['Туры за рубеж', 'Турция, Египет, ОАЭ, Таиланд, Мальдивы', '', 'tury-za-rubezh', 'tour']]],
   ];
   // the wave tab: a raised part on the left with a rounded corner, an S-curve down to the body's top edge
@@ -159,15 +200,63 @@
   // its label grown into the body's top edge
   const GAP = 8, r = 14;
   const slot = (W, i) => { const w = Math.min(240, (W - GAP * (FOLDERS.length - 1)) / FOLDERS.length); return [i * (w + GAP), i * (w + GAP) + w]; };
-  const labelPath = (x0, x1, H) => `M${x0} ${H + 6} L${x0} ${r} Q${x0} 0 ${x0 + r} 0 L${x1 - r} 0 Q${x1} 0 ${x1} ${r} L${x1} ${H + 6} Z`;
+  const labelPath = (x0, x1, H, y = 0) => `M${x0} ${H + 6} L${x0} ${y + r} Q${x0} ${y} ${x0 + r} ${y} L${x1 - r} ${y} Q${x1} ${y} ${x1} ${y + r} L${x1} ${H + 6} Z`;
+  const DOWN = 12; // how much lower a label behind sits than the open one
   const rowTabPath = (W, x0, x1, T, R, H) => {
     const left = x0 < R ? `M0 ${H + 6} L0 ${r} Q0 0 ${r} 0` : `M0 ${H + 6} L0 ${T + R} Q0 ${T} ${R} ${T} L${x0 - r} ${T} Q${x0} ${T} ${x0} ${T - r} L${x0} ${r} Q${x0} 0 ${x0 + r} 0`;
     const right = x1 > W - R ? `L${W - r} 0 Q${W} 0 ${W} ${r}` : `L${x1 - r} 0 Q${x1} 0 ${x1} ${r} L${x1} ${T - r} Q${x1} ${T} ${x1 + r} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R}`;
     return `${left} ${right} L${W} ${H + 6} Z`;
   };
+  // each country's tariffs and the note on fees, from its own page's price block (src/data/pages, 26.11.2026)
+  const TARIFFS = {"viza-na-kipr": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Бронь авиабилета", "6 500 ₽"], ["Подача готового комплекта", "35 000 ₽"], ["Подача без присутствия", "43 000 ₽"]], "note": "Все цены указаны без учёта сборов визового центра Кипра за каждого заявителя."}, "viza-v-avstraliyu": {"tabs": [["Оформление визы \"под ключ\"", "31 000 ₽"]], "note": "В стоимость не включен сервисный сбор визового центра Австралии."}, "viza-v-bolgariyu": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Запись на подачу", "15 000 ₽"], ["Личная подача", "24 900 ₽"], ["Подача без присутствия", "59 000 ₽"]], "note": ""}, "viza-v-britaniyu": {"tabs": [["Подготовка документов", "15 900 ₽"], ["Запись на подачу", "15 000 ₽"], ["Подготовка документов «под ключ»", "30 900 ₽"]], "note": "Все цены указаны без учёта консульского сбора."}, "viza-v-germaniyu": {"tabs": [["Подготовка документов", "9 900 ₽"]], "note": ""}, "viza-v-greciyu": {"tabs": [["Оформление визы \"под ключ\"", "44 000 ₽"]], "note": ""}, "viza-v-ispaniyu": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Запись на подачу", "15 000 ₽"], ["Личная подача", "24 900 ₽"], ["Подача без присутствия", "49 000 ₽"]], "note": "Все цены указаны без учёта консульского сбора и сервисного сбора визового центра Испании за каждого заявителя."}, "viza-v-italiyu": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Подача без присутствия (VMS)", "30 000 ₽"], ["Подача без присутствия (Almaviva)", "43 000 ₽"]], "note": ""}, "viza-v-kanadu": {"tabs": [["Подготовка документов", "29 000 ₽"], ["Вклейка визы", "25 000 ₽"]], "note": "Все сборы включены в стоимость услуг."}, "viza-v-novuyu-zelandiyu": {"tabs": [["Оформление визы \"под ключ\"", "45 000 ₽"]], "note": ""}, "viza-v-ssha": {"tabs": [["Подготовка документов", "10 900 ₽"], ["Запись на подачу", "17 000 ₽"], ["Оформление визы \"под ключ\"", "35 900 ₽"]], "note": ""}, "viza-v-tailand": {"tabs": [["Туристическая виза TR (60 дней)", "30 000 ₽"], ["DTV виза на 5 лет (под свои документы)", "125 000 ₽"], ["DTV виза на 5 лет (гарант)", "150 000 ₽"], ["Пенсионная виза на 1 год (50+ лет)", "70 000 ₽"], ["Бизнес-виза Non-B", "40 000 ₽"]], "note": "Все цены включают консульские сборы."}, "viza-v-vengriyu": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Бронь авиабилета", "6 500 ₽"], ["Бронь отеля", "6 500 ₽"]], "note": ""}, "viza-v-yaponiyu": {"tabs": [["Личная подача", "5 900 ₽"], ["Подача без присутствия", "10 900 ₽"]], "note": "Стоимость консульского сбора оплачивается отдельно и в карточки ниже не входит."}, "viza-vo-francziyu": {"tabs": [["Подготовка документов", "9 900 ₽"], ["Запись на подачу", "15 000 ₽"], ["Личная подача", "24 900 ₽"], ["Подача без присутствия", "55 000 ₽"]], "note": "Все цены указаны без учёта консульского сбора и сервисного сбора визового центра Франции за каждого заявителя."}};
+  // a computer's list shows each country's tariffs (when it has more than one) and the note on fees
+  const tariffs = (slug) => {
+    const t = TARIFFS[slug];
+    if (!t) return '';
+    const list = t.tabs.length > 1 ? `<span class="tar">${t.tabs.map(([n, v]) => `<i>${n}<b>${v}</b></i>`).join('')}</span>` : '';
+    return list + (t.note ? `<span class="tnote">${t.note}</span>` : '');
+  };
   // the photos we have (Unsplash, free licence, in /media): a city for its country; no photo → its letters
-  const PHOTO = { 'Япония': 'cities/tokyo', 'Таиланд': 'cities/bangkok', 'Франция': 'cities/paris', 'США': 'cities/new-york', 'Испания': 'cities/barcelona',
-    'Италия': 'cities/rome', 'Греция': 'cities/santorini', 'Великобритания': 'cities/london', 'Австрия': 'cities/alps', 'Германия': 'cities/alps' };
+  const PHOTO = {
+  'Япония': 'thumbs/tokyo',
+  'Таиланд': 'thumbs/bangkok',
+  'Франция': 'thumbs/paris',
+  'США': 'thumbs/new-york',
+  'Испания': 'thumbs/barcelona',
+  'Италия': 'thumbs/rome',
+  'Греция': 'thumbs/santorini',
+  'Великобритания': 'thumbs/london',
+  'Германия': 'thumbs/germany',
+  'Австрия': 'thumbs/austria',
+  'Венгрия': 'thumbs/hungary',
+  'Болгария': 'thumbs/bulgaria',
+  'Кипр': 'thumbs/cyprus',
+  'Бельгия': 'thumbs/belgium',
+  'Латвия': 'thumbs/latvia',
+  'Литва': 'thumbs/lithuania',
+  'Мальта': 'thumbs/malta',
+  'Нидерланды': 'thumbs/netherlands',
+  'Норвегия': 'thumbs/norway',
+  'Польша': 'thumbs/poland',
+  'Португалия': 'thumbs/portugal',
+  'Румыния': 'thumbs/romania',
+  'Словения': 'thumbs/slovenia',
+  'Финляндия': 'thumbs/finland',
+  'Хорватия': 'thumbs/croatia',
+  'Швейцария': 'thumbs/switzerland',
+  'Швеция': 'thumbs/sweden',
+  'Эстония': 'thumbs/estonia',
+  'Китай': 'thumbs/china',
+  'Южная Корея': 'thumbs/south-korea',
+  'Канада': 'thumbs/canada',
+  'Индия': 'thumbs/india',
+  'Австралия': 'thumbs/australia',
+  'Новая Зеландия': 'thumbs/new-zealand',
+  'Сингапур': 'thumbs/singapore',
+  'Тайвань': 'thumbs/taiwan',
+  'Чехия': 'thumbs/czechia',
+  'Словакия': 'thumbs/slovakia',
+};
   // the six gradients of the rings, in turn; each ring starts a different part of the way round
   const GR = [['#2ed158', '#00c7be'], ['#0584ff', '#00c7be'], ['#bf59f2', '#5d5bff'], ['#bf59f2', '#ff375e'], ['#fe9f05', '#ff453a'], ['#2ed158', '#fed709']];
   let gid = 0;
@@ -179,16 +268,16 @@
   };
   // the link at the foot of each folder: where the whole list for that folder lives
   const MORE = {
-    'Чаще всего': ['Все страны', '/uslugi/oformlenie-viz/'],
+    'Популярное': ['Все страны', '/uslugi/oformlenie-viz/'],
     'Шенген': ['Все страны Шенгена', '/uslugi/oformit-shengenskuyu-vizu/'],
     'Другие страны': ['Все страны', '/uslugi/oformlenie-viz/'],
     'Загранпаспорт': ['Все сроки и цены', '/uslugi/poluchit-zagranpasport-v-moskve/'],
   };
   const folderHtml = ([name, c, rows], i) => `<section class="fold" data-i="${i}" style="--c:${c}">
-    <div class="fold__tab"><svg aria-hidden="true"><path fill="${c}"/></svg><span>${name}<i>${rows.length}</i></span></div>
-    <div class="fold__body">${rows.map(([n, t, p, href, b, extra], k) => `<a class="row" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
-      ${badge(n, b, k)}<span><b>${n}</b><small>${p ? t : t ? `${t} · цена по&nbsp;телефону` : 'срок и&nbsp;цена по&nbsp;телефону'}</small></span>
-      ${p ? `<span class="pr">${p}${extra ? `<small>${extra}</small>` : ''}</span>` : ''}</a>`).join('')}
+    <div class="fold__tab"><svg aria-hidden="true"><path fill="${c}"/><path class="lab" fill="${c}"/></svg><span>${name}<i>${rows.length}</i></span></div>
+    <div class="fold__body">${rows.map(([n, t, p, href, b, extra], k) => `<a class="row" style="--k:${k}" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
+      ${badge(n, b, k)}<span class="txt"><b>${n}</b><small>${p ? t : t ? `${t} · цена по&nbsp;телефону` : 'срок и&nbsp;цена по&nbsp;телефону'}</small>${tariffs(href)}</span>
+      ${p ? `<span class="pr">${p}${extra ? `<small>${extra}</small>` : ''}<em class="go">Подробнее →</em></span>` : ''}</a>`).join('')}
       ${MORE[name] ? `<a class="more" href="${MORE[name][1]}">${MORE[name][0]} →</a>` : ''}</div></section>`; // «Другие услуги» lists them all: no link
   const stack = document.querySelector('[data-stack]');
   // the stack: the open folder last (in front), the others above it in their order
@@ -203,10 +292,22 @@
     const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth, H = f.querySelector('.fold__tab').clientHeight; if (!W) return;
     // the wave follows the tab's height (76 px on a phone, 58 px on a computer)
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const T = Math.round(H * 0.58), R = Math.min(30, Math.round(H * 0.42)), span = f.querySelector('.fold__tab span');
-    if (!document.documentElement.classList.contains('desk')) { span.style.left = ''; svg.querySelector('path').setAttribute('d', tabPath(W, T, R)); return; }
+    const body = svg.querySelector('path'), lab = svg.querySelector('path.lab'), c = f.style.getPropertyValue('--c');
+    lab.setAttribute('d', ''); body.setAttribute('fill', c);
+    if (!document.documentElement.classList.contains('desk')) {
+      span.style.left = ''; body.setAttribute('d', tabPath(W, T, R)); body.setAttribute('fill', '#1b1b21');
+      const a = Math.min(W * 0.5, 230), b = a + 70; // the raised part of the wave, above the folder's top edge
+      lab.setAttribute('d', `M0 ${T} L0 ${R} Q0 0 ${R} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} Z`);
+      return;
+    }
     const [x0, x1] = slot(W, Number(f.dataset.i));
     span.style.left = `${x0 + 22}px`;
-    svg.querySelector('path').setAttribute('d', f.classList.contains('front') ? rowTabPath(W, x0, x1, T, R, H) : labelPath(x0, x1, H));
+    if (f.classList.contains('front')) {
+      // on a computer the open folder is dark, only its label keeps the folder's colour
+      body.setAttribute('d', rowTabPath(W, x0, x1, T, R, H)); body.setAttribute('fill', '#2a2a33');
+      lab.setAttribute('d', labelPath(x0, x1, T - 6));
+      span.style.top = '';
+    } else { body.setAttribute('d', labelPath(x0, x1, H, DOWN)); span.style.top = `${6 + DOWN}px`; }
   });
   // the folder whose painted shape is on top at a point (the same test the eye makes); a tap that lands on a hairline
   // seam between a tab and its body still finds its folder

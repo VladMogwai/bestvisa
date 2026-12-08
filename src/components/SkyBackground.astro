@@ -1,0 +1,84 @@
+---
+// The site's background (mockups: deploy/bestvisa/_mockups/sky, chosen effect «Перетекание» in _mockups/sky-effects):
+// soft colour blobs (teal, violet, blue, dark orange) seen through thin vertical bars, with grain. The blobs drift
+// slowly; a new look flows in by a slow cross-fade.
+// Cheap by design: blobs are CSS radial gradients moved only by transforms, the bars and the grain are static layers
+// without blend modes. The drift runs in 20 steps a second (steps() timing) instead of the screen's 60–120, because it
+// is slow anyway, and it pauses while the sky is off screen or the tab is hidden; none when motion is reduced.
+// Put <SkyBackground /> inside a positioned box (it fills it). To change the look, dispatch on the element:
+//   el.dispatchEvent(new CustomEvent('sky:look', { detail: n }))   n = 0..4
+---
+
+<div class="sky" data-sky aria-hidden="true">
+  <div class="sky__look"></div>
+  <div class="sky__bars"></div>
+  <div class="sky__grain"></div>
+</div>
+
+<style is:global>
+  .sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+  .sky__look { position: absolute; inset: 0; overflow: hidden; }
+  .sky__blob { position: absolute; width: 120vmax; height: 120vmax; translate: -50% -50%; border-radius: 50%; will-change: transform; } /* centred on its point by translate, which the drift (transform) leaves alone */
+  .sky__bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 2px, rgba(10, 20, 25, 0.38) 2px 4px); }
+  .sky__grain { position: absolute; inset: 0; opacity: 0.5; }
+  /* the drift: four slow loops of different length, 20 steps a second */
+  @keyframes sky-d0 { 50% { transform: translate(14vw, 9vh) scale(1.08); } }
+  @keyframes sky-d1 { 50% { transform: translate(-12vw, 12vh) scale(0.94); } }
+  @keyframes sky-d2 { 50% { transform: translate(10vw, -10vh) scale(1.1); } }
+  @keyframes sky-d3 { 50% { transform: translate(-9vw, -12vh) scale(0.92); } }
+  .sky__blob:nth-child(1) { animation: sky-d0 26s steps(520) infinite; }
+  .sky__blob:nth-child(2) { animation: sky-d1 31s steps(620) infinite; }
+  .sky__blob:nth-child(3) { animation: sky-d2 23s steps(460) infinite; }
+  .sky__blob:nth-child(4) { animation: sky-d3 29s steps(580) infinite; }
+  .sky.is-idle .sky__blob { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .sky__blob { animation: none !important; } }
+</style>
+
+<script is:inline>
+  (() => {
+    const LOOKS = [
+      [['#3aa391', '#b98af0', '#6f97e0', '#e8763a'], [[0, 0], [0, 0], [0, 0], [0, 0]]],
+      [['#dcb2fb', '#2a7f73', '#e8763a', '#6f97e0'], [[260, 80], [-220, 120], [-300, -60], [120, 200]]],
+      [['#6f97e0', '#dcb2fb', '#3aa391', '#cc5a26'], [[480, -60], [-460, 0], [-80, -200], [-200, -120]]],
+      [['#2a7f73', '#6a58b0', '#45609e', '#cc5a26'], [[120, 160], [60, -80], [-140, -60], [-60, 260]]],
+      [['#e8763a', '#3aa391', '#dcb2fb', '#b98af0'], [[-80, 100], [-140, -140], [380, -60], [-300, 180]]],
+    ];
+    const BASE = [[0.08, 0.02], [0.95, 0.4], [0.35, 1.05], [0.7, -0.08]];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shade = (h, k) => 'rgb(' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * k)) + ')';
+    const fill = (el, [cols, offs]) => {
+      el.innerHTML = ''; el.style.background = shade(cols[0], 0.8);
+      cols.forEach((c, j) => {
+        const b = document.createElement('div'); b.className = 'sky__blob';
+        b.style.left = BASE[j][0] * 100 + offs[j][0] / 14 + '%'; b.style.top = BASE[j][1] * 100 + offs[j][1] / 9 + '%';
+        b.style.background = `radial-gradient(circle, ${c} 0, ${c}cc 22%, ${c}66 36%, ${c}00 50%)`;
+        el.appendChild(b);
+      });
+    };
+    // grain: a static noise tile with its own alpha (no blend mode), made once for every sky on the page
+    const c = document.createElement('canvas'); c.width = c.height = 200;
+    const x = c.getContext('2d'), im = x.createImageData(200, 200);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = (Math.random() * 46) | 0; }
+    x.putImageData(im, 0, 0);
+    const grain = `url(${c.toDataURL()})`;
+
+    document.querySelectorAll('[data-sky]').forEach((sky) => {
+      sky.querySelector('.sky__grain').style.backgroundImage = grain;
+      let look = sky.querySelector('.sky__look'), cur = 0, seen = false;
+      fill(look, LOOKS[0]);
+      const idle = () => sky.classList.toggle('is-idle', !seen || document.hidden);
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; idle(); }).observe(sky);
+      document.addEventListener('visibilitychange', idle);
+      sky.addEventListener('sky:look', (e) => {
+        const n = Number(e.detail) % LOOKS.length;
+        if (n === cur) return;
+        cur = n;
+        const next = document.createElement('div'); next.className = 'sky__look';
+        fill(next, LOOKS[n]); look.after(next);
+        const old = look; look = next;
+        if (still) { old.remove(); return; }
+        next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2600, easing: 'ease-in-out' }).onfinish = () => old.remove();
+      });
+    });
+  })();
+</script>

@@ -10,7 +10,6 @@ const lines = [
   'Позвоните, разберём ваш случай и честно скажем, какие шансы.',
   `Визы и загранпаспорта с ${company.since} года. ${company.clients} клиента, офис на Тверской.`,
 ];
-const BARS = 16;
 // Voice: ElevenLabs, «Anna — Premium Lifestyle Ads» (voice ID 0XJ7mts7SfzZk5uEHl4e, saved in the owner's My Voices),
 // model Eleven v4, stability 30%, similarity 75%, language auto; tone tags [cheerfully] (lines 1, 3) and [warmly, smiling] (line 2),
 // lines 1 and 3 end with «!». All lines are generated in one take, separated by «...»,
@@ -19,11 +18,6 @@ const BARS = 16;
 const AUDIO = lines.map((_, i) => `/audio/callhero-${i + 1}.m4a`);
 // placeholder portrait (stock photo) until there is a real manager's photo with their consent
 const PHOTO = 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&q=80&auto=format&fit=crop&crop=faces';
-// centre-weighted bars; fixed pseudo-random timings so the build is stable
-const bars = Array.from({ length: BARS }, (_, i) => {
-  const env = Math.sin((Math.PI * (i + 0.5)) / BARS);
-  return { env: env.toFixed(2), dur: (1.05 + ((i * 37) % 9) / 10).toFixed(2), delay: (-((i * 53) % 13) / 10).toFixed(2) };
-});
 ---
 
 <section class="callhero" data-callhero>
@@ -39,9 +33,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
 
   <div class="callhero__voice">
     <button class="callhero__wave" type="button" aria-label="Послушать голосовое" data-wave data-audio={AUDIO.join(' ')}>
-      <span class="callhero__bars" aria-hidden="true">
-        {bars.map((b) => <span style={`--env:${b.env};--dur:${b.dur}s;--delay:${b.delay}s`}></span>)}
-      </span>
+      <canvas class="callhero__vwave" aria-hidden="true" data-voicewave></canvas>
       <span class="callhero__hint" aria-hidden="true"><i class="callhero__icon" data-icon></i><span data-hint>Послушать голосовое</span></span>
     </button>
     <button class="callhero__subs" type="button" aria-label="Следующая фраза" data-subs>
@@ -73,6 +65,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     <p class="callhero__name">BestVisa</p>
     <p class="callhero__role">Соединение…</p>
     <p class="callhero__timer" data-timer>00:01</p>
+    <canvas class="callhero__eq" aria-hidden="true" data-eq></canvas>
     <a class="callhero__number" href={company.phoneHref} data-goal="click_phone">{company.phone}</a>
     <button class="callhero__btn" type="button" data-hangup>
       <span class="callhero__round callhero__round--stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
@@ -93,6 +86,109 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     const lines = [...root.querySelectorAll('.callhero__line')];
     const dots = [...root.querySelectorAll('.callhero__dots i')];
     const wave = root.querySelector('[data-wave]');
+
+    // Voice wave = the pixel voice-UI reference, measured off its video frames: a dune of dots on a staggered
+    // lattice (dots every P across, rows every P/2, odd rows shifted by P/2, dot ≈ 0.4P), sitting on the bottom
+    // edge, about 10 rows high in the middle and 1–2 rows at the ends, spanning ~90% of the width; hue comes in
+    // patches over the whole spectrum that change within about a second; the tops are light, the base of the middle
+    // almost white; a faint glow above; loose dots float up and fade.
+    // Idle: it breathes. Speaking: its height follows the real loudness of the clip (Web Audio analyser).
+    // Touch (phones have no cursor): where the finger lands the dune swells and dots fly up to the finger,
+    // as the reference's dots follow the cursor; it fades out within a second after the finger is lifted.
+    // 30 fps and only while it is on screen; one still frame when motion is reduced.
+    const vw = root.querySelector('[data-voicewave]');
+    let listen = () => {};
+    if (vw) {
+      const g = vw.getContext('2d');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let an = null, bins = null, seen = false, run = false, last = 0, loud = 0.5;
+      const motes = [];
+      let poke = null; // { x, y, down, at } in canvas pixels
+      const aim = (e, down) => {
+        const b = vw.getBoundingClientRect();
+        poke = { x: e.clientX - b.left, y: Math.max(0, Math.min(b.height, e.clientY - b.top)), down, at: performance.now() / 1000 };
+      };
+      const area = vw.parentElement;
+      area.addEventListener('pointerdown', (e) => aim(e, true), { passive: true });
+      area.addEventListener('pointermove', (e) => poke && poke.down && aim(e, true), { passive: true });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => area.addEventListener(n, () => poke && (poke.down = false, poke.at = performance.now() / 1000), { passive: true }));
+      listen = (el) => {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const src = ac.createMediaElementSource(el);
+          an = ac.createAnalyser(); an.fftSize = 128; an.smoothingTimeConstant = 0.7;
+          src.connect(an); an.connect(ac.destination);
+          bins = new Uint8Array(an.frequencyBinCount);
+          el.addEventListener('play', () => ac.state === 'suspended' && ac.resume());
+        } catch (e) { an = null; }
+      };
+      const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const paint = (t) => {
+        const W = vw.clientWidth, H = vw.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+        if (vw.width !== W * dpr) { vw.width = W * dpr; vw.height = H * dpr; }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        const P = 5, DOT = 2, RH = P / 2, ROWS = 10, x0 = W * 0.04, x1 = W * 0.96, voice = root.dataset.voice || 'idle';
+        let target = 0.9 + 0.08 * Math.sin(t * 1.7) + 0.05 * Math.sin(t * 4.3);
+        if (voice === 'speaking' && an) { an.getByteFrequencyData(bins); let sum = 0; for (let i = 2; i < 40; i++) sum += bins[i]; target = 0.45 + 1.0 * (sum / 38 / 255); }
+        if (voice !== 'paused') loud += (Math.min(1.15, target) - loud) * 0.35;
+        const hueAt = (u) => (((0.9 * u + 0.35 * Math.sin(u * 6 + t * 1.6) + 0.2 * Math.sin(u * 13 - t * 2.3) + t * 0.25) % 1 + 1) % 1) * 360;
+        const pull = poke ? (poke.down ? 1 : Math.max(0, 1 - (t - poke.at) / 0.9)) : 0;
+        if (poke && !pull) poke = null;
+        const heightAt = (u) => {
+          const d = Math.abs(u - 0.5) / 0.5;
+          let h = ROWS * loud * Math.pow(Math.max(0, 1 - d * d), 1.3) * (0.85 + 0.15 * Math.sin(u * 21 + t * 3.1));
+          if (pull) h += 6 * pull * Math.exp(-(((x0 + u * (x1 - x0) - poke.x) / 26) ** 2));
+          return Math.max(0, h);
+        };
+        const glow = g.createRadialGradient(W / 2, H / 0.18, 0, W / 2, H / 0.18, W * 0.42); // drawn under scale(1, 0.18): a flat ellipse on the bottom edge
+        glow.addColorStop(0, `hsla(${hueAt(0.5)},100%,65%,${0.1 * loud})`); glow.addColorStop(1, 'hsla(0,0%,100%,0)');
+        g.save(); g.scale(1, 0.18); g.fillStyle = glow; g.fillRect(0, 0, W, H / 0.18); g.restore();
+        for (let r = 0; r < ROWS * 1.3; r++) {
+          const y = H - DOT - r * RH, shift = r % 2 ? P / 2 : 0;
+          for (let x = x0 + shift; x <= x1; x += P) {
+            const u = (x - x0) / (x1 - x0), h = Math.max(1.2, heightAt(u)), hue = hueAt(u);
+            if (r >= h) continue;
+            const edge = (h - r) / 2.4;
+            if (edge < 1 && hash(Math.round(x), r + Math.floor(t * 6)) > edge) continue;
+            const core = Math.max(0, 1 - r / (h * 0.8)) * Math.max(0, 1 - Math.abs(u - 0.5) * 2.2);
+            g.fillStyle = `hsl(${hue},${100 - core * 35}%,${66 + core * 26}%)`;
+            g.fillRect(x, y, DOT, DOT);
+          }
+        }
+        if (voice !== 'paused' && motes.length < 6 && Math.random() < 0.06 + loud * 0.05) {
+          const u = 0.25 + Math.random() * 0.5;
+          motes.push({ x: x0 + u * (x1 - x0), y: H - heightAt(u) * RH - DOT, vx: (Math.random() - 0.5) * 0.3, vy: -(0.4 + Math.random() * 0.6), life: 1, hue: hueAt(u) });
+        }
+        if (pull && motes.length < 40) {
+          for (let k = 0; k < 3; k++) {
+            const x = poke.x + (Math.random() - 0.5) * 70, u = Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+            if (Math.random() < pull) motes.push({ x, y: H - heightAt(u) * RH - DOT, vx: 0, vy: -(0.6 + Math.random()), life: 1, hue: hueAt(u), drawn: true });
+          }
+        }
+        for (let i = motes.length - 1; i >= 0; i--) {
+          const m = motes[i];
+          if (m.drawn && pull) {
+            m.vx += (poke.x - m.x) * 0.012; m.vy += (poke.y - m.y) * 0.012;
+            m.vx *= 0.88; m.vy *= 0.88;
+          }
+          if (voice !== 'paused' || m.drawn) { m.x += m.vx; m.y += m.vy; m.life -= m.drawn ? 0.03 : 0.02; }
+          if (m.life <= 0 || m.y < 0) { motes.splice(i, 1); continue; }
+          g.fillStyle = `hsla(${m.hue},100%,70%,${m.life})`;
+          g.fillRect(Math.round(m.x), Math.round(m.y), DOT, DOT);
+        }
+      };
+      const loop = (now) => {
+        if (!seen) { run = false; return; }
+        requestAnimationFrame(loop);
+        if (now - last < 33) return;
+        last = now; paint(now / 1000);
+      };
+      new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting;
+        if (still) { if (seen) paint(0); return; }
+        if (seen && !run) { run = true; requestAnimationFrame(loop); }
+      }).observe(vw);
+    }
     let cur = 0, timer = 0;
     const show = (n) => {
       lines[cur].classList.remove('is-on'); lines[cur].setAttribute('aria-hidden', 'true'); dots[cur].classList.remove('is-on');
@@ -124,6 +220,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
       if (!audio) {
         audio = new Audio();
         audio.preload = 'auto';
+        listen(audio);
         audio.addEventListener('ended', () => (cur + 1 < clips.length ? say(cur + 1) : (setState('idle'), tick())));
       }
       if (state === 'speaking') { audio.pause(); setState('paused'); return; }
@@ -154,7 +251,9 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     const dialing = root.querySelector('[data-dialing]');
     const out = root.querySelector('[data-timer]');
     let clock = 0;
-    root.querySelector('[data-call]').addEventListener('click', () => {
+    let eqIn = () => {}, eqOut = (x, y, done) => done();
+    root.querySelector('[data-call]').addEventListener('click', (e) => {
+      eqIn(e.clientX, e.clientY);
       if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
       let s = 1;
       out.textContent = '00:01';
@@ -163,11 +262,113 @@ const bars = Array.from({ length: BARS }, (_, i) => {
       dialing.hidden = false;
       requestAnimationFrame(() => root.classList.add('is-dialing'));
     });
-    root.querySelector('[data-hangup]').addEventListener('click', () => {
-      root.classList.remove('is-dialing');
+    root.querySelector('[data-hangup]').addEventListener('click', (e) => {
       clearInterval(clock);
-      setTimeout(() => (dialing.hidden = true), 400);
+      // the dots fly off to the finger first, then the screen fades
+      eqOut(e.clientX, e.clientY, () => {
+        root.classList.remove('is-dialing');
+        setTimeout(() => (dialing.hidden = true), 400);
+      });
     });
+
+    // The dialing screen's dune is the pixel voice-UI reference, measured off its video: dots on a staggered lattice
+    // (every P across, rows every P/2, odd rows shifted by P/2, dot ≈ 0.4P) on the bottom edge, ~10 rows high in the
+    // middle and 1–2 at the ends, hue in patches over the whole spectrum that change within about a second, light
+    // tops and an almost white base in the middle, a faint glow, loose dots floating up.
+    // Arrival and departure as in the reference: on «Позвонить сейчас» the dots fly in from the tap with short trails
+    // and settle into place (~0.8 s); on «Вернуться» they tear off and fly to the tap as streaks, fading (~0.4 s).
+    // The canvas covers the whole dialing screen so the flights can start and end at the finger.
+    // 30 fps only while the dialing screen is shown; no flights and one still frame when motion is reduced.
+    const eq = root.querySelector('[data-eq]');
+    if (eq) {
+      const ctx = eq.getContext('2d');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const P = 5, DOT = 2, RH = P / 2, ROWS = 10, IN = 0.8, OUT = 0.42;
+      let visible = false, running = false, last = 0, phase = null; // { kind: 'in' | 'out', t0, x, y, done }
+      const motes = [];
+      const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const local = (cx, cy) => { const b = eq.getBoundingClientRect(); return { x: cx - b.left, y: cy - b.top }; };
+      const now = () => performance.now() / 1000;
+      eqIn = (cx, cy) => { if (still) return; const o = local(cx, cy); phase = { kind: 'in', t0: now(), x: o.x, y: o.y }; };
+      eqOut = (cx, cy, done) => {
+        if (still || !visible) return done();
+        const o = local(cx, cy); phase = { kind: 'out', t0: now(), x: o.x, y: o.y, done };
+        setTimeout(() => { if (phase && phase.kind === 'out') { const d = phase.done; phase = { kind: 'gone' }; d(); } }, OUT * 1000 + 120); // safety net if frames stall
+      };
+      const paint = (t) => {
+        const W = eq.clientWidth, H = eq.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+        if (eq.width !== W * dpr) { eq.width = W * dpr; eq.height = H * dpr; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        const x0 = W * 0.04, x1 = W * 0.96, loud = 0.9 + 0.08 * Math.sin(t * 1.7) + 0.05 * Math.sin(t * 4.3);
+        const hueAt = (u) => (((0.9 * u + 0.35 * Math.sin(u * 6 + t * 1.6) + 0.2 * Math.sin(u * 13 - t * 2.3) + t * 0.25) % 1 + 1) % 1) * 360;
+        const heightAt = (u) => { const d = Math.abs(u - 0.5) / 0.5; return ROWS * loud * Math.pow(Math.max(0, 1 - d * d), 1.3) * (0.85 + 0.15 * Math.sin(u * 21 + t * 3.1)); };
+        const ph = phase, pt = ph ? t - ph.t0 : 0;
+        if (ph && ph.kind === 'in' && pt > IN + 0.3) phase = null;
+        const settled = !ph;
+        if (settled) {
+          const glow = ctx.createRadialGradient(W / 2, H / 0.18, 0, W / 2, H / 0.18, W * 0.42);
+          glow.addColorStop(0, `hsla(${hueAt(0.5)},100%,65%,0.1)`); glow.addColorStop(1, 'hsla(0,0%,100%,0)');
+          ctx.save(); ctx.scale(1, 0.18); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H / 0.18); ctx.restore();
+        }
+        const ease = (k) => 1 - Math.pow(1 - k, 3), easeIn = (k) => k * k * k;
+        for (let r = 0; r < ROWS * 1.3; r++) {
+          const hy = H - DOT - r * RH, shift = r % 2 ? P / 2 : 0;
+          for (let hx = x0 + shift; hx <= x1; hx += P) {
+            const u = (hx - x0) / (x1 - x0), h = Math.max(1.2, heightAt(u)), hue = hueAt(u);
+            if (r >= h) continue;
+            const edge = (h - r) / 2.4, key = Math.round(hx) * 31 + r;
+            if (edge < 1 && hash(Math.round(hx), r + Math.floor(t * 6)) > edge) continue;
+            const core = Math.max(0, 1 - r / (h * 0.8)) * Math.max(0, 1 - Math.abs(u - 0.5) * 2.2);
+            const col = `hsl(${hue},${100 - core * 35}%,${66 + core * 26}%)`;
+            if (settled) { ctx.fillStyle = col; ctx.fillRect(hx, hy, DOT, DOT); continue; }
+            // flight of this dot: from the tap to its place (in) or from its place to the tap (out)
+            const jit = hash(key, 7), dist = Math.abs(hx - ph.x) / W;
+            const delay = ph.kind === 'in' ? 0.28 * dist + 0.22 * jit : 0.12 * jit + 0.1 * dist;
+            const dur = ph.kind === 'in' ? 0.42 : 0.26;
+            const k = Math.min(1, Math.max(0, (pt - delay) / dur));
+            if (ph.kind === 'in' && k <= 0) continue;
+            const tx = ph.x + (jit - 0.5) * 40, ty = ph.y + (hash(key, 3) - 0.5) * 30;
+            const at = (q) => ph.kind === 'in'
+              ? [tx + (hx - tx) * ease(q), ty + (hy - ty) * ease(q)]
+              : [hx + (tx - hx) * easeIn(q), hy + (ty - hy) * easeIn(q)];
+            const a = ph.kind === 'in' ? Math.min(1, k * 2) : 1 - k;
+            if (a <= 0) continue;
+            const [px, py] = at(k);
+            if (k > 0 && k < 1) {
+              const len = Math.hypot(hx - tx, hy - ty) || 1, [qx, qy] = at(Math.max(0, k - 14 / len)); // a short streak, ~14 px
+              ctx.strokeStyle = `hsla(${hue},100%,70%,${0.45 * a})`; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(qx + DOT / 2, qy + DOT / 2); ctx.lineTo(px + DOT / 2, py + DOT / 2); ctx.stroke();
+            }
+            ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(px, py, DOT, DOT); ctx.globalAlpha = 1;
+          }
+        }
+        if (settled && motes.length < 6 && Math.random() < 0.09) {
+          const u = 0.25 + Math.random() * 0.5;
+          motes.push({ x: x0 + u * (x1 - x0), y: H - heightAt(u) * RH - DOT, vx: (Math.random() - 0.5) * 0.3, vy: -(0.4 + Math.random() * 0.6), life: 1, hue: hueAt(u) });
+        }
+        for (let i = motes.length - 1; i >= 0; i--) {
+          const m = motes[i];
+          m.x += m.vx; m.y += m.vy; m.life -= 0.02;
+          if (m.life <= 0 || !settled) { motes.splice(i, 1); continue; }
+          ctx.fillStyle = `hsla(${m.hue},100%,70%,${m.life})`;
+          ctx.fillRect(Math.round(m.x), Math.round(m.y), DOT, DOT);
+        }
+        if (ph && ph.kind === 'out' && pt > OUT + 0.05) { ctx.clearRect(0, 0, W, H); const d = ph.done; phase = { kind: 'gone' }; d(); }
+      };
+      const loop = (ms) => {
+        if (!visible) { running = false; if (phase && phase.kind === 'gone') phase = null; return; }
+        requestAnimationFrame(loop);
+        if (ms - last < 33) return;
+        last = ms;
+        if (phase && phase.kind === 'gone') return;
+        paint(ms / 1000);
+      };
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (still) { if (visible) paint(0); return; }
+        if (visible && !running) { running = true; requestAnimationFrame(loop); }
+      }).observe(eq);
+    }
   })();
 </script>
 
@@ -204,17 +405,9 @@ const bars = Array.from({ length: BARS }, (_, i) => {
 
   .callhero__voice { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; }
   .callhero__wave, .callhero__subs { all: unset; display: block; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .callhero__bars { height: 72px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .callhero__bars span { width: 4px; height: 72px; border-radius: 4px; background: #fff; opacity: calc(0.35 + 0.6 * var(--env)); transform: scaleY(0.12); animation: ch-talk var(--dur) ease-in-out var(--delay) infinite alternate; }
-  @keyframes ch-talk {
-    0% { transform: scaleY(calc(0.12 + 0.25 * var(--env))); }
-    35% { transform: scaleY(calc(0.15 + 0.85 * var(--env))); }
-    70% { transform: scaleY(calc(0.1 + 0.45 * var(--env))); }
-    100% { transform: scaleY(calc(0.2 + 0.95 * var(--env))); }
-  }
-  /* voice: livelier bars while speaking, frozen and dim while paused */
-  [data-voice='speaking'] .callhero__bars span { animation-duration: calc(var(--dur) * 0.45); opacity: calc(0.55 + 0.45 * var(--env)); }
-  [data-voice='paused'] .callhero__bars span { animation-play-state: paused; opacity: 0.3; transition: opacity 0.4s ease; }
+  /* the voice wave: a mirrored waveform of tiny square dots (see the script); dim while paused */
+  .callhero__vwave { display: block; width: min(100%, 320px); height: 72px; margin: 0 auto; transition: opacity 0.4s ease; }
+  [data-voice='paused'] .callhero__vwave { opacity: 0.45; }
   .callhero__hint { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; font: 500 10.5px/1 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
   .callhero__icon { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
   [data-voice='speaking'] .callhero__icon { width: 8px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
@@ -240,6 +433,8 @@ const bars = Array.from({ length: BARS }, (_, i) => {
   .callhero__round--go i:nth-child(3) { animation-delay: 1.6s; }
   @keyframes ch-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.9); opacity: 0; } }
   .callhero__round--stop { background: #ef4444; }
+  /* pixel equalizer along the bottom edge of the dialing screen: rainbow dots rising like sound bars */
+  .callhero__eq { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .callhero__dialing { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 40px 26px; background: rgba(11, 14, 20, 0.86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); opacity: 0; transition: opacity 0.4s ease; }
   .callhero__dialing[hidden] { display: none; }
@@ -253,8 +448,7 @@ const bars = Array.from({ length: BARS }, (_, i) => {
     .callhero__brand { margin-bottom: 8px; }
     .callhero__avatar { width: 60px; height: 60px; margin-top: 10px; }
     .callhero__name { font-size: 19px; margin-top: 8px; }
-    .callhero__bars { height: 56px; }
-    .callhero__bars span { height: 56px; }
+    .callhero__vwave { height: 56px; }
     .callhero__line { font-size: 20px; }
     .callhero__subs { min-height: 84px; margin-top: 12px; }
   }

@@ -3242,9 +3242,31 @@ details.pp > summary.pp__title { cursor: pointer; }
 .scard .section-head .eyebrow { display: none; }
 .scard .section h2 { font-size: clamp(34px, 10vw, 60px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
 
-/* pages in the new look: the swaying palette lines (WaveLines.astro) are the background of the whole page, fixed to
-   the screen; everything else scrolls over them */
-.pagebg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-body:has(.pagebg) main > :not(.pagebg), body:has(.pagebg) .footer, body:has(.pagebg) footer, body:has(.pagebg) .preview-banner { position: relative; z-index: 1; }
-/* no site header on these pages: the first screen carries the call and the messenger, the phone bar stays below */
-body:has(.pagebg) .header { display: none; }
+/* bestvisa: the sky (SkyBackground.astro, Base.astro) is the background of every page, fixed to the screen; the
+   content scrolls over it on light cards. The home has its own sky on the first screen and the phone home stays as it
+   is, so there it is switched off (display:none also pauses its drift). */
+.sitebg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+body:has(.sitebg) main > *, body:has(.sitebg) .footer, body:has(.sitebg) footer, body:has(.sitebg) .preview-banner { position: relative; z-index: 1; } /* the header is sticky with its own z-index */
+body:has(.dhome) .sitebg { display: none; }
+/* old pages (not yet on light cards) would show the sky through their transparent blocks: no sky there until they move */
+body:not(:has(.scards)) .sitebg { display: none; }
+/* country pages in the new look: no site header, the first screen carries the call and the messenger */
+body:has(.chero) .header { display: none; }
+
+/* bestvisa: a beam on the request form (in the manner of libraries.dev/beam, «Rotate · Dither · Colourful», our own
+   code). A ring of tiny pixel dots just outside the card; a colourful beam runs round it. The ring and the dots are a
+   static mask; only the beam's layer turns (a transform), so the graphics card does it. Calm by default, brighter and
+   faster while the form is being filled in; stopped off screen (motion.js-free: the animation simply pauses when the
+   form is not rendered) and when motion is reduced. */
+[data-site="bestvisa"] .form { position: relative; }
+.beam { position: absolute; inset: -7px; padding: 7px; border-radius: calc(var(--r-lg) + 7px); pointer-events: none; overflow: hidden;
+  -webkit-mask: radial-gradient(circle, #000 1.2px, transparent 1.55px) 0 0 / 3.5px 3.5px, linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask: radial-gradient(circle, #000 1.2px, transparent 1.55px) 0 0 / 3.5px 3.5px, linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: intersect, exclude; }
+.beam > span { position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; max-width: 2400px; max-height: 2400px; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, #6f9bff 64%, #4fd1b5 71%, #b57bff 79%, #ff6fb5 87%, #ffa55c 94%, transparent 100%);
+  opacity: 0.9; animation: beam-turn 4.2s linear infinite; will-change: transform; transition: opacity 0.4s; }
+.form:focus-within .beam > span { opacity: 1; animation-duration: 1.9s; }
+@keyframes beam-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .beam > span { animation: none; } }

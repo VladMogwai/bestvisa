@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Виза во Францию · облако бумаги · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet">
+<style>
+  :root { --void:#0b0b0b; --text:#f3f0e8; --dim:#a7a398; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--void); }
+  body { font-family:'Roboto Flex',system-ui,sans-serif; background:var(--void); color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  /* the 3D scene: fixed behind the whole page */
+  canvas.scene { position:fixed; inset:0; width:100vw; height:100vh; display:block; z-index:0; }
+  .top { position:relative; z-index:2; display:flex; justify-content:space-between; padding:20px 28px; font-size:14px; }
+  .top a { color:var(--text); text-decoration:none; }
+  .page { position:relative; z-index:2; width:min(50vw,680px); padding:6vh 28px 120px; }
+  h1 { font-size:clamp(64px,9.6vw,150px); line-height:.88; font-weight:500; letter-spacing:-.045em; }
+  .lead { margin-top:34px; font-size:clamp(19px,1.7vw,24px); line-height:1.36; letter-spacing:-.01em; }
+  .lead + .lead { margin-top:16px; }
+  .facts { margin-top:26px; font-size:clamp(19px,1.7vw,24px); font-weight:600; }
+  .links { display:flex; flex-wrap:wrap; gap:26px; margin-top:30px; font-size:15px; }
+  .links a { color:var(--text); text-decoration:none; padding-bottom:3px; border-bottom:1px solid var(--text); }
+  .sec { margin-top:22vh; padding-top:18px; border-top:1px solid rgba(243,240,232,.25); min-height:70vh; }
+  .sec h2 { font-size:15px; font-weight:600; }
+  .sec .big { margin-top:22px; font-size:clamp(24px,2.4vw,34px); line-height:1.25; letter-spacing:-.015em; }
+  .rows { margin-top:30px; list-style:none; }
+  .rows li { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:20px 0; border-bottom:1px solid rgba(243,240,232,.25); cursor:default; transition:color .3s; }
+  .rows b { font-size:clamp(22px,2.2vw,30px); font-weight:400; letter-spacing:-.015em; }
+  .rows span { color:var(--dim); font-size:15px; }
+  .rows li.is-facing, .rows li.is-facing span { color:#f6d51e; }
+  .note { margin-top:18px; font-size:14px; color:var(--dim); }
+  .huge { margin-top:6px; font-size:clamp(40px,6vw,84px); line-height:1.05; letter-spacing:-.035em; }
+  .huge a { color:var(--text); text-decoration:none; }
+  .more { margin-top:16vh; padding-top:18px; border-top:1px solid rgba(243,240,232,.25); }
+  .more h2 { font-size:15px; font-weight:600; }
+  .more p { margin-top:22px; font-size:clamp(24px,2.4vw,34px); line-height:1.25; letter-spacing:-.015em; }
+  .list { margin-top:30px; list-style:none; border-top:1px solid rgba(243,240,232,.25); }
+  .list li { display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(243,240,232,.25); font-size:17px; }
+  .list span { color:var(--dim); text-align:right; }
+  /* the label over a hovered sheet, following the pointer (as on the reference) */
+  .tip { position:fixed; left:0; top:0; z-index:5; max-width:280px; padding:6px 9px; background:#f6d51e; color:#141414; font-size:13px; font-weight:500; line-height:1.25; pointer-events:none; }
+  @media (max-width:860px) {
+    .page { width:auto; padding:46vh 18px 100px; }
+    /* the text reads over the paper: a dark veil grows behind it */
+    .page::before { content:''; position:absolute; inset:38vh 0 0; background:linear-gradient(transparent, rgba(11,11,11,.84) 18vh); z-index:-1; }
+    h1 { font-size:clamp(56px,17vw,84px); }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head><body>
+<canvas class="scene" aria-hidden="true"></canvas>
+
+<header class="top"><a href="/">bestvisa.ru</a><span>от 9 900 ₽ · 4-5 недель</span></header>
+<main class="page">
+  <section data-stage="cloud">
+    <h1>Виза во&nbsp;Францию</h1>
+    <p class="lead">Оформление визы во&nbsp;Францию. Полное сопровождение, помощь в&nbsp;сборе документов, консультации на&nbsp;всех этапах.</p>
+    <p class="lead">Подача документов без личного присутствия.</p>
+    <p class="facts">от 9&nbsp;900&nbsp;₽ · 4-5 недель</p>
+    <p class="links"><a href="#tariffs">Цены и&nbsp;тарифы</a><a href="#docs">Какие документы</a><a href="#contact">Связаться</a></p>
+  </section>
+
+  <section class="sec" data-stage="away">
+    <h2>Шенгенская виза во&nbsp;Францию</h2>
+    <p class="big">Для большинства поездок во&nbsp;Францию россиянам нужна шенгенская виза категории C: можно пребывать в&nbsp;зоне до&nbsp;90 дней в&nbsp;течение любых 180 подряд.</p>
+  </section>
+
+  <section class="sec" id="tariffs" data-stage="deck">
+    <h2>Стоимость визы во&nbsp;Францию</h2>
+    <ul class="rows" data-rows>
+      <li><b>Подготовка документов</b><span>9&nbsp;900&nbsp;₽</span></li>
+      <li><b>Запись на&nbsp;подачу</b><span>15&nbsp;000&nbsp;₽</span></li>
+      <li><b>Личная подача</b><span>24&nbsp;900&nbsp;₽</span></li>
+      <li><b>Подаём за&nbsp;вас</b><span>55&nbsp;000&nbsp;₽</span></li>
+    </ul>
+    <p class="note">Без учёта консульского сбора и&nbsp;сервисного сбора визового центра.</p>
+  </section>
+
+  <section class="sec" id="docs" data-stage="wall">
+    <h2>Документы для визы во&nbsp;Францию</h2>
+    <ul class="list">
+      <li>Загранпаспорт<span>3 месяца после поездки</span></li>
+      <li>Две цветные фотографии<span>3,5 × 4,5 см</span></li>
+      <li>Справка с&nbsp;места работы<span>для трудоустроенных</span></li>
+      <li>Справка о&nbsp;доступном остатке<span>банковский счёт</span></li>
+      <li>Бронь отеля и&nbsp;авиабилетов<span>сделаем сами</span></li>
+      <li>Страховой полис<span>оформим</span></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="contact" data-stage="pile">
+    <h2>Связаться</h2>
+    <p class="huge"><a href="tel:+74950859997">+7 495 085-99-97</a></p>
+    <p class="huge"><a href="https://t.me/bestvisasbot">Телеграм</a></p>
+    <p class="huge"><a href="https://wa.me/79060122950">Ватсап</a></p>
+    <p class="note">Москва, Тверская, 20/1, стр.&nbsp;1, офис 427 · с&nbsp;10:00 до&nbsp;18:00</p>
+  </section>
+</main>
+
+<script type="module">
+  import * as THREE from 'three';
+
+  // ---- what lies in the cloud: paper "covers" with the words of a visa (the France page's documents and tariffs)
+  // and prints of views of France; one big print of the main photo in front
+  const WORDS = ['Анкета', 'Бронь отеля', 'Страховой полис', 'Авиабилеты', 'Загранпаспорт', 'Две фотографии', 'Справка с работы', 'Выписка из банка',
+    'Шенгенская виза', 'Запись на подачу', 'Визовый центр', 'Консульство', 'Тип C', '90 из 180', 'Подача без личного присутствия', 'Проверка документов'];
+  const PHOTOS = ['provence', 'louvre', 'mont-saint-michel', 'paris-bridge', 'nice', 'paris-bakery'].map((n) => `/media/countries/france/${n}.jpg`);
+  const CAPTIONS = ['Прованс', 'Лувр', 'Мон-Сен-Мишель', 'Мост Александра III', 'Ницца', 'Париж'];
+  const MAIN = '/media/countries/france.jpg';
+  // paper tones as on the reference: four off-whites and one yellow
+  const TONES = ['#f3f0e8', '#e9e4d6', '#dcd9d2', '#d3cab7', '#f6d51e'];
+  // five typesets for the covers (weight, width, leading), varied as on the reference; Roboto Flex has the width axis
+  const SETS = [{ w: 800, s: 'extra-condensed', lead: 0.92, upper: true }, { w: 600, s: 'normal', lead: 1 }, { w: 400, s: 'expanded', lead: 1.06 }, { w: 300, s: 'condensed', lead: 0.98 }, { w: 900, s: 'semi-condensed', lead: 0.95 }];
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  const canvas = document.querySelector('canvas.scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const VOID = new THREE.Color('#0b0b0b');
+  const scene = new THREE.Scene();
+  scene.background = VOID;
+  scene.fog = new THREE.Fog(VOID, 17, 56);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 26);
+  scene.add(new THREE.HemisphereLight('#fffaf0', '#1a1a1a', 0.7));
+  const sun = new THREE.DirectionalLight('#fff6e6', 3.2);
+  sun.position.set(-6, 8, 10);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 7;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 40 });
+  scene.add(sun);
+
+  // ---- paper: a thin sheet bent a little along its width (a soft curl), matte
+  const sheet = (w, h, bend) => {
+    const g = new THREE.BoxGeometry(w, h, 0.022, 14, 1, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (w / 2); p.setZ(i, p.getZ(i) + bend * x * x); }
+    g.computeVertexNormals();
+    return g;
+  };
+  const paperMat = (map, tone) => {
+    const edge = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.9 });
+    return [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map, roughness: 0.9 }), edge];
+  };
+  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+  // ---- a cover: a small meta line with a thin rule, a big title fitted to the page, a footer line
+  const cover = (i, word, tone, metaL = 'Франция', metaR = '2026') => {
+    const W = 512, H = Math.round(512 * 1.4), c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d'), m = W * 0.08;
+    g.fillStyle = tone; g.fillRect(0, 0, W, H);
+    g.fillStyle = tone === '#f6d51e' ? '#1a1606' : '#141414';
+    const small = () => { g.font = `500 ${Math.round(H * 0.031)}px "Roboto Flex"`; try { g.fontStretch = 'condensed'; g.letterSpacing = '0px'; } catch (e) {} };
+    small();
+    g.textAlign = 'left'; g.fillText(metaL, m, m + H * 0.025);
+    g.textAlign = 'right'; g.fillText(metaR, W - m, m + H * 0.025);
+    g.fillRect(m, m + H * 0.045, W - 2 * m, 2);
+    const set = SETS[i % SETS.length], text = set.upper ? word.toUpperCase() : word;
+    const fit = (size) => {
+      g.font = `${set.w} ${size}px "Roboto Flex"`;
+      try { g.fontStretch = set.s; g.letterSpacing = (-0.02 * size).toFixed(1) + 'px'; } catch (e) {}
+      const lines = []; let line = '';
+      for (const wd of text.split(' ')) { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > W - 2 * m && line) { lines.push(line); line = wd; } else line = t; }
+      lines.push(line);
+      return lines.every((l) => g.measureText(l).width <= W - 2 * m) && lines.length * size * set.lead <= H * 0.62 ? lines : null;
+    };
+    let size = H * 0.3, lines = null;
+    while (size > 20 && !(lines = fit(size))) size -= 4;
+    g.textAlign = 'left';
+    (lines || [text]).forEach((l, k) => g.fillText(l, m - size * 0.03, m + H * 0.12 + size * 0.78 + k * size * set.lead));
+    small();
+    g.textAlign = 'left'; g.fillText('BestVisa', m, H - m);
+    g.textAlign = 'right'; g.fillText('Виза во Францию', W - m, H - m);
+    return tex(c);
+  };
+  // ---- a print: the photo with a paper border and a caption under it
+  const print = (src, caption, big) => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      const W = big ? 900 : 512, H = Math.round(W * 1.25), c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d'), b = W * 0.06;
+      g.fillStyle = '#f3f0e8'; g.fillRect(0, 0, W, H);
+      const iw = W - 2 * b, ih = H - b - W * 0.16, s = Math.max(iw / img.width, ih / img.height);
+      g.save(); g.beginPath(); g.rect(b, b, iw, ih); g.clip();
+      g.drawImage(img, b + (iw - img.width * s) / 2, b + (ih - img.height * s) / 2, img.width * s, img.height * s); g.restore();
+      g.fillStyle = '#3a3a3a'; g.font = `400 ${Math.round(W * 0.04)}px "Roboto Flex"`; g.fillText(caption, b, H - W * 0.06);
+      done(tex(c));
+    };
+    img.src = src;
+  });
+
+  const cards = [];   // the cloud's sheets
+  const deck = [];    // the tariff sheets (they wait far back until their section)
+  let main = null;    // the big print of the main photo
+  const mobile = () => innerWidth <= 860;
+  // the main print stands 7.6 in front of the cloud's axis: no sheet of the cloud may reach that far
+  const MAIN_GAP = 7.6, REACH = MAIN_GAP - 0.5;
+  const THICK = 0.011, MARGIN = 0.1; // half the paper's thickness; room for the bend, flutter and bob
+  const TARIFFS = [['Подготовка документов', '9 900 ₽'], ['Запись на подачу', '15 000 ₽'], ['Личная подача', '24 900 ₽'], ['Подаём за вас', '55 000 ₽']];
+  const WALL = ['Загранпаспорт', 'Две фотографии', 'Справка с работы', 'Выписка из банка', 'Бронь отеля', 'Авиабилеты', 'Страховой полис', 'Анкета'];
+
+  // ---- how far a sheet reaches for its orientation (cloud sheets keep their own tilt while the cloud turns about the
+  // vertical axis): V = half-extent up and down, H = the largest half-extent along any horizontal direction. Two sheets
+  // cannot touch while they are apart by more than H1+H2 horizontally or V1+V2 vertically (a separating axis either way).
+  const reach = (w, h, s, bend, e) => {
+    const m = new THREE.Matrix4().makeRotationFromEuler(e);
+    const ax = new THREE.Vector3(1, 0, 0).applyMatrix4(m).multiplyScalar(w * s / 2);
+    const ay = new THREE.Vector3(0, 1, 0).applyMatrix4(m).multiplyScalar(h * s / 2);
+    const az = new THREE.Vector3(0, 0, 1).applyMatrix4(m).multiplyScalar(THICK + Math.abs(bend) * s);
+    const V = Math.abs(ax.y) + Math.abs(ay.y) + Math.abs(az.y) + MARGIN;
+    let H = 0;
+    for (let k = 0; k < 24; k++) { const u = new THREE.Vector3(Math.cos(k / 24 * Math.PI), 0, Math.sin(k / 24 * Math.PI)); H = Math.max(H, Math.abs(u.dot(ax)) + Math.abs(u.dot(ay)) + Math.abs(u.dot(az))); }
+    return { H: H + MARGIN, V };
+  };
+  const clash = (a, b, ax, az, ay, bx, bz, by) => Math.hypot(ax - bx, az - bz) < a.H + b.H && Math.abs(ay - by) < a.V + b.V;
+  const state = (mesh) => ({ mesh, pos: new THREE.Vector3(0, 0, -40), quat: new THREE.Quaternion(), sc: 1, tp: new THREE.Vector3(), tq: new THREE.Quaternion(), ts: 1 });
+
+  const build = async () => {
+    await document.fonts.load('800 40px "Roboto Flex"');
+    const prints = await Promise.all(PHOTOS.map((p, k) => print(p, CAPTIONS[k])));
+    const WANT = mobile() ? 70 : 110, placed = [];
+    for (let tries = 0; placed.length < WANT && tries < 60000; tries++) {
+      const k = placed.length * 13 + tries * 7;
+      const isPhoto = placed.length % 5 === 2;
+      const w = isPhoto ? 1.15 : 1, h = isPhoto ? 1.15 * 1.25 : 1.4, s = 1.2 + rnd(k, 4) * 0.9, bend = (rnd(k, 9) - 0.5) * 0.16;
+      const e = new THREE.Euler((rnd(k, 6) - 0.5) * 0.6, (rnd(k, 5) - 0.5) * 0.9, (rnd(k, 7) - 0.5) * 0.7);
+      const rc = reach(w, h, s, bend, e);
+      const a = rnd(k, 1) * Math.PI * 2, r = Math.sqrt(rnd(k, 2)) * (REACH - rc.H), y = (rnd(k, 3) - 0.5) * 15;
+      if (r < 0) continue;
+      const q = { x: Math.sin(a) * r, z: Math.cos(a) * r, y, ...rc, s, w, h, bend, e, isPhoto };
+      if (placed.some((o) => clash(o, q, o.x, o.z, o.y, q.x, q.z, q.y))) continue;
+      placed.push(q);
+    }
+    let wallUsed = 0;
+    placed.forEach((q, i) => {
+      const tone = q.isPhoto ? '#f3f0e8' : TONES[i % 7 === 3 ? 4 : i % 4];
+      // the first non-photo sheets carry the documents: they leave the cloud to make the wall
+      const wallIdx = !q.isPhoto && wallUsed < WALL.length ? wallUsed++ : -1;
+      const word = wallIdx >= 0 ? WALL[wallIdx] : WORDS[i % WORDS.length];
+      const curved = sheet(q.w, q.h, q.bend), flat = sheet(q.w, q.h, 0);
+      const mesh = new THREE.Mesh(curved, paperMat(q.isPhoto ? prints[i % prints.length] : cover(i, word, tone, wallIdx >= 0 ? 'Документ' : 'Франция'), tone));
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.userData.card = cards.length;
+      scene.add(mesh);
+      cards.push({ ...q, ...state(mesh), curved, flat, wallIdx, title: q.isPhoto ? CAPTIONS[i % CAPTIONS.length] : word, bob: rnd(i, 8) * 6.28, ox: 0, oy: 0, vx: 0, vy: 0, hover: 0, px: 0, py: 0, pz: 0 });
+    });
+    TARIFFS.forEach(([name, price], i) => {
+      const mesh = new THREE.Mesh(sheet(1, 1.4, 0), paperMat(cover(1 + i, name, '#f6d51e', 'Тариф', price), '#f6d51e'));
+      mesh.castShadow = mesh.receiveShadow = true;
+      scene.add(mesh);
+      deck.push({ ...state(mesh), i });
+    });
+    main = { ...state(new THREE.Mesh(sheet(3.2, 4, 0.05), paperMat(await print(MAIN, 'Париж, Эйфелева башня', true), '#f3f0e8'))) };
+    main.mesh.castShadow = main.mesh.receiveShadow = true;
+    scene.add(main.mesh);
+    console.log('sheets placed:', placed.length);
+  };
+
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize);
+  resize();
+
+  // ---- the pointer: where it is, how fast it moves, and whether it is over the paper (not over the text)
+  const P = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, px: -1, py: -1, vx: 0, vy: 0, seen: false, free: false, lastT: 0 };
+  const onPointer = (e) => {
+    const now = performance.now(), dt = Math.max(16, now - P.lastT) / 1000;
+    if (P.px >= 0) { P.vx = (e.clientX - P.px) / dt; P.vy = (e.clientY - P.py) / dt; }
+    P.px = e.clientX; P.py = e.clientY; P.lastT = now; P.x = e.clientX / innerWidth; P.y = e.clientY / innerHeight; P.seen = true;
+    P.free = !(e.target && e.target.closest && e.target.closest('a, button, p, li, h1, h2, h3, header'));
+  };
+  addEventListener('pointermove', onPointer, { passive: true });
+  addEventListener('pointerdown', onPointer, { passive: true });
+  document.addEventListener('pointerleave', () => { P.free = false; });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { P.seen = false; P.free = false; } }, { passive: true });
+  const tip = document.createElement('div');
+  tip.className = 'tip'; tip.hidden = true;
+  document.body.append(tip);
+
+  // ---- the page's sections: which one is in front of the reader decides where the paper goes
+  const sections = [...document.querySelectorAll('[data-stage]')];
+  const stageNow = () => { let st = 'cloud'; for (const el of sections) if (el.getBoundingClientRect().top < innerHeight * 0.55) st = el.dataset.stage; return st; };
+  // the tariff rows: the row facing the reader (or the one under the pointer) puts its sheet on top of the deck
+  const rows = [...document.querySelectorAll('[data-rows] li')];
+  let rowHover = -1, facing = 0;
+  rows.forEach((li, i) => { li.addEventListener('pointerenter', () => { rowHover = i; }); li.addEventListener('pointerleave', () => { if (rowHover === i) rowHover = -1; }); });
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), toCam = new THREE.Vector3(), v = new THREE.Vector3();
+  const qTilt = new THREE.Quaternion(), eTilt = new THREE.Euler(), qRoll = new THREE.Quaternion(), eTmp = new THREE.Euler();
+  let hovered = null, last = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const approach = (o, k) => { o.pos.lerp(o.tp, k); o.quat.slerp(o.tq, k); o.sc += (o.ts - o.sc) * k; o.mesh.position.copy(o.pos); o.mesh.quaternion.copy(o.quat); o.mesh.scale.set(o.sc, o.sc, 1); }; // paper keeps its thickness whatever its size
+
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    const t = still ? 0 : now / 1000;
+    const m = mobile();
+    const stage = stageNow();
+    // the visible half-height of the scene at its middle depth, to place things on the screen
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z, halfW = halfH * camera.aspect;
+    // where the composed paper sits: on the right of the text on a wide screen, on the upper half on a phone
+    const ax = m ? 0 : halfW * 0.46, ay = m ? halfH * 0.42 : 0;
+    const cx = m ? 0 : 6.2, cy = m ? 2.6 : 0;
+    P.sx += (P.x - P.sx) * (1 - Math.exp(-dt * 5)); P.sy += (P.y - P.sy) * (1 - Math.exp(-dt * 5));
+    const ang = t * 0.06 + (P.sx - 0.5) * 0.25;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const unit = 2 * halfH / innerHeight;
+    const inCloud = stage === 'cloud';
+
+    // hover only while the cloud is up
+    let hit = null;
+    if (inCloud && P.free && P.seen && cards.length) {
+      ndc.set(P.x * 2 - 1, 1 - P.y * 2); ray.setFromCamera(ndc, camera);
+      const h = ray.intersectObjects(cards.map((c) => c.mesh), false)[0];
+      if (h) hit = cards[h.object.userData.card];
+    }
+    if (hit !== hovered) { hovered = hit; tip.hidden = !hit; if (hit) tip.textContent = hit.title + ' · виза во Францию'; }
+    if (hit) tip.style.transform = `translate(${P.px + 14}px, ${P.py + 14}px)`;
+
+    // ---- the cloud's places (also the base for the sheets drifting back while another section is read)
+    for (const c of cards) {
+      c.bx = cx + c.x * ca + c.z * sa; c.bz = -c.x * sa + c.z * ca; c.by = cy + c.y + Math.sin(t * 0.4 + c.bob) * 0.05;
+      if (inCloud && P.seen && P.free && c !== hovered) {
+        v.set(c.bx, c.by, c.bz).project(camera);
+        const dx = (v.x + 1) / 2 * innerWidth - P.px, dy = (1 - v.y) / 2 * innerHeight - P.py;
+        const w = Math.exp(-(dx * dx + dy * dy) / 52000);
+        c.vx += P.vx * unit * w * 4 * dt; c.vy -= P.vy * unit * w * 4 * dt;
+      }
+      c.vx += -c.ox * 16 * dt; c.vy += -c.oy * 16 * dt;
+      const damp = Math.exp(-dt * 4.2); c.vx *= damp; c.vy *= damp;
+      c.ox += c.vx * dt; c.oy += c.vy * dt;
+      c.hover += ((c === hovered ? 1 : 0) - c.hover) * (1 - Math.exp(-dt * 8));
+      c.px = c.bx + c.ox; c.py = c.by + c.oy; c.pz = c.bz;
+      if (c.hover > 0.002) { toCam.copy(camera.position).sub(v.set(c.px, c.py, c.pz)).normalize(); c.px += toCam.x * c.hover * 0.9; c.py += toCam.y * c.hover * 0.9; c.pz += toCam.z * c.hover * 0.9; }
+    }
+    P.vx *= Math.exp(-dt * 10); P.vy *= Math.exp(-dt * 10);
+    // keep the cloud's sheets apart while they are pushed or lifted
+    if (inCloud) for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
+        const a = cards[i], b = cards[j];
+        if (!clash(a, b, a.px, a.pz, a.py, b.px, b.pz, b.py)) continue;
+        const dh = Math.hypot(a.px - b.px, a.pz - b.pz), needH = a.H + b.H - dh, needV = a.V + b.V - Math.abs(a.py - b.py);
+        const [mover, other, k] = a === hovered ? [b, a, 1] : b === hovered ? [a, b, 1] : [b, a, 0.5];
+        if (needV < needH) { const d = Math.sign(mover.py - other.py || 1) * needV * k; mover.py += d; mover.oy += d; if (k === 0.5) { other.py -= d; other.oy -= d; } }
+        else { const ux = (mover.px - other.px) / (dh || 1), uz = (mover.pz - other.pz) / (dh || 1), d = needH * k; mover.px += ux * d; mover.pz += uz * d; mover.ox += ux * d; if (k === 0.5) { other.px -= ux * d; other.pz -= uz * d; other.ox -= ux * d; } }
+      }
+    }
+
+    // ---- the targets of every sheet for the section being read
+    const wallCols = m ? 3 : 4, wallS = m ? 1.05 : 1.25, pileN = cards.length;
+    // the pile lies on a table, seen from above at an angle; its sheets are parallel, one over another
+    const pileTilt = new THREE.Quaternion().setFromEuler(eTmp.set(-1.22, 0.3, 0));
+    const pileUp = new THREE.Vector3(0, 0, 1).applyQuaternion(pileTilt);
+    const pileBase = new THREE.Vector3(ax, ay - (m ? 1.4 : 2.4), 0);
+    cards.forEach((c, i) => {
+      if (stage === 'wall' && c.wallIdx >= 0) {
+        // the documents pinned in a flat grid, facing the reader, each a touch askew
+        const col = c.wallIdx % wallCols, row = Math.floor(c.wallIdx / wallCols), rowsN = Math.ceil(WALL.length / wallCols);
+        c.tp.set(ax + (col - (wallCols - 1) / 2) * wallS * 1.18, ay + ((rowsN - 1) / 2 - row) * wallS * 1.62, 1.5);
+        c.tq.setFromEuler(eTmp.set(0, 0, (rnd(i, 11) - 0.5) * 0.08)); c.ts = wallS;
+      } else if (stage === 'pile') {
+        // all of the paper in one tall pile, the main print on top
+        c.tp.copy(pileBase).addScaledVector(pileUp, i * 0.03).add(v.set((rnd(i, 12) - 0.5) * 0.25, 0, (rnd(i, 13) - 0.5) * 0.25).applyQuaternion(pileTilt));
+        c.tq.copy(pileTilt).multiply(qRoll.setFromEuler(eTmp.set(0, 0, (rnd(i, 14) - 0.5) * 0.18))); c.ts = m ? 2.2 : 2.9;
+      } else if (inCloud) {
+        c.tp.set(c.px, c.py, c.pz);
+        c.tq.setFromEuler(eTmp.set(c.e.x + Math.sin(t * 0.5 + c.bob) * 0.03, c.e.y, c.e.z));
+        if (Math.abs(c.ox) + Math.abs(c.oy) > 0.002) c.tq.multiply(qTilt.setFromEuler(eTilt.set(-c.oy * 0.55, c.ox * 0.7, -c.ox * 0.12)));
+        if (c.hover > 0.002) c.tq.slerp(qTilt.identity(), c.hover * 0.7);
+        c.ts = c.s * (1 + c.hover * 0.06);
+      } else {
+        // the rest drifts back into the dark, still turning slowly
+        c.tp.set(c.bx * 1.3, c.by * 1.2, c.bz - 27);
+        c.tq.setFromEuler(eTmp.set(c.e.x, c.e.y, c.e.z)); c.ts = c.s;
+      }
+      // the sheets of a composition lie flat; in the cloud they keep their soft curl
+      const g = inCloud || stage === 'away' || (stage === 'wall' && c.wallIdx < 0) || (stage === 'deck') ? c.curved : c.flat;
+      if (c.mesh.geometry !== g) c.mesh.geometry = g;
+      approach(c, inCloud ? 1 - Math.exp(-dt * 10) : 1 - Math.exp(-dt * 3));
+    });
+
+    // the tariff deck: the facing row's sheet on top, the others under it, each a little lower and turned
+    if (rows.length) {
+      let best = 0, bd = Infinity;
+      rows.forEach((li, i) => { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * 0.5); if (d < bd) { bd = d; best = i; } });
+      const want = rowHover >= 0 ? rowHover : best;
+      if (want !== facing || !rows[want].classList.contains('is-facing')) { facing = want; rows.forEach((li, i) => li.classList.toggle('is-facing', i === facing && stage === 'deck')); }
+    }
+    deck.forEach((d) => {
+      if (stage === 'deck') {
+        const k = (d.i - facing + deck.length) % deck.length; // 0 = on top
+        d.tp.set(ax + k * 0.16, ay - k * 0.22 + (k === 0 ? 0.25 : 0), 3 - k * 0.32);
+        d.tq.setFromEuler(eTmp.set(0, -0.08, k === 0 ? -0.03 : (k % 2 ? 0.06 : -0.08) * Math.sqrt(k))); d.ts = m ? 2.6 : 4;
+      } else { d.tp.set(ax + d.i * 1.5 - 2, ay + 6, -24); d.tq.setFromEuler(eTmp.set(0.3, 0.4, 0.2)); d.ts = 2.4; }
+      approach(d, 1 - Math.exp(-dt * 4));
+    });
+
+    if (main) {
+      if (inCloud) { main.tp.set(cx - (m ? 0 : 0.8), cy + 0.2 + Math.sin(t * 0.5) * 0.06, MAIN_GAP + 0.3); main.tq.setFromEuler(eTmp.set(-0.04 + (P.sy - 0.5) * 0.05, -0.1 + (P.sx - 0.5) * 0.1 + Math.sin(t * 0.3) * 0.03, -0.04)); main.ts = m ? 0.72 : 0.86; }
+      else if (stage === 'pile') { main.tp.copy(pileBase).addScaledVector(pileUp, pileN * 0.03 + 0.06); main.tq.copy(pileTilt).multiply(qRoll.setFromEuler(eTmp.set(0, 0, 0.05))); main.ts = m ? 0.62 : 0.8; }
+      else { main.tp.set(cx + 4, cy + 7, -26); main.tq.setFromEuler(eTmp.set(0.2, -0.3, 0.1)); main.ts = 0.86; }
+      approach(main, 1 - Math.exp(-dt * 3.5));
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  };
+  build().then(() => requestAnimationFrame(tick));
+</script>
+</body></html>

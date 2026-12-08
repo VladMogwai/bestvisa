@@ -1,0 +1,224 @@
+---
+// The bestvisa home on a computer (wider than 860 px, or a computer by the device check in Base.astro): a cloud of paper
+// sheets — the services as photo prints, passports, cards and contracts, the papers as real documents — with the
+// Atom One Dark column (search, the folders as tabs, the rows) and «разобрали за вас». A click on a service opens that
+// card; only «Посмотреть подробнее» goes to the service page. Moved from deploy/bestvisa/_mockups/home-sheets/ (try
+// changes there first); the scene itself is /media/js/sheets-home.js with our own three.js, loaded only when this home
+// shows, so phones (MobileHome.astro) never download it. The list of services is plain links in the HTML for search
+// engines; the regular home blocks stay in the page, hidden, as with the earlier desktop home.
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/roboto-flex';
+import { company, messengers } from '../data/site.js';
+import { FOLDERS } from '../data/bestvisa/prices.js';
+import Icon from './Icon.astro';
+const plural = (n: number, [one, few, many]: string[]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+const MSG_COLOR: Record<string, string> = { tg: '--blu', wa: '--grn', max: '--pur' };
+---
+
+<div class="shome" data-shome>
+<div class="sky" id="sh-sky"><div class="bars"></div><div class="grain" id="sh-grain"></div></div>
+<canvas id="sh-scene"></canvas>
+<aside class="col">
+  <div class="top"><div class="logo">Best<i>Visa</i></div><div class="rate">Яндекс <b>{company.rating.value}</b> · {company.rating.count} {plural(company.rating.count, ['отзыв', 'отзыва', 'отзывов'])}</div></div>
+  <div class="h1">Визы и загранпаспорта под ключ</div>
+  <p class="lead">{company.clients} клиента с {company.since} года. Соберём документы, запишем на подачу и проведём до результата. Офис в Москве на Тверской.</p>
+  <label class="search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5c6370" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5 13 13"/></svg><input id="sh-q" type="search" placeholder="Куда едем?" autocomplete="off" aria-label="Поиск услуги"><kbd>⌘K</kbd></label>
+  <div class="segs" id="sh-segs" role="tablist" aria-label="Услуги"></div>
+  <nav class="list" id="sh-list" aria-label="Услуги и цены">
+    {FOLDERS.flatMap((f) => f.rows).filter((r, i, a) => a.findIndex((x) => x[0] === r[0]) === i).map(([name, term, price, slug]) => (
+      <a href={`/uslugi/${slug}/`}><i></i><span><b>{name}</b><small>{term}</small></span><em>{price || 'по звонку'}</em></a>
+    ))}
+  </nav>
+  <script type="application/json" data-folders set:html={JSON.stringify(FOLDERS)} />
+  <a class="pick" id="sh-pick" href="#"><span class="pick__t" id="sh-pkT"></span><span class="pick__m" id="sh-pkM"></span><span class="pick__go">Открыть →</span></a>
+  <div class="acts"><a class="btn btn--call call" href={company.phoneHref} data-goal="click_phone">Позвонить<span class="hrs">&nbsp;· 10:00–18:00</span></a>
+    {messengers.map((m) => <a class="msg" href={m.href} data-goal={`click_${m.id}`} target="_blank" rel="noopener" style={`--c:var(${MSG_COLOR[m.id] || '--blu'})`}><Icon name={m.id} /><span>{m.name}</span></a>)}</div>
+</aside>
+<div class="tip" id="sh-tip"></div>
+<div class="done" id="sh-done"><button class="x" id="sh-doneX" aria-label="Вернуть листки">×</button>
+  <div class="d1"><span class="lbl">разобрали за вас</span><h3 id="sh-dT"></h3>
+    <div class="dprice"><b id="sh-dPr"></b><span id="sh-dTerm"></span><small class="dnote">точная цена — на звонке</small></div><p id="sh-dP"></p></div>
+  <div class="d2"><span class="lbl" id="sh-dN"></span><ul class="pills" id="sh-dDocs"></ul>
+    <ol class="steps"><li>Проверим и соберём</li><li>Заполним анкету</li><li>Запишем на подачу</li><li>Проведём до результата</li></ol></div>
+  <div class="d3 dacts"><a class="btn btn--call" id="sh-dGo" href="#">Посмотреть подробнее</a><a class="btn btn--ghost call" href={company.phoneHref} data-goal="click_phone">Позвонить</a></div></div>
+<div class="toast" id="sh-toast">Соединяем с менеджером…</div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-shome]');
+    if (!root) return;
+    let on = false;
+    const go = () => {
+      if (on || getComputedStyle(root).display === 'none') return;
+      on = true; removeEventListener('resize', go);
+      import('/media/js/sheets-home.js').then((m) => m.mountSheets(root));
+    };
+    addEventListener('resize', go); go();
+  })();
+</script>
+
+<style is:global>
+  /* where this home shows: computers; the old first screen stays only as the page's h1 for search engines, the regular
+     blocks stay in the HTML, hidden (as with DesktopHome before) */
+  .shome { display:none; }
+  .shome.shome { position:fixed; inset:0; z-index:50; } /* doubled: beats the site's «body:has(.sitebg) main > *» (relative, z 1) */
+  @media (min-width: 861px) {
+    .shome { display:block; }
+    body:has(.shome) .header, body:has(.shome) .sitebg { display:none; }
+    html:has(.shome) { overflow:hidden; background:#1b1e23; }
+    body:has(.shome) .home-rest:not(.is-open) { display:none; }
+    body:has(.shome) .hero--desktop { position:absolute !important; width:1px; height:1px; min-height:0 !important; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    body:has(.shome) .hero--desktop .strip, body:has(.shome) .hero--desktop .hero__photo, body:has(.shome) .hero--desktop .hero__panel > :not(h1) { display:none !important; }
+  }
+  html.dev-desk .shome { display:block; }
+  html.dev-desk body:has(.shome) .header, html.dev-desk body:has(.shome) .sitebg { display:none; }
+  html.dev-desk:has(.shome) { overflow:hidden; background:#1b1e23; }
+  @media (max-width: 860px) {
+    html.dev-desk .callhero, html.dev-desk .rscene, html.dev-desk .mhome, html.dev-desk body:has(.shome) .mbar { display:none !important; }
+  }
+  .shome.shome .msg svg { width:18px; height:18px; }
+  .shome.shome .btn { min-height:0; box-shadow:none; } /* the site's .btn / .btn--ghost: taller, an inset outline */
+
+/* The home as a cloud of paper sheets (the «облако бумаги» concept, deploy/bestvisa/_mockups/cloud), one screen,
+   no scroll play. The sheets are the services: country prints with the price «от», the passport sheet, and paper
+   «documents» around them for the mood. Hover a sheet: it comes forward, a label follows the pointer; a click opens
+   the service. The column on the left (Atom One Dark) holds the same services as plain links (search, 3 clicks).
+   Cheap: no post-processing, no idle animation. The scene is drawn only while something moves (the pointer's small
+   camera drift, a sheet coming forward or going back). Standing still: nothing. Shadows are not a shadow map: each
+   sheet carries its own soft shadow just under it, down-right from the light, so no shadow lands far from its sheet. */
+.shome{--bg:#282c34;--bg2:#21252b;--line:#3e4451;--fg:#abb2bf;--fg2:#d7dae0;--com:#5c6370;
+  --red:#e06c75;--ora:#d19a66;--yel:#e5c07b;--grn:#98c379;--cya:#56b6c2;--blu:#61afef;--pur:#c678dd;--mono:'JetBrains Mono Variable',ui-monospace,Menlo,monospace}
+.shome, .shome.shome *{box-sizing:border-box}
+.shome,.shome{margin:0;height:100%;overflow:hidden;background:#1b1e23;color:var(--fg);font-family:'Roboto Flex Variable',system-ui,sans-serif}
+.shome.shome canvas#sh-scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+/* the site's sky behind the sheets (SkyBackground, «перетекание», recoloured into Atom One Dark as on the dashboard):
+   blobs drift under thin bars with grain; transforms only, 20 steps a second */
+.shome.shome .sky{position:fixed;inset:0;overflow:hidden;z-index:0;background:#1d2026}
+.shome.shome .blob{position:absolute;width:120vmax;height:120vmax;translate:-50% -50%;border-radius:50%;will-change:transform;opacity:.55}
+.shome.shome .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(15,17,21,.45) 2px 4px)}
+.shome.shome .grain{position:absolute;inset:0;opacity:.5}
+@keyframes sh-d0{50%{transform:translate(14vw,9vh) scale(1.08)}}@keyframes sh-d1{50%{transform:translate(-12vw,12vh) scale(.94)}}
+@keyframes sh-d2{50%{transform:translate(10vw,-10vh) scale(1.1)}}@keyframes sh-d3{50%{transform:translate(-9vw,-12vh) scale(.92)}}
+.shome.shome .blob:nth-child(1){animation:sh-d0 26s steps(260) infinite}.shome.shome .blob:nth-child(2){animation:sh-d1 31s steps(310) infinite}
+.shome.shome .blob:nth-child(3){animation:sh-d2 23s steps(230) infinite}.shome.shome .blob:nth-child(4){animation:sh-d3 29s steps(290) infinite} /* 10 steps a second: the drift is slow, and each step redraws the whole screen behind the scene */
+@media (prefers-reduced-motion:reduce){.shome.shome .blob{animation:none}}
+/* --colw is the column's width; while «разобрали за вас» is open (body.narrow) it gives the scene 20% of it */
+.shome{--colw:390px}.shome.shome.narrow{--colw:312px}
+.shome.shome .col{position:fixed;z-index:2;left:14px;top:14px;bottom:14px;width:var(--colw);transition:width .5s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;padding:18px;border-radius:20px;
+  background:rgba(33,37,43,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* the column in the «палитра» manner (deploy/bestvisa/_mockups/menus, variant В): search, the folders as tabs, the rows
+   with a photo, the term and the price; a row is a plain link to its page */
+.shome.shome .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shome.shome .logo{font-weight:800;font-stretch:125%;font-size:20px;color:var(--fg2)}.shome.shome .logo i{font-style:normal;color:var(--pur)}
+.shome.shome .rate{font:600 12.5px var(--mono);color:var(--com);white-space:nowrap}.shome.shome .rate b{color:var(--ora);font-weight:600}
+.shome.shome .lbl{font:600 12px var(--mono);color:var(--pur)}.shome.shome .lbl::before{content:'// ';color:var(--com)}
+.shome.shome .h1{transition:font-size .5s cubic-bezier(.2,.7,.2,1);margin:16px 0 4px;font-size:32px;line-height:1.04;font-weight:800;font-stretch:125%;letter-spacing:-.02em;color:var(--fg2)}
+.shome.shome .lead{margin:0 0 16px;font-size:15px;line-height:1.5;color:#7f8796}
+.shome.shome .search{flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);cursor:text;transition:border-color .15s}
+.shome.shome .search:focus-within{border-color:var(--blu)}
+.shome.shome .search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font:15px var(--mono);color:var(--fg2)}.shome.shome .search input::placeholder{color:var(--com)}
+.shome.shome .search kbd{font:11px var(--mono);color:var(--com);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+/* the categories: coloured chips with the count, wrapping onto two rows, so they read as choices at a glance */
+.shome.shome .segs{flex:none;display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 12px}
+.shome.shome .segs button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg);
+  font:600 14px 'Roboto Flex Variable',sans-serif;color:var(--fg2);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.shome.shome .segs button::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.shome.shome .segs button span{font:600 11.5px var(--mono);color:var(--com)}
+.shome.shome .segs button:hover{border-color:var(--c)}
+.shome.shome .segs button.on{background:color-mix(in srgb,var(--c) 20%,var(--bg));border-color:var(--c);color:#fff}.shome.shome .segs button.on span{color:var(--c)}
+.shome.shome .list{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:2px;margin:0 -6px;padding:0 0 4px;scrollbar-width:thin}
+.shome.shome .list a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px 6px;border-radius:11px;text-decoration:none;color:var(--fg);transition:background .15s}
+.shome.shome .list a.in{animation:sh-row-in .28s ease both}
+@keyframes sh-row-in{from{opacity:0;transform:translateY(-4px)}}
+.shome.shome .list a i{width:42px;height:42px;border-radius:11px;background:center/cover var(--bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center;font:700 15px var(--mono);font-style:normal}
+.shome.shome .list a i.pass{position:relative;background:var(--bg)}
+.shome.shome .list a i.pass svg{width:24px;height:31px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));rotate:-6deg}
+.shome.shome .list a i.pass u{position:absolute;right:-3px;bottom:-3px;min-width:18px;padding:2px 4px;border-radius:6px;background:var(--yel);color:#1d2026;font:700 10px/1 var(--mono);text-decoration:none;text-align:center;box-shadow:0 0 0 2px var(--bg2)}
+.shome.shome .list a i.svc{background:var(--bg);color:var(--c,var(--blu))}
+.shome.shome .list a span{min-width:0}
+.shome.shome .list a b{display:block;font:600 16.5px 'Roboto Flex Variable',sans-serif;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shome.shome .list a small{display:block;margin-top:2px;font:12.5px var(--mono);color:var(--com);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shome.shome .list a em{font:600 14px var(--mono);font-style:normal;color:var(--ora);white-space:nowrap}.shome.shome .list a em.noprice{color:var(--com);font-weight:400}
+.shome.shome .list a:hover,.shome.shome .list a.on{background:rgba(97,175,239,.12)}
+.shome.shome .list .more{display:block;padding:12px 6px;font:14px var(--mono);color:var(--blu)}
+.shome.shome .list .none{padding:14px 6px;font:14px var(--mono);color:var(--com)}
+.shome.shome .acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.shome.shome .acts .btn--call{grid-column:1/-1;gap:0}
+.shome.shome .msg{display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+  color:var(--fg2);font:600 13px 'Roboto Flex Variable',sans-serif;text-decoration:none;transition:border-color .15s,background .15s}
+.shome.shome .msg svg{width:18px;height:18px;flex:none;color:var(--c)}
+.shome.shome .msg:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.shome.shome .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:48px;padding:0 18px;border-radius:12px;border:0;font:600 15.5px 'Roboto Flex Variable',sans-serif;cursor:pointer;text-decoration:none}
+.shome.shome .btn--call{background:var(--grn);color:#1d2026}.shome.shome .btn--ghost{background:var(--bg);color:var(--blu);border:1px solid var(--line)}
+.shome.shome .tip{position:fixed;z-index:3;pointer-events:none;padding:9px 12px;border-radius:11px;background:rgba(40,44,52,.94);border:1px solid var(--line);
+  font:13px var(--mono);color:var(--fg2);translate:14px 14px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.shome.shome .tip.on{opacity:1}.shome.shome .tip b{color:var(--ora);font-weight:600}.shome.shome .tip span{display:block;margin-top:3px;font-size:11px;color:var(--com)}
+@media (min-width:861px){.shome.shome.narrow .h1{font-size:27px}.shome.shome.narrow .msg{font-size:12px;gap:5px}.shome.shome.narrow .segs button{height:34px;padding:0 10px 0 9px;font-size:13px}}
+@media (max-width:860px){
+  .shome.shome .col{top:auto;left:10px;right:10px;bottom:10px;width:auto;padding:16px}
+  .shome.shome .h1{font-size:26px;margin:10px 0 4px}
+  /* phone: drag the grid like the Apple Watch apps; the sheet in the middle is the chosen one */
+  /* the menu stays on the phone too, in a line each: the categories, then the services as a strip of cards (a tap picks
+     a service and brings its sheet to the middle; a swipe on the cloud picks it too and scrolls the strip) */
+  .shome.shome .search,.shome.shome .lead{display:none}
+  .shome.shome .segs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 8px;padding:0 16px}.shome.shome .segs::-webkit-scrollbar{display:none}
+  .shome.shome .segs button{flex:none;height:32px;font-size:13px}
+  .shome.shome .list{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px 4px;scroll-snap-type:x proximity}.shome.shome .list::-webkit-scrollbar{display:none}
+  .shome.shome .list a{flex:none;width:220px;background:var(--bg2);border:1px solid var(--line);scroll-snap-align:start}
+  .shome.shome .list .more,.shome.shome .list .none{flex:none;align-self:center;white-space:nowrap}
+
+  .shome.shome .acts{grid-template-columns:1fr repeat(3,46px)}.shome.shome .acts .btn--call{grid-column:auto}.shome.shome .acts .hrs,.shome.shome .msg span{display:none}.shome.shome .msg{height:48px}
+  .shome.shome .pick{display:none !important;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin:8px 0 6px;padding:14px 16px;border-radius:14px;
+    background:var(--bg2);border:1px solid var(--line);text-decoration:none;touch-action:pan-y;user-select:none}
+  .shome.shome .pick__t{font-size:22px;font-weight:800;font-stretch:120%;color:var(--fg2)}
+  .shome.shome .pick__m{grid-column:1;font:13px var(--mono);color:var(--com)}.shome.shome .pick__m b{color:var(--ora);font-weight:600}
+  .shome.shome .pick__go{grid-row:1/3;grid-column:2;font:600 13px var(--mono);color:var(--blu)}
+  .shome.shome .pick.swap{animation:sh-pick-in .32s ease}
+  @keyframes sh-pick-in{from{opacity:.2;transform:translateX(var(--from,24px))}}
+  .shome.shome canvas#sh-scene{touch-action:pan-y}
+}
+.shome.shome .pick{display:none}
+/* «разобрали за вас» in the «палитра» manner: [the offer and the price | the documents as pills, the steps as a line | the buttons] */
+.shome.shome .done{position:fixed;z-index:3;right:20px;bottom:20px;width:340px;border-radius:20px;background:rgba(33,37,43,.94);border:1px solid rgba(255,255,255,.07);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;translate:0 14px;pointer-events:none;transition:opacity .35s,translate .35s}
+.shome.shome .done.on{opacity:1;translate:0 0;pointer-events:auto}
+.shome.shome .done>div{padding:18px}
+.shome.shome .done h3{margin:8px 0 10px;font:800 21px/1.12 "Manrope Variable";font-stretch:115%;letter-spacing:-.01em;color:var(--fg2)}
+.shome.shome .done p{margin:0 0 12px;font-size:14px;line-height:1.5}.shome.shome .done p b{color:var(--ora);font-weight:600;font-family:var(--mono);white-space:nowrap}
+.shome.shome .dprice b{display:block;font:600 min(34px,2.15vw)/1.1 var(--mono);color:var(--ora);letter-spacing:-.02em;white-space:nowrap} /* a sum never breaks: it scales with the card instead */.shome.shome .dprice b.noprice{font-size:22px}
+/* the term: a chip with a clock, as visible as the price */
+.shome.shome .dprice span{display:inline-flex;align-items:flex-start;gap:8px;margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(86,182,194,.14);border:1px solid rgba(86,182,194,.5);
+  font:600 15px/1.35 var(--mono);color:#9be7ef}
+.shome.shome .dprice span::before{content:'';flex:none;width:15px;height:15px;margin-top:2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Cpath d='M8 4.4V8l2.6 1.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.6'/%3E%3Cpath d='M8 4.4V8l2.6 1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.shome.shome .dprice .dnote{display:block;margin-top:8px;font:12.5px var(--mono);color:var(--com)}
+.shome.shome .pills{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.shome.shome .pills li{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--fg2)}
+.shome.shome .pills li::before{content:'✓';display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(152,195,121,.16);color:var(--grn);font:700 11px 'Roboto Flex Variable',sans-serif}
+.shome.shome .steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:s}
+.shome.shome .steps li{position:relative;padding-top:28px;font-size:12.5px;line-height:1.35;color:var(--fg)}
+.shome.shome .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--blu);color:#1d2026;font:700 11px var(--mono)}
+.shome.shome .steps li:not(:last-child)::after{content:'';position:absolute;left:28px;right:-2px;top:10px;height:1px;background:var(--line)}
+.shome.shome .dacts{display:flex;gap:8px}.shome.shome .dacts .btn{flex:1;height:46px}
+.shome.shome .done .x{position:absolute;z-index:1;right:12px;top:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;
+  border:1px solid #4b5263;background:var(--bg2);color:var(--fg2);font:400 20px/1 'Roboto Flex Variable',sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.shome.shome .done .x:hover{background:var(--red);border-color:var(--red);color:#1d2026}
+.shome.shome .done .x:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+@media (min-width:861px){
+  /* it lies along the bottom of the scene; above it the big photo and the papers */
+  .shome.shome .done{right:auto;top:auto;bottom:16px;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.7fr) minmax(190px,.6fr);max-height:46vh;overflow:auto}
+  .shome.shome .done>div{padding:22px 24px}.shome.shome .done>div+div{border-left:1px solid rgba(255,255,255,.07)}
+  .shome.shome .done h3{font-size:clamp(21px,1.7vw,26px)}
+  .shome.shome .done p{display:none}
+  .shome.shome .dacts{flex-direction:column;justify-content:flex-end;height:100%;padding-top:40px}.shome.shome .dacts .btn{flex:none;height:auto;min-height:48px;padding:8px 12px;white-space:normal;text-align:center;line-height:1.2} /* «Посмотреть подробнее» may take two lines in a narrow column, never overflow */
+}
+@media (max-width:860px){.shome.shome .dprice,.shome.shome .d2{display:none}.shome.shome .done .d1,.shome.shome .done .d3{padding:16px}.shome.shome .done .d3{padding-top:0}.shome.shome .done h3{padding-right:40px}}
+.shome.shome .toast{position:fixed;z-index:4;left:50%;top:22px;translate:-50% -20px;padding:10px 16px;border-radius:99px;background:var(--grn);color:#1d2026;font:600 14px 'Roboto Flex Variable',sans-serif;opacity:0;transition:opacity .3s,translate .3s;pointer-events:none}
+.shome.shome .toast.on{opacity:1;translate:-50% 0}
+@media (max-width:860px){.shome.shome .done{left:10px;right:10px;bottom:10px;width:auto;z-index:5}}
+/* the border beam on the active element — the row of the service open in «разобрали за вас», in the manner of
+   libraries.dev/beam «Dither» (our own code, see ditherBeam in the script): two canvases over the row */
+.shome.shome .list a.sel{position:relative;border-radius:11px;isolation:isolate;overflow:clip} /* clip, not hidden: in the list's grid a hidden-overflow row may shrink to nothing */
+
+</style>

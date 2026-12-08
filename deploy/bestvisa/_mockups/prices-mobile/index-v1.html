@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Цены на телефоне · два вида · макет</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  /* Prices on a phone, the same folders seen two ways (a switch on top):
+     «Стопка» — the folders lie one on another, each with a soft wave-shaped tab; the front one is open as a list
+     (a black round badge, name and term, the price on the right); tap a folder behind and it comes to the front.
+     «Карусель» — the same folders side by side, swiped one by one, the next one peeking at the edge. */
+  :root { --night:#0e0e11; --paper:#f5f2ea; --ink:#121216; --mute:#8a8a96; --sun:#ffc145; --call:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:#1d1d22; font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased; color:var(--paper); }
+  /* on a computer the page is shown in a phone frame; on a phone it is the page */
+  .phone { position:relative; width:100%; min-height:100dvh; background:var(--night); overflow:hidden; }
+  @media (min-width:520px) { body { display:grid; place-items:center; min-height:100vh; padding:30px; } .phone { width:390px; min-height:0; height:844px; border-radius:46px; box-shadow:0 0 0 10px #000, 0 40px 80px rgba(0,0,0,.5); } }
+  .scroll { position:absolute; inset:0; overflow-y:auto; scrollbar-width:none; padding:calc(22px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom)); }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; padding:0 22px; }
+  h1 { font-size:34px; line-height:1.02; font-weight:800; letter-spacing:-.045em; }
+  h1 em { font-style:normal; color:var(--sun); }
+  .x { width:42px; height:42px; border-radius:50%; background:#1f1f26; display:grid; place-items:center; font-size:22px; flex:none; }
+  .q { margin:18px 22px 0; height:52px; border-radius:16px; background:#1b1b21; display:flex; align-items:center; gap:10px; padding:0 16px; color:var(--mute); font-size:16px; }
+  .q svg { width:19px; height:19px; flex:none; }
+  .q input { flex:1; min-width:0; border:0; background:none; color:var(--paper); font:inherit; outline:none; }
+  .q input::placeholder { color:var(--mute); }
+  .bar { display:flex; justify-content:space-between; align-items:center; margin:22px 22px 14px; }
+  .bar b { font-size:20px; font-weight:800; letter-spacing:-.03em; }
+  .sw { display:flex; padding:4px; border-radius:14px; background:#1b1b21; }
+  .sw button { width:46px; height:36px; border:0; border-radius:10px; background:none; color:var(--mute); display:grid; place-items:center; cursor:pointer; transition:background .25s, color .25s; }
+  .sw button.on { background:var(--paper); color:var(--ink); }
+  .sw svg { width:20px; height:20px; }
+
+  /* a folder: its wave tab (drawn to its width) and its body */
+  .fold { position:relative; color:var(--ink); }
+  .fold__tab { position:relative; height:76px; }
+  .fold__tab svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .fold__tab span { position:absolute; left:24px; top:16px; display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .fold__tab span i { font-style:normal; font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.06em; opacity:.6; }
+  .fold__body { margin-top:-1px; padding:4px 20px 18px; border-radius:0 0 30px 30px; background:var(--c); }
+  .fold__body > .row:first-child { margin-top:-14px; } /* the list starts right under the tab */
+  .row { position:relative; display:flex; align-items:center; gap:14px; padding:11px 0; text-decoration:none; color:inherit; }
+  .row .ico { width:52px; height:52px; flex:none; border-radius:50%; background:var(--ink); color:var(--c); display:grid; place-items:center; font-size:15px; font-weight:800; letter-spacing:.02em; }
+  .row .ico svg { width:24px; height:24px; }
+  .row b { display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .row small { display:block; margin-top:3px; font-size:13.5px; font-weight:600; opacity:.62; }
+  .row .pr { margin-left:auto; text-align:right; font-size:19px; font-weight:800; letter-spacing:-.03em; white-space:nowrap; }
+  .row .pr.ask { font-size:13.5px; font-weight:700; opacity:.6; }
+  .more { display:block; margin-top:8px; padding:14px 0 2px; border-top:1.5px solid rgba(18,18,22,.15); font-size:14px; font-weight:800; text-decoration:none; color:inherit; }
+
+  /* view 1 · the stack: folders behind show their tab and a strip of body, the front one is open */
+  .stack { position:relative; padding:0 12px; }
+  .stack .fold { margin-top:-30px; transition:transform .5s cubic-bezier(.2,.8,.2,1); } /* each folder behind shows its tab with the name */
+  .stack .fold:first-child { margin-top:0; }
+  .stack .fold:not(.front) .fold__body { height:0; overflow:hidden; padding-top:0; padding-bottom:0; }
+  .stack .fold:not(.front) .fold__body > * { visibility:hidden; }
+  .stack .fold:not(.front) { cursor:pointer; filter:drop-shadow(0 -6px 14px rgba(0,0,0,.35)); }
+  .stack .fold.front { filter:drop-shadow(0 -8px 20px rgba(0,0,0,.45)); }
+  .stack .fold.come { animation:come .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes come { from { transform:translateY(-60px) scale(.97); } }
+
+  /* view 2 · the carousel: the same folders in a row, one per swipe */
+  .car { display:none; gap:12px; padding:0 22px 6px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .car { gap:10px; padding:0 16px 6px; }
+  .car .fold { flex:none; width:90%; scroll-snap-align:center; }
+  .car .fold__body { padding:4px 16px 16px; }
+  .car .row { gap:12px; }
+  .car .row .ico { width:44px; height:44px; font-size:13.5px; }
+  .car .row .ico svg { width:21px; height:21px; }
+  .car .row b { font-size:16px; }
+  .car .row small { font-size:12.5px; white-space:nowrap; }
+  .car .row .pr { font-size:17px; }
+  .dots { display:none; justify-content:center; gap:6px; margin-top:12px; }
+  .dots i { width:7px; height:7px; border-radius:4px; background:#3a3a44; transition:width .3s, background .3s; }
+  .dots i.on { width:22px; background:var(--paper); }
+  .phone.v-car .stack { display:none; }
+  .phone.v-car .car { display:flex; }
+  .phone.v-car .dots { display:flex; }
+
+  .empty { margin:20px 22px; color:var(--mute); font-size:15px; display:none; }
+  @media (prefers-reduced-motion:reduce) { .stack .fold, .stack .fold.come { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+<div class="phone" data-phone>
+  <div class="scroll">
+    <div class="top"><h1>Цены<br>и&nbsp;услуги</h1><span class="x" aria-label="Закрыть">×</span></div>
+    <label class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input data-q placeholder="Куда едете? Например, Испания"></label>
+    <div class="bar"><b data-bar>Папки</b>
+      <div class="sw" role="tablist" aria-label="Вид">
+        <button class="on" type="button" data-view="stack" aria-label="Стопкой"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h7l2-3h7v14H4z"/><path d="M4 9V6h5"/></svg></button>
+        <button type="button" data-view="car" aria-label="Каруселью"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="5" width="12" height="14" rx="2.5"/><path d="M2 8v8M22 8v8"/></svg></button>
+      </div>
+    </div>
+    <div class="stack" data-stack></div>
+    <div class="car" data-car></div>
+    <div class="dots" data-dots></div>
+    <p class="empty" data-empty>Ничего не нашли. Позвоните, подскажем.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const I = { // line icons for the services folder
+    card: '<rect x="4" y="11" width="40" height="27" rx="5"/><path d="M4 19h40M10 31h10"/>',
+    shield: '<path d="M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17 24l5 5 9-10"/>',
+    mail: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M7 13l17 13 17-13"/>',
+    globe: '<circle cx="24" cy="24" r="18"/><ellipse cx="24" cy="24" rx="8" ry="18"/><path d="M6 24h36"/>',
+    id: '<rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="16" cy="22" r="5"/><path d="M28 19h10M28 25h10"/>',
+    tour: '<path d="M7 35l11-12 8 8 5-5 10 9"/><circle cx="33" cy="17" r="3.5"/>',
+    pass: '<rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="20" r="6"/><path d="M17 34h14"/>',
+  };
+  const ico = (k) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+  // the prices of bestvisa.ru (service pages); a row: [name, term, price, href, badge]
+  const FOLDERS = [
+    ['Чаще всего', '#dff26a', [['Япония', '5–6 рабочих дней', 'от 5 900 ₽', 'viza-v-yaponiyu'], ['Таиланд', 'от 2 дней', 'от 30 000 ₽', 'viza-v-tailand'], ['Франция', '4–5 недель', 'от 9 900 ₽', 'viza-vo-francziyu'], ['США', 'от 2–4 недель', 'от 10 900 ₽', 'viza-v-ssha'], ['Испания', '4–5 недель', 'от 9 900 ₽', 'viza-v-ispaniyu'], ['Германия', '3–4 недели', 'от 9 900 ₽', 'viza-v-germaniyu']]],
+    ['Шенген', '#9fdc6a', [['Италия', '4–5 недель', 'от 9 900 ₽', 'viza-v-italiyu'], ['Венгрия', '2–3 недели', 'от 9 900 ₽', 'viza-v-vengriyu'], ['Болгария', '4–6 недель', 'от 9 900 ₽', 'viza-v-bolgariyu'], ['Кипр', '2–3 недели', 'от 9 900 ₽', 'viza-na-kipr'], ['Греция', '3–4 недели', 'от 9 900 ₽', 'viza-v-greciyu'], ['Чехия', '', '', 'viza-v-chehiyu'], ['Австрия', '', '', 'viza-v-avstriyu']]],
+    ['Другие страны', '#ff8f73', [['Великобритания', 'от 3 недель', 'от 15 900 ₽', 'viza-v-britaniyu'], ['Китай', '5–7 рабочих дней', 'от 9 900 ₽', 'viza-v-kitay'], ['Южная Корея', '1–2 рабочих дня', 'от 3 900 ₽', 'viza-v-yuzhnuyu-koreyu'], ['Канада', '2–4 месяца', 'от 29 000 ₽', 'viza-v-kanadu'], ['Индия', '1–2 рабочих дня', 'от 2 000 ₽', 'viza-v-indiyu'], ['Австралия', '5–6 недель', '29 000 ₽', 'viza-v-avstraliyu']]],
+    ['Загранпаспорт', '#ffc145', [['Взрослый, 10 лет', 'за 20 дней', '16 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Взрослый, 10 лет', 'за 8 дней', '67 000 ₽', 'zagran-passport-srochno', 'pass'], ['Детский, 10 лет', 'за 10 дней', '20 000 ₽', 'poluchit-zagranpasport-v-moskve', 'pass'], ['Детский, 5 лет', 'за 1 день', '25 000 ₽', 'zagran-passport-srochno', 'pass']]],
+    ['Другие услуги', '#b9b7ff', [['Карты иностранных банков', 'дистанционно', '', 'karty-inostrannykh-bankov', 'card'], ['Страхование', 'полисы РФ', '', 'strakhovanie', 'shield'], ['Приглашения в РФ', 'туристические и деловые', '', 'priglasheniya-v-rf', 'mail'], ['ВНЖ в Европе', 'Digital Nomad', '', 'vnzh-v-evrope', 'globe'], ['Карта АТЭС', 'деловые поездки', '', 'karta-ates', 'id'], ['Туры за рубеж', 'подбор по миру', '', 'tury-za-rubezh', 'tour']]],
+  ];
+  // the wave tab: a raised part on the left with a rounded corner, an S-curve down to the body's top edge
+  const tabPath = (W, T = 44, R = 30) => {
+    const a = Math.min(W * 0.5, 230), b = a + 70;
+    return `M0 ${T + R + 2} L0 ${R} Q0 0 ${R} 0 L${a} 0 C${a + 38} 0 ${b - 38} ${T} ${b} ${T} L${W - R} ${T} Q${W} ${T} ${W} ${T + R} L${W} ${T + R + 2} Z`;
+  };
+  const folderHtml = ([name, c, rows], i) => `<section class="fold" data-i="${i}" style="--c:${c}">
+    <div class="fold__tab"><svg aria-hidden="true"><path fill="${c}"/></svg><span>${name}<i>${rows.length}</i></span></div>
+    <div class="fold__body">${rows.map(([n, t, p, href, b]) => `<a class="row" href="/uslugi/${href}/" data-name="${(name + ' ' + n).toLowerCase()}">
+      <span class="ico">${b ? ico(b) : n.slice(0, 2).toUpperCase()}</span><span><b>${n}</b>${t ? `<small>${t}</small>` : '<small>срок назовём по телефону</small>'}</span>
+      ${p ? `<span class="pr">${p}</span>` : '<span class="pr ask">по телефону</span>'}</a>`).join('')}
+      <a class="more" href="#">Все ${name === 'Другие услуги' ? 'услуги' : 'страны'} →</a></div></section>`;
+  const stack = document.querySelector('[data-stack]'), car = document.querySelector('[data-car]'), dots = document.querySelector('[data-dots]');
+  car.innerHTML = FOLDERS.map(folderHtml).join('');
+  dots.innerHTML = FOLDERS.map(() => '<i></i>').join('');
+  // the stack: the open folder last (in front), the others above it in their order
+  let front = 0;
+  const drawStack = (animate) => {
+    const order = FOLDERS.map((_, i) => i).filter((i) => i !== front).concat(front);
+    stack.innerHTML = order.map((i) => folderHtml(FOLDERS[i], i)).join('');
+    const f = stack.lastElementChild; f.classList.add('front'); if (animate) f.classList.add('come');
+    shapes(); filter();
+  };
+  const shapes = () => document.querySelectorAll('.fold').forEach((f) => {
+    const svg = f.querySelector('.fold__tab svg'), W = f.clientWidth; if (!W) return;
+    svg.setAttribute('viewBox', `0 0 ${W} 76`); svg.querySelector('path').setAttribute('d', tabPath(W));
+  });
+  stack.addEventListener('click', (e) => {
+    const f = e.target.closest('.fold');
+    if (!f || f.classList.contains('front')) return;
+    e.preventDefault(); front = Number(f.dataset.i); drawStack(true);
+    document.querySelector('.scroll').scrollTo({ top: stack.offsetTop - 40, behavior: 'smooth' });
+  });
+  // the carousel: dots follow the folder in view
+  car.addEventListener('scroll', () => {
+    const k = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 10));
+    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === k));
+  }, { passive: true });
+  // the switch
+  const phone = document.querySelector('[data-phone]');
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
+    phone.classList.toggle('v-car', b.dataset.view === 'car');
+    document.querySelector('[data-bar]').textContent = b.dataset.view === 'car' ? 'Карусель' : 'Папки';
+    requestAnimationFrame(() => { shapes(); car.dispatchEvent(new Event('scroll')); });
+  }));
+  // search: rows whose name has the words typed, in both views; a folder with none left is hidden
+  const q = document.querySelector('[data-q]');
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    document.querySelectorAll('.fold').forEach((f) => {
+      let any = false;
+      f.querySelectorAll('.row').forEach((r) => { const ok = !t || r.dataset.name.includes(t); r.hidden = !ok; any = any || ok; });
+      f.hidden = !any;
+      if (t && any) f.classList.add('hit'); else f.classList.remove('hit');
+    });
+    // while searching, every folder that has a match is open
+    stack.querySelectorAll('.fold').forEach((f) => f.classList.toggle('front', !!t ? !f.hidden : f === stack.lastElementChild));
+    document.querySelector('[data-empty]').style.display = t && !document.querySelector('.fold:not([hidden]) .row:not([hidden])') ? 'block' : 'none';
+  };
+  q.addEventListener('input', filter);
+  addEventListener('resize', shapes);
+  document.fonts.ready.then(shapes);
+  drawStack(false); car.dispatchEvent(new Event('scroll'));
+})();
+</script>
+</body>
+</html>

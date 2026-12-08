@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Менюшки · три варианта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Three looks for the two panels of the sheets home (the left column and «разобрали за вас»), same content, same
+   Atom One Dark palette. Static comparison page: no scripts, no animation. */
+:root{--bg:#282c34;--bg2:#21252b;--bg3:#2c313a;--line:#3e4451;--fg:#abb2bf;--fg2:#d7dae0;--com:#5c6370;
+  --red:#e06c75;--ora:#d19a66;--yel:#e5c07b;--grn:#98c379;--cya:#56b6c2;--blu:#61afef;--pur:#c678dd;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Roboto Flex',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#16181c;color:var(--fg);font-family:var(--sans)}
+a{color:inherit;text-decoration:none}
+.head{max-width:1400px;margin:0 auto;padding:28px 16px 8px}
+.head h1{margin:0;font:800 28px Manrope;color:var(--fg2)}.head p{margin:6px 0 0;font:13px var(--mono);color:var(--com)}
+.stage{position:relative;max-width:1400px;height:780px;margin:22px auto 40px;border-radius:18px;overflow:hidden;background:#1d2026}
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 70% at 70% 30%,rgba(198,120,221,.22),transparent 70%),radial-gradient(50% 60% at 40% 90%,rgba(86,182,194,.18),transparent 70%)}
+.stage::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(15,17,21,.45) 2px 4px);pointer-events:none}
+.tag{position:absolute;z-index:3;right:18px;top:16px;font:600 12px var(--mono);color:var(--fg2);background:rgba(33,37,43,.85);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+/* the papers behind, for the mood */
+.ph{position:absolute;z-index:1;width:170px;padding:9px 9px 30px;background:#f3f0e8;box-shadow:8px 12px 24px rgba(0,0,0,.45)}
+.ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.ph b{position:absolute;left:10px;bottom:8px;font:800 13px Manrope;color:#1b1b1d}
+.big{width:300px;padding:14px 14px 56px}.big b{font-size:22px;bottom:14px;left:16px}
+.doc{position:absolute;z-index:1;width:150px;height:190px;padding:12px;background:#e4dfd2;box-shadow:8px 12px 24px rgba(0,0,0,.45);font:800 22px/1.05 Manrope;color:#1b1b1d}
+.doc small{display:block;font:500 9px Manrope;color:#777;margin-bottom:10px;border-bottom:1px solid #bbb;padding-bottom:4px}
+.z{z-index:2;position:absolute}
+.col{top:14px;left:14px;bottom:14px;width:330px}
+.card{left:360px;right:14px;bottom:14px}
+
+/* ============ A · Редактор ============ */
+.A .col,.A .card{background:rgba(40,44,52,.96);border:1px solid #181a1f;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.A .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:var(--bg2);border-bottom:1px solid #181a1f;flex:none}
+.A .dot{width:11px;height:11px;border-radius:50%;background:#4b5263}.A .dot:nth-child(1){background:#e06c75aa}.A .dot:nth-child(2){background:#e5c07baa}.A .dot:nth-child(3){background:#98c379aa}
+.A .tab{margin-left:10px;height:34px;display:flex;align-items:center;gap:8px;padding:0 14px;font:12px var(--mono);color:var(--com)}
+.A .tab.on{background:var(--bg);color:var(--fg2);box-shadow:inset 0 2px 0 var(--blu)}
+.A .tab i{font-style:normal;color:var(--ora)}
+.A .body{flex:1;display:grid;grid-template-columns:34px 1fr;min-height:0}
+.A .gut{padding:14px 8px 0 0;text-align:right;font:12px/22px var(--mono);color:#4b5263;background:var(--bg);border-right:1px solid #2f343e;overflow:hidden}
+.A .main{padding:12px 16px 14px;display:flex;flex-direction:column;min-height:0}
+.A .cm{font:12px/22px var(--mono);color:var(--com);font-style:italic}
+.A .logo{font:800 18px/22px Manrope;color:var(--fg2)}.A .logo i{font-style:normal;color:var(--pur)}
+.A h2{margin:8px 0 6px;font:800 30px/1.02 Manrope;font-stretch:125%;letter-spacing:-.02em;color:var(--fg2)}
+.A .kv{font:12.5px/22px var(--mono)}.A .k{color:var(--red)}.A .s{color:var(--grn)}.A .n{color:var(--ora)}.A .p{color:var(--fg)}
+.A .tree{margin:10px -16px 0;flex:1;overflow:auto;font:13px var(--mono)}
+.A .tree .dir{display:flex;align-items:center;gap:8px;padding:0 16px;height:28px;color:var(--fg2)}
+.A .tree .dir::before{content:'›';width:10px;color:var(--com)}
+.A .tree .dir svg{flex:none}
+.A .tree .dir span{margin-left:auto;font-size:11px;color:var(--com)}
+.A .tree .dir.open{background:rgba(97,175,239,.08)}.A .tree .dir.open::before{content:'⌄'}
+.A .tree .file{display:flex;gap:8px;padding:0 16px 0 44px;height:26px;align-items:center;color:var(--fg)}
+.A .tree .file em{font-style:normal;margin-left:auto;color:var(--ora);font-size:12px}
+.A .tree .file.on{background:rgba(97,175,239,.16);color:var(--fg2);box-shadow:inset 2px 0 0 var(--blu)}
+.A .run{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.A .btn{height:40px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:6px;font:600 13px var(--mono)}
+.A .btn.go{background:var(--grn);color:#1d2026}.A .btn.gh{border:1px solid var(--line);color:var(--fg2)}
+.A .status{flex:none;display:flex;gap:14px;align-items:center;height:26px;padding:0 12px;background:var(--bg2);border-top:1px solid #181a1f;font:11px var(--mono);color:var(--com)}
+.A .status b{color:var(--grn);font-weight:400}.A .status span:last-child{margin-left:auto}
+.A .card .body{grid-template-columns:34px 1.05fr 1px 1.3fr}
+.A .sep{background:#2f343e}
+.A .card .main{padding:12px 22px 16px}
+.A .card h3{margin:6px 0 8px;font:800 26px/1.05 Manrope;font-stretch:120%;color:var(--fg2)}
+.A .chk{list-style:none;margin:2px 0 0;padding:0;columns:2;column-gap:22px;font:13px/24px var(--mono)}
+.A .chk li{break-inside:avoid;color:var(--fg)}.A .chk li::before{content:'[x] ';color:var(--grn)}
+.A .chk.steps{columns:1}.A .chk.steps li::before{content:'→ ';color:var(--blu)}
+
+/* ============ Б · Досье ============ */
+.B .col,.B .card{background:#2c313a;border-radius:4px 14px 14px 14px;box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.04);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+.B .col{top:46px;display:flex;flex-direction:column;padding:26px 22px 18px}
+.B .col::before{content:'ДЕЛО № 2013 · BestVisa';position:absolute;left:0;top:-30px;height:32px;padding:0 18px;display:flex;align-items:center;border-radius:10px 10px 0 0;background:#2c313a;font:600 11px var(--mono);letter-spacing:.06em;color:var(--yel)}
+.B .logo{font:800 18px Manrope;color:var(--fg2)}.B .logo i{font-style:normal;color:var(--pur)}
+.B h2{margin:14px 0 8px;font:800 31px/1.02 Manrope;font-stretch:125%;letter-spacing:-.02em;color:var(--fg2)}
+.B .lead{margin:0 0 14px;font-size:14px;line-height:1.5}
+.B .stamps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.B .stamp{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:5px 9px;border:1.5px dashed currentColor;border-radius:6px;rotate:-2deg}
+.B .stamp:nth-child(2){rotate:1.5deg}.B .stamp:nth-child(3){rotate:-1deg}
+.B .stamp.o{color:var(--ora)}.B .stamp.g{color:var(--grn)}.B .stamp.c{color:var(--cya)}
+.B .idx{flex:1;display:flex;flex-direction:column;gap:6px;overflow:auto;margin:0 -6px;padding:0 6px}
+.B .sec{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px 0 0;background:#323844;border-radius:4px 10px 10px 4px;color:var(--fg2);font:600 14px var(--sans);
+  box-shadow:inset 5px 0 0 var(--c,var(--blu))}
+.B .sec::before{content:'';width:5px}
+.B .sec span{margin-left:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--mono);color:var(--c);border:1.5px solid var(--c)}
+.B .sec.open{background:#3a4150}
+.B .sub{margin:-2px 0 4px 20px;border-left:1px dashed #4b5263;padding:4px 0 4px 14px;display:grid;gap:2px}
+.B .sub a{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 8px;border-radius:6px;color:var(--fg)}
+.B .sub a em{font-style:normal;color:var(--ora);font-family:var(--mono);font-size:12px}
+.B .sub a.on{background:rgba(229,192,123,.1);color:var(--fg2)}
+.B .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
+.B .btn{height:46px;display:flex;align-items:center;justify-content:center;padding:0 18px;border-radius:10px;font:600 15px var(--sans)}
+.B .btn.go{background:var(--yel);color:#1d2026}.B .btn.gh{border:1px solid #4b5263;color:var(--fg2)}
+.B .on-line{margin-top:10px;font:11px var(--mono);color:var(--com)}.B .on-line b{color:var(--grn);font-weight:400}
+.B .card{display:grid;grid-template-columns:1.1fr 1.5fr;gap:34px;padding:24px 30px 22px 46px;border-radius:14px}
+.B .card::before{content:'';position:absolute;left:16px;top:18px;bottom:18px;width:8px;background:radial-gradient(circle,#1d2026 3px,transparent 3.5px) 0 0/8px 22px}
+.B .clip{position:absolute;left:52px;top:-14px;width:22px;height:54px;border:3px solid #8b93a5;border-radius:12px;border-bottom-color:transparent;rotate:6deg}
+.B .card h3{margin:6px 0 10px;font:800 27px/1.05 Manrope;font-stretch:120%;color:var(--fg2)}
+.B .seal{position:absolute;right:30px;top:20px;width:112px;height:112px;border-radius:50%;border:2px solid var(--red);color:var(--red);display:grid;place-items:center;text-align:center;rotate:-12deg;font:700 11px/1.3 var(--mono);opacity:.85}
+.B .seal b{display:block;font:800 19px Manrope}
+.B .lbl{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--yel)}
+.B .ink{list-style:none;margin:10px 0 0;padding:0;columns:2;column-gap:22px}
+.B .ink li{break-inside:avoid;display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #3e4451;font-size:14px}
+.B .ink li::before{content:'✓';flex:none;width:17px;height:17px;display:grid;place-items:center;border:1.5px solid #6b7385;border-radius:3px;color:var(--grn);font:800 13px var(--sans);rotate:-4deg}
+.B .steps{display:flex;gap:6px;margin-top:14px;font:12px var(--mono);color:var(--com)}.B .steps span{color:var(--fg)}
+
+/* ============ В · Палитра ============ */
+.C .col,.C .card{background:rgba(33,37,43,.92);border:1px solid rgba(255,255,255,.07);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.C .col{display:flex;flex-direction:column;padding:18px}
+.C .top{display:flex;align-items:center;justify-content:space-between}
+.C .logo{font:800 18px Manrope;color:var(--fg2)}.C .logo i{font-style:normal;color:var(--pur)}
+.C .rate{font:600 11px var(--mono);color:var(--com)}.C .rate b{color:var(--ora);font-weight:600}
+.C h2{margin:16px 0 4px;font:800 28px/1.04 Manrope;font-stretch:125%;letter-spacing:-.02em;color:var(--fg2)}
+.C .lead{margin:0 0 14px;font-size:13.5px;line-height:1.45;color:var(--com)}
+.C .search{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:13px var(--mono);color:var(--com)}
+.C .search kbd{margin-left:auto;font:11px var(--mono);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+.C .segs{display:flex;gap:4px;margin:12px 0 8px;padding:4px;border-radius:11px;background:var(--bg2);overflow:hidden}
+.C .segs span{flex:1 1 auto;text-align:center;padding:7px 6px;border-radius:8px;font:600 11.5px var(--mono);color:var(--com);white-space:nowrap}
+.C .segs span.on{background:var(--line);color:var(--fg2)}
+.C .rows{flex:1;overflow:auto;display:grid;align-content:start;gap:2px;margin:0 -6px}
+.C .row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:6px;border-radius:11px}
+.C .row i{width:34px;height:34px;border-radius:9px;background:center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.C .row b{display:block;font:600 14px var(--sans);color:var(--fg2)}.C .row small{font:11px var(--mono);color:var(--com)}
+.C .row em{font:600 12px var(--mono);font-style:normal;color:var(--ora)}
+.C .row.on{background:rgba(97,175,239,.12)}
+.C .acts{display:grid;grid-template-columns:1fr 46px;gap:8px;margin-top:12px}
+.C .btn{height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font:600 14px var(--sans)}
+.C .btn.go{background:var(--grn);color:#1d2026}.C .btn.gh{background:var(--bg);border:1px solid var(--line);color:var(--blu)}
+.C .card{display:grid;grid-template-columns:260px 1fr 230px;padding:0}
+.C .card>div{padding:22px 24px}.C .card>div+div{border-left:1px solid rgba(255,255,255,.07)}
+.C .eyebrow{font:600 11px var(--mono);color:var(--pur)}
+.C .card h3{margin:8px 0 14px;font:800 22px/1.1 Manrope;font-stretch:115%;color:var(--fg2)}
+.C .price{font:600 34px var(--mono);color:var(--ora);letter-spacing:-.02em}.C .term{margin-top:4px;font:13px var(--mono);color:var(--cya)}
+.C .pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.C .pill{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--fg2)}
+.C .pill::before{content:'✓';display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(152,195,121,.16);color:var(--grn);font:700 11px var(--sans)}
+.C .line{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;counter-reset:s}
+.C .line span{position:relative;padding-top:26px;font-size:12px;line-height:1.35;color:var(--fg)}
+.C .line span::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--blu);color:#1d2026;font:700 11px var(--mono)}
+.C .line span:not(:last-child)::after{content:'';position:absolute;left:26px;right:-4px;top:10px;height:1px;background:var(--line)}
+.C .side{display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.C .side .btn{height:48px}
+
+@media (max-width:860px){
+  .stage{height:auto;padding:12px;border-radius:0}
+  .z{position:relative;inset:auto!important;width:auto!important;margin-bottom:12px}
+  .ph,.doc{display:none}
+  .A .card .body{grid-template-columns:34px 1fr}.A .card .sep{display:none}
+  .B .col{margin-top:34px}.B .card,.C .card{grid-template-columns:1fr}.B .seal{display:none}
+  .C .card>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.07)}
+  .A .chk,.B .ink{columns:1}
+}
+</style>
+</head>
+<body>
+<div class="head"><h1>Менюшки: три варианта</h1><p>// одна и та же информация, тема Atom One Dark; сверху вниз А, Б, В. Внизу каждого — «разобрали за вас» для Италии</p></div>
+
+<!-- ======================= A ======================= -->
+<section class="stage A">
+  <span class="tag">А · Редактор</span>
+  <div class="ph big" style="left:400px;top:40px;rotate:-3deg"><img src="/shared/assets/images/italy-country.webp" alt=""><b>Италия</b></div>
+  <div class="doc" style="left:800px;top:40px;rotate:4deg"><small>Документ</small>Анкета</div>
+  <div class="doc" style="left:980px;top:70px;rotate:-5deg"><small>Документ</small>Выписка из банка</div>
+  <div class="doc" style="left:1160px;top:50px;rotate:3deg"><small>Документ</small>Бронь отеля</div>
+
+  <aside class="z col">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="tab on">bestvisa.ru</span></div>
+    <div class="body">
+      <div class="gut">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23<br>24<br>25<br>26<br>27<br>28<br>29<br>30</div>
+      <div class="main">
+        <div class="logo">Best<i>Visa</i></div>
+        <h2>Визы и загран&shy;паспорта под ключ</h2>
+        <div class="cm">// соберём, запишем, проведём до результата</div>
+        <div class="kv"><span class="k">рейтинг</span>: <span class="s">"Яндекс 5,0"</span> <span class="p">· 132 отзыва</span></div>
+        <div class="kv"><span class="k">клиентов</span>: <span class="n">21623</span><span class="p">,</span> <span class="k">с</span>: <span class="n">2013</span></div>
+        <div class="tree">
+          <div class="dir"><svg width="15" height="12" viewBox="0 0 15 12"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h6.5A1.5 1.5 0 0 1 15 3v7.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5z" fill="#e5c07b"/></svg>загранпаспорт<span>4</span></div>
+          <div class="dir open"><svg width="15" height="12" viewBox="0 0 15 12"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h6.5A1.5 1.5 0 0 1 15 3v7.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5z" fill="#61afef"/></svg>популярное<span>6</span></div>
+          <a class="file" href="#">япония.visa<em>5 900 ₽</em></a>
+          <a class="file on" href="#">италия.visa<em>9 900 ₽</em></a>
+          <a class="file" href="#">франция.visa<em>9 900 ₽</em></a>
+          <a class="file" href="#">сша.visa<em>10 900 ₽</em></a>
+          <div class="dir"><svg width="15" height="12" viewBox="0 0 15 12"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h6.5A1.5 1.5 0 0 1 15 3v7.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5z" fill="#98c379"/></svg>шенген<span>5</span></div>
+          <div class="dir"><svg width="15" height="12" viewBox="0 0 15 12"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h6.5A1.5 1.5 0 0 1 15 3v7.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5z" fill="#c678dd"/></svg>другие-страны<span>9</span></div>
+          <div class="dir"><svg width="15" height="12" viewBox="0 0 15 12"><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h4l1.5 1.5h6.5A1.5 1.5 0 0 1 15 3v7.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5z" fill="#d19a66"/></svg>другие-услуги<span>6</span></div>
+        </div>
+        <div class="run"><a class="btn go" href="#">▶ Позвонить</a><a class="btn gh" href="#">Telegram</a></div>
+      </div>
+    </div>
+    <div class="status"><span><b>●</b> на линии</span><span>10:00–18:00 МСК</span><span>+7 495 085-99-97</span></div>
+  </aside>
+
+  <div class="z card">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="tab on"><i>●</i> италия.visa</span><span class="tab">документы.list</span><span class="tab" style="margin-left:auto">×</span></div>
+    <div class="body">
+      <div class="gut">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11</div>
+      <div class="main">
+        <div class="cm">// разобрали за вас</div>
+        <h3>Виза: Италия — бумаги соберём мы</h3>
+        <div class="kv"><span class="k">цена</span>: <span class="s">"от 9 900 ₽"</span></div>
+        <div class="kv"><span class="k">срок</span>: <span class="s">"4–5 недель"</span></div>
+        <div class="cm">// детали и точную цену назовём на звонке</div>
+        <div class="run" style="grid-template-columns:1fr 1fr;margin-top:12px"><a class="btn go" href="#">Открыть страницу</a><a class="btn gh" href="#">Позвонить</a></div>
+      </div>
+      <i class="sep"></i>
+      <div class="main">
+        <div class="cm">// документы — 7, пример набора</div>
+        <ul class="chk"><li>Анкета</li><li>Выписка из банка</li><li>Справка с работы</li><li>Бронь отеля</li><li>Авиабилеты</li><li>Страховой полис</li><li>Две фотографии</li></ul>
+        <div class="cm" style="margin-top:6px">// что сделаем</div>
+        <ul class="chk steps" style="columns:2"><li>Проверим документы</li><li>Заполним анкету</li><li>Запишем на подачу</li><li>Проведём до результата</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= Б ======================= -->
+<section class="stage B">
+  <span class="tag">Б · Досье</span>
+  <div class="ph big" style="left:400px;top:40px;rotate:-3deg"><img src="/shared/assets/images/italy-country.webp" alt=""><b>Италия</b></div>
+  <div class="doc" style="left:800px;top:40px;rotate:4deg"><small>Документ</small>Анкета</div>
+  <div class="doc" style="left:980px;top:70px;rotate:-5deg"><small>Документ</small>Выписка из банка</div>
+  <div class="doc" style="left:1160px;top:50px;rotate:3deg"><small>Документ</small>Бронь отеля</div>
+
+  <aside class="z col">
+    <div class="logo">Best<i>Visa</i></div>
+    <h2>Визы и загран&shy;паспорта под ключ</h2>
+    <p class="lead">Соберём документы, запишем на подачу и проведём до результата. Офис в Москве на Тверской.</p>
+    <div class="stamps"><span class="stamp o">Яндекс 5,0 · 132</span><span class="stamp g">21 623 клиента</span><span class="stamp c">с 2013 года</span></div>
+    <div class="idx">
+      <a class="sec" href="#" style="--c:var(--red)">Загранпаспорт<span>4</span></a>
+      <a class="sec open" href="#" style="--c:var(--blu)">Популярное<span>6</span></a>
+      <div class="sub"><a href="#">Япония<em>5 900 ₽</em></a><a class="on" href="#">Италия<em>9 900 ₽</em></a><a href="#">Франция<em>9 900 ₽</em></a><a href="#">США<em>10 900 ₽</em></a></div>
+      <a class="sec" href="#" style="--c:var(--grn)">Шенген<span>5</span></a>
+      <a class="sec" href="#" style="--c:var(--pur)">Другие страны<span>9</span></a>
+      <a class="sec" href="#" style="--c:var(--ora)">Другие услуги<span>6</span></a>
+    </div>
+    <div class="acts"><a class="btn go" href="#">Позвонить</a><a class="btn gh" href="#">Телеграм</a></div>
+    <div class="on-line"><b>●</b> на линии · с 10:00 до 18:00 МСК</div>
+  </aside>
+
+  <div class="z card">
+    <i class="clip"></i>
+    <div class="seal"><div>ОТ<b>9 900 ₽</b>4–5 НЕДЕЛЬ</div></div>
+    <div>
+      <div class="lbl">разобрали за вас</div>
+      <h3>Виза: Италия — бумаги соберём мы</h3>
+      <p style="margin:0 0 16px;font-size:14.5px;line-height:1.5">7 документов, запись на подачу и сопровождение до результата. Детали и точную цену назовём на звонке.</p>
+      <div class="acts" style="grid-template-columns:1fr 1fr;margin:0"><a class="btn go" href="#">Открыть страницу</a><a class="btn gh" href="#">Позвонить</a></div>
+    </div>
+    <div style="padding-right:130px">
+      <div class="lbl">опись документов</div>
+      <ul class="ink"><li>Анкета</li><li>Выписка из банка</li><li>Справка с работы</li><li>Бронь отеля</li><li>Авиабилеты</li><li>Страховой полис</li><li>Две фотографии</li></ul>
+      <div class="steps">проверим <span>→</span> заполним <span>→</span> запишем <span>→</span> проведём до результата</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= В ======================= -->
+<section class="stage C">
+  <span class="tag">В · Палитра</span>
+  <div class="ph big" style="left:400px;top:40px;rotate:-3deg"><img src="/shared/assets/images/italy-country.webp" alt=""><b>Италия</b></div>
+  <div class="doc" style="left:800px;top:40px;rotate:4deg"><small>Документ</small>Анкета</div>
+  <div class="doc" style="left:980px;top:70px;rotate:-5deg"><small>Документ</small>Выписка из банка</div>
+  <div class="doc" style="left:1160px;top:50px;rotate:3deg"><small>Документ</small>Бронь отеля</div>
+
+  <aside class="z col">
+    <div class="top"><div class="logo">Best<i>Visa</i></div><div class="rate">Яндекс <b>5,0</b> · 132</div></div>
+    <h2>Визы и загран&shy;паспорта под ключ</h2>
+    <p class="lead">21 623 клиента с 2013 года. Офис в Москве на Тверской.</p>
+    <div class="search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5c6370" stroke-width="1.6"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5 13 13"/></svg>Куда едем?<kbd>⌘K</kbd></div>
+    <div class="segs"><span>Паспорт</span><span class="on">Популярное</span><span>Шенген</span><span>Ещё</span></div>
+    <div class="rows">
+      <a class="row" href="#"><i style="background-image:url(/shared/assets/images/japan-country.webp)"></i><span><b>Япония</b><small>5–6 рабочих дней</small></span><em>5 900 ₽</em></a>
+      <a class="row on" href="#"><i style="background-image:url(/shared/assets/images/italy-country.webp)"></i><span><b>Италия</b><small>4–5 недель</small></span><em>9 900 ₽</em></a>
+      <a class="row" href="#"><i style="background-image:url(/media/countries/france.jpg)"></i><span><b>Франция</b><small>4–5 недель</small></span><em>9 900 ₽</em></a>
+      <a class="row" href="#"><i style="background-image:url(/shared/assets/images/usa-country.webp)"></i><span><b>США</b><small>от 2–4 недель</small></span><em>10 900 ₽</em></a>
+      <a class="row" href="#"><i style="background-image:url(/shared/assets/images/thailand-country.webp)"></i><span><b>Таиланд</b><small>от 2 дней</small></span><em>30 000 ₽</em></a>
+      <a class="row" href="#"><i style="background-image:url(/shared/assets/images/china-country.webp)"></i><span><b>Китай</b><small>5–7 рабочих дней</small></span><em>9 900 ₽</em></a>
+    </div>
+    <div class="acts"><a class="btn go" href="#">Позвонить · 10:00–18:00</a><a class="btn gh" href="#" aria-label="Телеграм"><svg width="18" height="18" viewBox="0 0 24 24" fill="#61afef"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.6l-.4 4 -1.4-4.6 10-6.3z"/></svg></a></div>
+  </aside>
+
+  <div class="z card">
+    <div>
+      <div class="eyebrow">// разобрали за вас</div>
+      <h3>Виза в Италию — бумаги соберём мы</h3>
+      <div class="price">от 9 900 ₽</div>
+      <div class="term">4–5 недель · точная цена на звонке</div>
+    </div>
+    <div>
+      <div class="eyebrow">// 7 документов, пример набора</div>
+      <div class="pills"><span class="pill">Анкета</span><span class="pill">Выписка из банка</span><span class="pill">Справка с работы</span><span class="pill">Бронь отеля</span><span class="pill">Авиабилеты</span><span class="pill">Страховой полис</span><span class="pill">Две фотографии</span></div>
+      <div class="line"><span>Проверим и соберём</span><span>Заполним анкету</span><span>Запишем на подачу</span><span>Проведём до результата</span></div>
+    </div>
+    <div class="side">
+      <a class="btn go" href="#">Открыть страницу</a>
+      <a class="btn gh" href="#">Позвонить</a>
+    </div>
+  </div>
+</section>
+</body>
+</html>
